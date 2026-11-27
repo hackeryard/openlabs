@@ -355,6 +355,125 @@ if (fs.existsSync(blogSlugPath)) {
 }
 
 // ---------------------------------------------------------------------------
+// SUITE 10: Classes 6-12 School Hubs, Knowledge Graph & Expansion Labs SEO/GEO/AEO
+// ---------------------------------------------------------------------------
+console.log('\nSuite 10: Classes 6-12 School Hubs, Teacher Assign, Knowledge Graph & 17 New Labs');
+
+const schoolHubFiles = [
+  'app/classes/page.tsx',
+  'app/classes/[classId]/page.tsx',
+  'app/classes/[classId]/[subject]/page.tsx',
+  'app/classes/assign/page.tsx',
+  'app/pricing/page.tsx',
+];
+for (const rel of schoolHubFiles) {
+  const fp = path.join(ROOT_DIR, rel);
+  assert(fs.existsSync(fp), `${rel} exists`);
+  const content = fs.readFileSync(fp, 'utf8');
+  assert(
+    content.includes('canonical:') && content.includes('openGraph:') && content.includes('twitter:'),
+    `${rel} configures canonical, OpenGraph, and Twitter metadata`
+  );
+  assert(
+    content.includes('HowTo') && (content.includes('createFAQSchema') || content.includes('FAQPage')),
+    `${rel} emits AEO HowTo and FAQPage structured data`
+  );
+  assert(
+    content.includes('<table'),
+    `${rel} includes GEO structured HTML reference table`
+  );
+}
+
+const curriculumPath = path.join(ROOT_DIR, 'app', 'lib', 'schoolCurriculum.ts');
+if (fs.existsSync(curriculumPath)) {
+  const curContent = fs.readFileSync(curriculumPath, 'utf8');
+  assert(
+    curContent.includes('"computer-science"') && curContent.includes('CS_SCHOOL_CURRICULUM'),
+    'schoolCurriculum.ts maps all 5 STEM & CS subjects across Classes 6-12'
+  );
+}
+
+const expansionConceptsPath = path.join(ROOT_DIR, 'app', 'lib', 'knowledge', 'concepts', 'schoolExpansion.ts');
+assert(fs.existsSync(expansionConceptsPath), 'Knowledge graph concepts exist for 17 school expansion labs');
+
+const expansionLandingSlugs = [
+  'physics/measurement-fluids', 'physics/force-friction-newton', 'physics/mirrors-shadows',
+  'physics/heat-calorimetry', 'physics/magnetism-electromagnet', 'physics/nuclear-semiconductors',
+  'chemistry/states-mixtures-separation', 'chemistry/acids-bases-ph', 'chemistry/stoichiometry-kinetics', 'chemistry/organic-chemistry',
+  'biology/plant-germination-physiology', 'biology/nutrition-digestion-respiration', 'biology/microbiology-biotech', 'biology/ecology-evolution',
+  'mathematics/numbers-arithmetic', 'mathematics/mensuration-3d', 'mathematics/sequences-linear-programming',
+];
+const allLandingHaveSeoGeoAeo = expansionLandingSlugs.every((slug) => {
+  const fp = path.join(ROOT_DIR, 'app', slug, 'page.tsx');
+  if (!fs.existsSync(fp)) return false;
+  const c = fs.readFileSync(fp, 'utf8');
+  return (
+    c.includes('canonical:') &&
+    c.includes('openGraph:') &&
+    c.includes('twitter:') &&
+    c.includes('quickAnswer=') &&
+    c.includes('keyVariables=') &&
+    c.includes('howToSteps=') &&
+    c.includes('heroImageUrl=')
+  );
+});
+assert(
+  allLandingHaveSeoGeoAeo,
+  'All 17 new school STEM landing pages configure full SEO, GEO tables, AEO steps/FAQs, and SVG hero images'
+);
+
+const llmsRoutePath = path.join(ROOT_DIR, 'app', 'llms.txt', 'route.ts');
+if (fs.existsSync(llmsRoutePath)) {
+  const llmsRouteContent = fs.readFileSync(llmsRoutePath, 'utf8');
+  assert(
+    llmsRouteContent.includes('/classes') && llmsRouteContent.includes('Mathematics Experiments'),
+    'app/llms.txt/route.ts includes Classes 6-12 hubs and Mathematics experiments'
+  );
+}
+
+// ---------------------------------------------------------------------------
+// SUITE 11: Free Lab Policy, AI Quota (5 vs 50), 90d TTL, Admin Telemetry & SEO Graph
+// ---------------------------------------------------------------------------
+console.log('\nSuite 11: Free Lab Access, Scholar Pass, 90d TTL, Admin Telemetry & SEO Graph');
+
+const subPlansContent = fs.readFileSync(path.join(ROOT_DIR, 'app', 'lib', 'subscriptionPlans.ts'), 'utf8');
+assert(
+  subPlansContent.includes('free_access'),
+  'subscriptionPlans.ts grants free access to all /labs/* workspaces for signed-in learners'
+);
+
+const chatRouteContent = fs.readFileSync(path.join(ROOT_DIR, 'app', 'api', 'chat', 'route.ts'), 'utf8');
+assert(
+  chatRouteContent.includes('isProOrStaff ? 50 : 5'),
+  'app/api/chat/route.ts enforces 5 queries/day free and 50 queries/day for Scholar Pass subscribers'
+);
+
+const pageViewContent = fs.readFileSync(path.join(ROOT_DIR, 'app', 'models', 'PageView.js'), 'utf8');
+const analyticsEventContent = fs.readFileSync(path.join(ROOT_DIR, 'app', 'models', 'AnalyticsEvent.js'), 'utf8');
+const errorLogContent = fs.readFileSync(path.join(ROOT_DIR, 'app', 'models', 'ErrorLog.js'), 'utf8');
+assert(
+  (pageViewContent.includes('7776000') || pageViewContent.includes('90 * 24 * 60 * 60')) &&
+    (analyticsEventContent.includes('7776000') || analyticsEventContent.includes('90 * 24 * 60 * 60')),
+  'PageView.js and AnalyticsEvent.js enforce 90-day TTL retention'
+);
+assert(
+  !errorLogContent.includes('expireAfterSeconds'),
+  'ErrorLog.js does not auto-expire error logs early'
+);
+
+const summaryRouteContent = fs.readFileSync(path.join(ROOT_DIR, 'app', 'api', 'admin', 'summary', 'route.ts'), 'utf8');
+assert(
+  summaryRouteContent.includes('"new"') && summaryRouteContent.includes('"fixed"') && summaryRouteContent.includes('subscriptions'),
+  'app/api/admin/summary/route.ts queries Feedback new/fixed statuses and reports paid Scholar metrics'
+);
+
+const seoDashboardContent = fs.readFileSync(path.join(ROOT_DIR, 'app', 'admin', 'seo-dashboard', 'page.tsx'), 'utf8');
+assert(
+  seoDashboardContent.includes('KnowledgeGraphVisualizer') && seoDashboardContent.includes('mathematics') && seoDashboardContent.includes('LABS.length'),
+  'Admin SEO dashboard embeds interactive KnowledgeGraphVisualizer with live LABS and Mathematics data'
+);
+
+// ---------------------------------------------------------------------------
 // Final Results Summary
 // ---------------------------------------------------------------------------
 console.log('\n======================================================');

@@ -14,9 +14,23 @@ export async function GET(req: Request) {
       return Response.json({ error: "Not authenticated" }, { status: 401 });
     }
 
-    const user = await (User as any).findById(payload.id).select("-password").lean();
+    const user = await (User as any).findById(payload.id).select("-password -paymentOrders").lean();
     if (!user) {
       return Response.json({ error: "User not found" }, { status: 404 });
+    }
+
+    // Auto-expire subscription if expiresAt has passed
+    if (
+      user.subscription?.status === "active" &&
+      user.subscription?.expiresAt &&
+      new Date(user.subscription.expiresAt).getTime() <= Date.now()
+    ) {
+      try {
+        await (User as any).findByIdAndUpdate(payload.id, {
+          $set: { "subscription.status": "expired" },
+        });
+        user.subscription.status = "expired";
+      } catch {}
     }
 
     // Silently update user location in background if needed (throttled to at most once every 24 hours for users who already have location saved)

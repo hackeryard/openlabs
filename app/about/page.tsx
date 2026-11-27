@@ -100,7 +100,7 @@ const stats = [
 const subjects = [
   {
     name: "Physics",
-    count: "14 Labs",
+    count: "23 Labs",
     description: "Kinematics, Hooke's law, Ohm's law, Faraday's induction, Optics, Thermodynamics & Wave mechanics.",
     icon: Atom,
     color: "text-blue-600 dark:text-blue-400",
@@ -110,8 +110,8 @@ const subjects = [
   },
   {
     name: "Chemistry",
-    count: "4 Labs",
-    description: "Acid-base titration, chemical kinetics, Le Chatelier equilibrium, and flame emission spectroscopy.",
+    count: "14 Labs",
+    description: "Acid-base titration, chemical kinetics, Le Chatelier equilibrium, stoichiometry, and flame spectroscopy.",
     icon: Flame,
     color: "text-emerald-600 dark:text-emerald-400",
     bg: "bg-emerald-500/10",
@@ -120,8 +120,8 @@ const subjects = [
   },
   {
     name: "Biology",
-    count: "3 Labs",
-    description: "Cell mitosis & meiosis division, DNA helicase replication, and Mendelian dihybrid inheritance.",
+    count: "19 Labs",
+    description: "Cell mitosis & meiosis division, DNA replication, photosynthesis, enzymes, and Mendelian inheritance.",
     icon: Dna,
     color: "text-rose-600 dark:text-rose-400",
     bg: "bg-rose-500/10",
@@ -130,8 +130,8 @@ const subjects = [
   },
   {
     name: "Mathematics",
-    count: "12 Labs",
-    description: "Calculus integration, differential equations, linear algebra, trigonometry, and function graphers.",
+    count: "16 Labs",
+    description: "Calculus integration, differential equations, linear algebra, trigonometry, probability, and mensuration.",
     icon: Calculator,
     color: "text-amber-600 dark:text-amber-400",
     bg: "bg-amber-500/10",
@@ -140,8 +140,8 @@ const subjects = [
   },
   {
     name: "Computer Science",
-    count: "19+ Labs",
-    description: "Interactive logic gates, sorting algorithms, data structures, network topologies, and git branching.",
+    count: "44 Labs",
+    description: "Interactive logic gates, sorting algorithms, data structures, network topologies, AI/ML, and git branching.",
     icon: Binary,
     color: "text-purple-600 dark:text-purple-400",
     bg: "bg-purple-500/10",

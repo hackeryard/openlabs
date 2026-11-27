@@ -3,6 +3,7 @@ import mongoose from "mongoose";
 import { connectDB } from "@/app/lib/mongodb";
 import { getUserFromToken } from "@/app/lib/getUserFromToken";
 import { createChatCompletionWithFallback } from "@/app/lib/openrouter";
+import { hasActiveSubscription } from "@/app/lib/subscriptionPlans";
 
 export async function POST(req: Request) {
   try {
@@ -28,6 +29,12 @@ export async function POST(req: Request) {
       );
     }
 
+    const isProOrStaff =
+      userDoc.role === "admin" ||
+      userDoc.role === "moderator" ||
+      hasActiveSubscription({ subscription: userDoc.subscription });
+    const dailyLimit = isProOrStaff ? 50 : 5;
+
     const todayStr = new Date().toISOString().split("T")[0]; // YYYY-MM-DD
     let aiQueriesCount = userDoc.aiQueriesCount ?? 0;
     let lastAiQueryDate = userDoc.lastAiQueryDate ?? null;
@@ -43,13 +50,17 @@ export async function POST(req: Request) {
       );
     }
 
-    // Block request if user has reached daily quota
-    if (aiQueriesCount >= 10) {
+    // Block request if user has reached daily quota (5/day Free, 50/day Scholar Pass)
+    if (aiQueriesCount >= dailyLimit) {
       return NextResponse.json(
         {
           error: "Daily Limit Reached",
-          reply: "⚠️ You have reached your daily limit of 10 AI queries. Please try again tomorrow!",
-          remainingQueries: 0
+          reply: isProOrStaff
+            ? `⚠️ You have reached your daily Scholar Pass limit of ${dailyLimit} AI queries. Your quota resets tomorrow!`
+            : `⚠️ You have used all ${dailyLimit} free AI Tutor questions for today. Upgrade to Scholar Pass (₹19 1st month) at /pricing for 50 questions/day & Ad-Free study!`,
+          remainingQueries: 0,
+          dailyLimit,
+          isPro: isProOrStaff,
         },
         { status: 429 }
       );
@@ -193,9 +204,14 @@ export async function POST(req: Request) {
       }
     );
 
-    const remaining = Math.max(0, 10 - (aiQueriesCount + 1));
+    const remaining = Math.max(0, dailyLimit - (aiQueriesCount + 1));
 
-    return NextResponse.json({ reply, remainingQueries: remaining });
+    return NextResponse.json({
+      reply,
+      remainingQueries: remaining,
+      dailyLimit,
+      isPro: isProOrStaff,
+    });
 
   } catch (error: any) {
     return NextResponse.json(

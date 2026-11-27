@@ -42,6 +42,7 @@ import {
   ArrowRight,
 } from "lucide-react";
 import CurriculumTracksExplorer from "@/app/components/CurriculumTracksExplorer";
+import GradeMasteryAndProgress from "@/app/components/school/GradeMasteryAndProgress";
 
 const AVATARS = [
   "/images/avatars/avatar-01.png",
@@ -325,6 +326,25 @@ export default function ProfileViewClient() {
                     <ShieldCheck size={11} />
                     <span>{rank}</span>
                   </span>
+                  <Link
+                    href="/pricing"
+                    className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold border transition ${
+                      user.subscription?.status === "active" &&
+                      user.subscription?.expiresAt &&
+                      new Date(user.subscription.expiresAt).getTime() > Date.now()
+                        ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/25"
+                        : "bg-primary/10 text-primary border-primary/25 hover:bg-primary/20"
+                    }`}
+                  >
+                    <Sparkles size={11} />
+                    <span>
+                      {user.subscription?.status === "active" &&
+                      user.subscription?.expiresAt &&
+                      new Date(user.subscription.expiresAt).getTime() > Date.now()
+                        ? `${user.subscription.planName || "Scholar Pass"} Active`
+                        : "Free Labs • Get Scholar Pass"}
+                    </span>
+                  </Link>
                 </div>
 
                 <p className="text-xs sm:text-sm font-semibold text-muted-foreground">
@@ -701,13 +721,19 @@ export default function ProfileViewClient() {
 
           {/* ═════════ TAB 2: CURRICULUM TRACKS ═════════ */}
           {activeTab === "tracks" && (
-            <div className="rounded-3xl border border-border bg-card p-5 sm:p-7 shadow-xs space-y-6 animate-in fade-in duration-300">
-              <CurriculumTracksExplorer
+            <div className="space-y-6 animate-in fade-in duration-300">
+              <GradeMasteryAndProgress
                 completedLabIds={(user.completedExperiments || []).map((e: any) => e.experimentId)}
-                title="All Curriculum Tracks"
-                subtitle="Complete structured tracks across Physics, Chemistry, Biology, Computer Science, and Mathematics to earn master badges."
-                showFilters={true}
+                streak={(user as any).dailyStreak ?? (user as any).streak ?? 0}
               />
+              <div className="rounded-3xl border border-border bg-card p-5 sm:p-7 shadow-xs space-y-6">
+                <CurriculumTracksExplorer
+                  completedLabIds={(user.completedExperiments || []).map((e: any) => e.experimentId)}
+                  title="All Curriculum Tracks"
+                  subtitle="Complete structured tracks across Physics, Chemistry, Biology, Computer Science, and Mathematics to earn master badges."
+                  showFilters={true}
+                />
+              </div>
             </div>
           )}
 

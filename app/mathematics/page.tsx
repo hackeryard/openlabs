@@ -146,6 +146,33 @@ const experiments: MathExperiment[] = [
     difficulty: "Intermediate",
     duration: "12 min",
   },
+  {
+    href: "/mathematics/numbers-arithmetic",
+    title: "Numbers, Fractions, Ratios & Arithmetic",
+    desc: "Explore prime factor trees, Euclid's HCF/LCM steps, visual fraction bars, integer number lines, and compound interest.",
+    formula: "HCF(a,b) \\times LCM(a,b) = a \\times b",
+    category: "Algebra & Matrices",
+    difficulty: "Beginner",
+    duration: "15 min",
+  },
+  {
+    href: "/mathematics/mensuration-3d",
+    title: "2D & 3D Mensuration, Nets & Volume",
+    desc: "Decompose polygon areas, calculate circle sectors, unfold 3D solid nets, and inspect cylinder, cone, sphere & frustum volumes.",
+    formula: "V_{cone} = \\frac{1}{3}\\pi r^2 h, \\quad V_{sphere} = \\frac{4}{3}\\pi r^3",
+    category: "Geometry & Vectors",
+    difficulty: "Beginner",
+    duration: "16 min",
+  },
+  {
+    href: "/mathematics/sequences-linear-programming",
+    title: "Sequences, Series & Linear Programming",
+    desc: "Plot AP/GP progressions and infinite geometric convergence |r| < 1 alongside 2D convex Linear Programming corner vertices.",
+    formula: "S_\\infty = \\frac{a}{1-r}\\ (|r|<1)",
+    category: "Algebra & Matrices",
+    difficulty: "Intermediate",
+    duration: "18 min",
+  },
 ];
 
 const faqs = [

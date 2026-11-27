@@ -22,6 +22,24 @@ export interface UserProfile {
   username?: string;
   bio?: string;
   role?: string;
+  subscription?: {
+    status?: "none" | "active" | "expired" | "cancelled";
+    planId?: string | null;
+    planName?: string | null;
+    amountPaise?: number;
+    currency?: string;
+    startedAt?: string | null;
+    expiresAt?: string | null;
+    razorpayOrderId?: string | null;
+    razorpayPaymentId?: string | null;
+    introOfferUsed?: boolean;
+  };
+  freeTrial?: {
+    used?: boolean;
+    labId?: string | null;
+    labName?: string | null;
+    claimedAt?: string | null;
+  };
   createdAt?: string;
   updatedAt?: string;
 }
@@ -29,7 +47,7 @@ export interface UserProfile {
 interface AuthContextType {
   authState: AuthState;
   user: UserProfile | null;
-  checkAuth: () => Promise<void>;
+  checkAuth: (force?: boolean) => Promise<void>;
   logout: () => Promise<void>;
 }
 

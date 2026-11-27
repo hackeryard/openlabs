@@ -416,3 +416,19 @@ Transform the platform from an unstructured catalog of 94 separate labs into a g
   - Central admin portal summary integration displaying partner and key metrics on the executive hub (`/admin`).
 - **Automated Security Regression Suite (`scripts/security-regression-test.cjs`, `yarn test:security`) [SHIPPED ✅]**:
   - 30 automated checks validating JWT generation, signature verification, algorithm substitution rejection, Web Crypto edge verification, cookie attributes, RBAC, IDOR guards, API key hashing, signed embed authorization, and partner licensing management.
+
+---
+
+## 18. Free Labs Forever, Scholar Pass & Razorpay Checkout [SHIPPED ✅] 💳
+
+- **Free Interactive Labs & Scholar Pass Tiers (`app/lib/subscriptionPlans.ts`, `app/models/User.js`) [SHIPPED ✅]**:
+  - Unlocked all 116+ `/labs/*` labs for free (`canAccessLab()`), repositioning paid plans (`Monthly ₹19/₹49`, `Semester ₹199`, `Annual ₹349`) as **Scholar Pass** for Zero Ads (unaffected by `/admin/ads` toggles), 50 AI Tutor queries/day, clean Practical PDFs, and Board Viva keys.
+- **Razorpay Checkout, Admin Controls & 90-Day Analytics TTL (`app/api/create-order`, `app/api/verify-payment`, `app/admin/users`, `app/admin/seo-dashboard`) [SHIPPED ✅]**:
+  - Implemented server-side Razorpay verification, Admin Scholar Pass filtering & Grant/Extend/Revoke controls, Feedback summary query fix, interactive SEO Knowledge Graph visualization, and 90-day TTL retention on `PageView.js` & `AnalyticsEvent.js` (keeping `ErrorLog.js` preserved).
+
+---
+
+## 19. School-Level Curriculum Expansion (Classes 6–12) [SHIPPED ✅] 🏫
+
+- **Hierarchical Class 6–12 Portals (`app/classes`, `app/classes/assign`, `app/lib/schoolCurriculum.ts`, `app/lib/schoolCsCurriculum.ts`, `app/components/school/SchoolLabShell.tsx`) [SHIPPED ✅]**:
+  - Mapped Classes 6–12 across Physics, Chemistry, Biology, Mathematics, and Computer Science with 17 class-adaptive studios, Printable Lab Journal PDF export, Board Viva practice, Teacher classroom link/embed builder, Grade Mastery & Parent Progress Summary cards, 17 Knowledge Graph concepts/formulas, and 17 SVG hero illustrations.

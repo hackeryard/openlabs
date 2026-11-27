@@ -43,7 +43,7 @@ export async function PATCH(
     }
 
     const body = await request.json();
-    const { role, emailVerified, profileSetupComplete } = body;
+    const { role, emailVerified, profileSetupComplete, subscriptionAction } = body;
 
     await connectDB();
 
@@ -64,6 +64,55 @@ export async function PATCH(
     }
     if (typeof profileSetupComplete === "boolean") {
       updateFields.profileSetupComplete = profileSetupComplete;
+    }
+
+    if (subscriptionAction) {
+      if (auth.role !== "admin") {
+        return NextResponse.json(
+          { error: "Forbidden: Only administrators can manage subscriptions" },
+          { status: 403 }
+        );
+      }
+      const existing = await (User as any).findById(params.id).select("subscription").lean();
+      if (!existing) {
+        return NextResponse.json({ error: "User not found" }, { status: 404 });
+      }
+      const now = new Date();
+      if (subscriptionAction === "revoke") {
+        updateFields["subscription.status"] = "cancelled";
+        updateFields["subscription.expiresAt"] = now;
+      } else {
+        const planMap: Record<string, { id: string; name: string; days: number; paise: number }> = {
+          grant_monthly: { id: "monthly", name: "Monthly Scholar Pass (Admin)", days: 30, paise: 1900 },
+          grant_semester: { id: "semester", name: "Semester Scholar (Admin)", days: 180, paise: 19900 },
+          grant_annual: { id: "annual", name: "Annual Scholar (Admin)", days: 365, paise: 34900 },
+        };
+        if (subscriptionAction === "extend_30d") {
+          const curExp = existing.subscription?.expiresAt
+            ? new Date(existing.subscription.expiresAt).getTime()
+            : now.getTime();
+          const base = Math.max(now.getTime(), curExp);
+          updateFields["subscription.status"] = "active";
+          updateFields["subscription.planId"] = existing.subscription?.planId || "monthly";
+          updateFields["subscription.planName"] = existing.subscription?.planName || "Monthly Scholar Pass";
+          updateFields["subscription.expiresAt"] = new Date(base + 30 * 24 * 60 * 60 * 1000);
+          if (!existing.subscription?.startedAt) {
+            updateFields["subscription.startedAt"] = now;
+          }
+        } else if (planMap[subscriptionAction]) {
+          const p = planMap[subscriptionAction];
+          updateFields.subscription = {
+            ...(existing.subscription || {}),
+            status: "active",
+            planId: p.id,
+            planName: p.name,
+            amountPaise: p.paise,
+            currency: "INR",
+            startedAt: now,
+            expiresAt: new Date(now.getTime() + p.days * 24 * 60 * 60 * 1000),
+          };
+        }
+      }
     }
 
     const updatedUser = await (User as any).findByIdAndUpdate(

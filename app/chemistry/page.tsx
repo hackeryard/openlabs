@@ -120,6 +120,42 @@ const experiments: ChemistryExperiment[] = [
     difficulty: "Beginner",
     duration: "12 min",
   },
+  {
+    href: "/chemistry/states-mixtures-separation",
+    title: "States of Matter, Mixtures & Separation",
+    desc: "Simulate solid/liquid/gas particle motion, Tyndall colloid laser scattering, filtration, chromatography, and distillation.",
+    formula: "R_f = d_{solute} / d_{solvent}",
+    category: "Physical",
+    difficulty: "Beginner",
+    duration: "15 min",
+  },
+  {
+    href: "/chemistry/acids-bases-ph",
+    title: "Acids, Bases, Indicators & pH",
+    desc: "Test litmus, turmeric, China rose, phenolphthalein, and universal pH strips across everyday reagents, dilution, and salts.",
+    formula: "pH = -\\log_{10}[H^+], \\quad pH + pOH = 14",
+    category: "Analytical",
+    difficulty: "Beginner",
+    duration: "15 min",
+  },
+  {
+    href: "/chemistry/stoichiometry-kinetics",
+    title: "Stoichiometry, Equations & Kinetics",
+    desc: "Balance chemical equations visually, identify limiting reagents, classify reactions, and analyze Arrhenius activation barriers.",
+    formula: "Rate = k[A]^m[B]^n, \\quad k = Ae^{-E_a/RT}",
+    category: "Physical",
+    difficulty: "Intermediate",
+    duration: "16 min",
+  },
+  {
+    href: "/chemistry/organic-chemistry",
+    title: "Organic Chemistry & Functional Groups",
+    desc: "Assemble homologous carbon chains, IUPAC names, structural isomers, wet qualitative tests, and SN1/SN2 pathways.",
+    formula: "C_nH_{2n+2}, \\quad C_nH_{2n}, \\quad C_nH_{2n-2}",
+    category: "Molecular",
+    difficulty: "Intermediate",
+    duration: "18 min",
+  },
 ];
 
 const faqs = [

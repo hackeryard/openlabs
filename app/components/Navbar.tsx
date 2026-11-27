@@ -21,9 +21,11 @@ import {
   Beaker,
   ShieldCheck,
   User as UserIcon,
+  Crown,
 } from "lucide-react";
 import ThemeToggle from "@/components/ui/ThemeToggle";
 import { useAuth } from "@/components/AuthProvider";
+import { hasActiveSubscription } from "@/app/lib/subscriptionPlans";
 import AdminNavbar from "./AdminNavbar";
 
 /* ---------------- Animations ---------------- */
@@ -92,7 +94,7 @@ const labCategories: LabCategory[] = [
   {
     label: "Physics",
     path: "/physics",
-    count: "17 Labs",
+    count: "23 Labs",
     description: "Mechanics, circuits, optics & waves",
     icon: Atom,
     colorClass: "text-blue-600 dark:text-blue-400 group-hover/cat:text-blue-700 dark:group-hover/cat:text-blue-300",
@@ -107,7 +109,7 @@ const labCategories: LabCategory[] = [
   {
     label: "Chemistry",
     path: "/chemistry",
-    count: "12 Labs",
+    count: "14 Labs",
     description: "Periodic table, bonds & titration",
     icon: Flame,
     colorClass: "text-emerald-600 dark:text-emerald-400 group-hover/cat:text-emerald-700 dark:group-hover/cat:text-emerald-300",
@@ -122,7 +124,7 @@ const labCategories: LabCategory[] = [
   {
     label: "Biology",
     path: "/biology",
-    count: "14 Labs",
+    count: "19 Labs",
     description: "Cell biology, 3D anatomy & genetics",
     icon: Dna,
     colorClass: "text-rose-600 dark:text-rose-400 group-hover/cat:text-rose-700 dark:group-hover/cat:text-rose-300",
@@ -137,7 +139,7 @@ const labCategories: LabCategory[] = [
   {
     label: "Mathematics",
     path: "/mathematics",
-    count: "13 Labs",
+    count: "16 Labs",
     description: "Calculus, graphing & linear algebra",
     icon: Calculator,
     colorClass: "text-amber-600 dark:text-amber-400 group-hover/cat:text-amber-700 dark:group-hover/cat:text-amber-300",
@@ -152,7 +154,7 @@ const labCategories: LabCategory[] = [
   {
     label: "Computer Science",
     path: "/computer-science",
-    count: "42 Labs",
+    count: "44 Labs",
     description: "Algorithms, logic gates & AI",
     icon: Binary,
     colorClass: "text-purple-600 dark:text-purple-400 group-hover/cat:text-purple-700 dark:group-hover/cat:text-purple-300",
@@ -184,7 +186,9 @@ export default function Navbar() {
   /* ---------------- Top-level nav links ---------------- */
 
   const topLinks = [
+    { label: "Classes 6–12", path: "/classes" },
     { label: "Tracks", path: "/tracks" },
+    { label: "Scholar Pass", path: "/pricing" },
     ...(user ? [{ label: "Leaderboard", path: "/leaderboard" }] : []),
     { label: "Blog", path: "/blog" },
     { label: "About", path: "/about" },
@@ -256,7 +260,7 @@ export default function Navbar() {
     return <AdminNavbar />;
   }
 
-  // If on 403 page on admin subdomain, hide navbar entirely
+  // If on 403 or embed page, hide navbar entirely
   if (mounted && (pathname.startsWith("/embed") || (pathname === "/403" && isSubdomain))) {
     return null;
   }
@@ -264,6 +268,7 @@ export default function Navbar() {
   const isLabsActive =
     labCategories.some((c) => pathname.startsWith(c.path)) ||
     pathname.startsWith("/labs");
+  const isScholarPro = hasActiveSubscription(user);
 
   return (
     <>
@@ -280,10 +285,10 @@ export default function Navbar() {
           transition-colors duration-200
         "
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-2">
           {/* ---------------- Logo ---------------- */}
 
-          <Link href="/" className="flex items-center gap-2.5 group">
+          <Link href="/" className="flex items-center gap-2.5 group shrink-0">
             <Image
               src="/images/logo.png"
               alt="OpenLabs logo"
@@ -300,13 +305,13 @@ export default function Navbar() {
 
           {/* ---------------- Desktop Navigation ---------------- */}
 
-          <ul className="hidden lg:flex items-center gap-1">
+          <ul className="hidden lg:flex items-center gap-0.5">
             {/* Home */}
             <li className="flex items-center">
               <Link
                 href="/"
                 className={`
-                  h-8 inline-flex items-center justify-center px-3 rounded-lg transition-colors text-xs font-semibold leading-none
+                  h-8 inline-flex items-center justify-center px-2.5 rounded-lg transition-colors text-xs font-semibold leading-none whitespace-nowrap
                   ${pathname === "/" ? "bg-primary/10 text-primary font-bold" : "text-muted-foreground hover:text-foreground hover:bg-accent/60"}
                 `}
               >
@@ -330,7 +335,7 @@ export default function Navbar() {
                 aria-expanded={labsOpen}
                 aria-haspopup="menu"
                 className={`
-                  h-8 inline-flex items-center justify-center gap-1.5 px-3 rounded-lg transition-colors text-xs font-semibold leading-none
+                  h-8 inline-flex items-center justify-center gap-1.5 px-2.5 rounded-lg transition-colors text-xs font-semibold leading-none whitespace-nowrap
                   ${isLabsActive ? "bg-primary/10 text-primary font-bold" : "text-muted-foreground hover:text-foreground hover:bg-accent/60"}
                 `}
               >
@@ -370,7 +375,7 @@ export default function Navbar() {
                         </span>
                       </div>
                       <span className="text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20 shadow-xs">
-                        96 Simulations
+                        116+ Free Labs
                       </span>
                     </div>
 
@@ -460,7 +465,7 @@ export default function Navbar() {
                           <p className="text-[10px] text-muted-foreground leading-relaxed">
                             {user
                               ? "Solve daily challenges, earn experiment badges & level up."
-                              : "13 structured step-by-step pathways across all STEM disciplines."}
+                              : "18 structured step-by-step pathways across all STEM disciplines."}
                           </p>
                         </div>
                         <div className="mt-2 flex items-center gap-2">
@@ -475,6 +480,13 @@ export default function Navbar() {
                             <Sparkles className="w-3 h-3" />
                             <span>{user ? "Leaderboard" : "Explore Tracks"}</span>
                           </Link>
+                          <Link
+                            href="/classes"
+                            onClick={() => setLabsOpen(false)}
+                            className="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-lg border border-border bg-card hover:bg-accent text-foreground transition"
+                          >
+                            <span>Classes 6–12</span>
+                          </Link>
                         </div>
                       </div>
                     </div>
@@ -483,14 +495,14 @@ export default function Navbar() {
                     <div className="px-4 py-2 bg-muted/60 border-t border-border flex items-center justify-between text-[11px] text-muted-foreground">
                       <span className="flex items-center gap-1.5">
                         <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                        In-browser simulations &bull; Zero install
+                        100% free in-browser simulations &bull; Zero install
                       </span>
                       <Link
                         href="/#labs"
                         onClick={() => setLabsOpen(false)}
                         className="font-bold text-primary hover:underline flex items-center gap-1 group/all"
                       >
-                        <span>Explore All 96 Labs</span>
+                        <span>Explore All 116 Labs</span>
                         <ArrowRight className="w-3.5 h-3.5 group-hover/all:translate-x-0.5 transition-transform" />
                       </Link>
                     </div>
@@ -499,25 +511,29 @@ export default function Navbar() {
               </AnimatePresence>
             </li>
 
-            {/* Top Links: Leaderboard, Blog, About, Contact */}
-            {topLinks.map((link) => (
-              <li key={link.label} className="flex items-center">
-                <Link
-                  href={link.path}
-                  className={`
-                    h-8 inline-flex items-center justify-center px-3 rounded-lg transition-colors text-xs font-semibold leading-none
-                    ${pathname === link.path ? "bg-primary/10 text-primary font-bold" : "text-muted-foreground hover:text-foreground hover:bg-accent/60"}
-                  `}
-                >
-                  {link.label}
-                </Link>
-              </li>
-            ))}
+            {/* Top Links: Classes 6-12, Tracks, Scholar Pass, Leaderboard, Blog, About, Contact */}
+            {topLinks.map((link) => {
+              const isLinkActive =
+                pathname === link.path || (link.path !== "/" && pathname.startsWith(link.path));
+              return (
+                <li key={link.label} className="flex items-center">
+                  <Link
+                    href={link.path}
+                    className={`
+                      h-8 inline-flex items-center justify-center px-2.5 rounded-lg transition-colors text-xs font-semibold leading-none whitespace-nowrap
+                      ${isLinkActive ? "bg-primary/10 text-primary font-bold" : "text-muted-foreground hover:text-foreground hover:bg-accent/60"}
+                    `}
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              );
+            })}
           </ul>
 
           {/* ---------------- Right Action Suite (Auth + Theme Toggle) ---------------- */}
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 shrink-0">
             {/* Theme Toggle */}
             <ThemeToggle className="bg-muted hover:bg-accent border border-border/70 text-foreground" />
 
@@ -532,7 +548,7 @@ export default function Navbar() {
                     font-bold text-xs
                     shadow-xs
                     hover:bg-primary/90
-                    transition-all hover:scale-[1.02] active:scale-95
+                    transition-all hover:scale-[1.02] active:scale-95 whitespace-nowrap
                   "
                 >
                   Log In
@@ -540,6 +556,16 @@ export default function Navbar() {
               </div>
             ) : (
               <div className="hidden sm:flex items-center gap-2 pl-1">
+                {isScholarPro && (
+                  <Link
+                    href="/pricing"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30 text-[10px] font-black uppercase tracking-wider hover:bg-amber-500/25 transition"
+                    title="Scholar Pass Active (Ad-Free + 50 AI/day)"
+                  >
+                    <Crown className="w-3 h-3" />
+                    <span>Pro</span>
+                  </Link>
+                )}
                 <Link
                   href="/profile"
                   className="
@@ -556,11 +582,19 @@ export default function Navbar() {
                       alt="User profile"
                       width={32}
                       height={32}
-                      className="w-8 h-8 rounded-full object-cover border border-border"
+                      className={`w-8 h-8 rounded-full object-cover border ${
+                        isScholarPro ? "border-amber-500 ring-2 ring-amber-500/25" : "border-border"
+                      }`}
                       onError={() => setAvatarError(true)}
                     />
                   ) : (
-                    <div className="w-8 h-8 rounded-full bg-primary/15 text-primary flex items-center justify-center font-bold text-xs border border-primary/20">
+                    <div
+                      className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs border ${
+                        isScholarPro
+                          ? "bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/40"
+                          : "bg-primary/15 text-primary border-primary/20"
+                      }`}
+                    >
                       {user.name?.charAt(0).toUpperCase() || <UserIcon className="w-4 h-4" />}
                     </div>
                   )}
@@ -636,7 +670,7 @@ export default function Navbar() {
                   >
                     <span className="flex items-center gap-2">
                       <Compass className="w-4 h-4 text-primary" />
-                      <span>Virtual Labs & Simulations</span>
+                      <span>Virtual Labs &amp; Simulations (116+)</span>
                     </span>
                     <ChevronDown
                       size={15}
@@ -674,6 +708,7 @@ export default function Navbar() {
                                     <span className="text-xs font-bold text-foreground">
                                       {cat.label}
                                     </span>
+                                    <span className="text-[10px] text-muted-foreground">({cat.count})</span>
                                   </div>
                                   <ArrowRight className="w-3 h-3 text-muted-foreground" />
                                 </Link>
@@ -711,7 +746,7 @@ export default function Navbar() {
                       onClick={() => setMobileOpen(false)}
                       className={`
                         block px-3.5 py-2.5 rounded-xl transition
-                        ${pathname === link.path ? "bg-primary/10 text-primary font-bold" : "hover:bg-accent"}
+                        ${pathname === link.path || (link.path !== "/" && pathname.startsWith(link.path)) ? "bg-primary/10 text-primary font-bold" : "hover:bg-accent"}
                       `}
                     >
                       {link.label}
@@ -762,9 +797,18 @@ export default function Navbar() {
                           {user.name?.charAt(0).toUpperCase() || <UserIcon className="w-3.5 h-3.5" />}
                         </div>
                       )}
-                      <div className="flex flex-col">
-                        <span className="text-xs font-bold text-foreground">{user.name || "My Profile"}</span>
-                        <span className="text-[10px] text-muted-foreground">View Profile & XP</span>
+                      <div className="flex flex-col flex-1 min-w-0">
+                        <span className="text-xs font-bold text-foreground flex items-center gap-1.5">
+                          <span className="truncate">{user.name || "My Profile"}</span>
+                          {isScholarPro && (
+                            <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 text-[9px] font-black uppercase">
+                              <Crown className="w-2.5 h-2.5" /> Pro
+                            </span>
+                          )}
+                        </span>
+                        <span className="text-[10px] text-muted-foreground">
+                          {isScholarPro ? "Scholar Pass Active • Ad-Free" : "116+ Free Labs • View Profile & XP"}
+                        </span>
                       </div>
                     </Link>
                   </li>

@@ -3,6 +3,9 @@
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { isAdExcludedRoute, ADSTERRA_POPUNDER_SRC, ADSTERRA_SMARTLINK_URL } from "@/app/lib/ads";
+import { useAuth } from "@/components/AuthProvider";
+import { hasActiveSubscription } from "@/app/lib/subscriptionPlans";
+import { useAdSettings } from "./AdController";
 
 /**
  * Returns true if accessed via an administrative subdomain.
@@ -57,12 +60,24 @@ function purgeAdsterraElements(): void {
  */
 export default function AdsterraPopunder() {
   const pathname = usePathname();
+  const { user, authState } = useAuth();
+  const adSettings = useAdSettings();
+  const isPlanUser = hasActiveSubscription(user);
+  const isAuthLoading = authState === "LOADING";
 
   useEffect(() => {
-    const shouldExclude = isAdExcludedRoute(pathname) || isAdminHost();
+    const shouldExclude =
+      isAdExcludedRoute(pathname) ||
+      isAdminHost() ||
+      isAuthLoading ||
+      isPlanUser ||
+      !adSettings.allowed ||
+      !adSettings.networks.adsterraPopunder;
 
     if (shouldExclude) {
       purgeAdsterraElements();
+      const popScript = document.getElementById("ol-adsterra-popunder");
+      if (popScript) popScript.remove();
 
       // Intercept and neutralize window.open calls targeted at adsterra / popunders while in labs
       const originalWindowOpen = window.open;
@@ -131,7 +146,7 @@ export default function AdsterraPopunder() {
         observer.disconnect();
       };
     }
-  }, [pathname]);
+  }, [pathname, isPlanUser, isAuthLoading, adSettings]);
 
   return null;
 }

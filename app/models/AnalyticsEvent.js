@@ -60,6 +60,8 @@ const AnalyticsEventSchema = new mongoose.Schema(
 )
 
 AnalyticsEventSchema.index({ createdAt: -1 })
+// Auto-purge custom event telemetry older than 90 days to protect database storage costs
+AnalyticsEventSchema.index({ createdAt: 1 }, { expireAfterSeconds: 90 * 24 * 60 * 60 })
 AnalyticsEventSchema.index({ eventName: 1, createdAt: -1 })
 AnalyticsEventSchema.index({ category: 1, createdAt: -1 })
 AnalyticsEventSchema.index({ labId: 1, createdAt: -1 })

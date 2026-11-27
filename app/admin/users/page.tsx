@@ -31,6 +31,9 @@ import {
   Globe,
   MapPin,
   Clock,
+  Crown,
+  CreditCard,
+  Sparkles,
 } from "lucide-react";
 
 interface UserListItem {
@@ -64,9 +67,31 @@ interface UserListItem {
     lastUpdated?: string;
   } | null;
   loginHistoryCount?: number;
+  introOfferUsed?: boolean;
+  isPaidActive?: boolean;
+  paidOrdersCount?: number;
+  totalSpentInr?: number;
+  subscription?: {
+    planId?: string;
+    planName?: string;
+    status?: string;
+    startedAt?: string;
+    expiresAt?: string;
+    razorpayPaymentId?: string;
+    razorpayOrderId?: string;
+  } | null;
 }
 
 interface FullUserDetail extends UserListItem {
+  paymentOrders?: Array<{
+    orderId?: string;
+    paymentId?: string;
+    planId?: string;
+    amountInr?: number;
+    status?: string;
+    createdAt?: string;
+    paidAt?: string;
+  }>;
   location?: {
     ip?: string;
     city?: string;
@@ -118,6 +143,8 @@ interface StatsData {
   totalXpEarned: number;
   totalExperimentsCompleted: number;
   totalAiQueries: number;
+  activeSubscribers?: number;
+  totalRevenueInr?: number;
 }
 
 type SortField =
@@ -144,6 +171,7 @@ export default function AdminUsersDashboard() {
   const [activityFilter, setActivityFilter] = useState("all"); // "all" | "active7" | "inactive30"
   const [xpTierFilter, setXpTierFilter] = useState("all"); // "all" | "novice" | "intermediate" | "expert"
   const [labStatusFilter, setLabStatusFilter] = useState("all"); // "all" | "hasCompleted" | "powerUser" | "zero"
+  const [subscriptionFilter, setSubscriptionFilter] = useState("all"); // "all" | "active" | "expired" | "free"
 
   // Sorting State
   const [sortField, setSortField] = useState<SortField>("createdAt");
@@ -157,6 +185,16 @@ export default function AdminUsersDashboard() {
   const [selectedUser, setSelectedUser] = useState<FullUserDetail | null>(null);
   const [loadingDetail, setLoadingDetail] = useState(false);
   const [updatingRole, setUpdatingRole] = useState(false);
+  const [updatingSubscription, setUpdatingSubscription] = useState(false);
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const subParam = new URLSearchParams(window.location.search).get("sub");
+      if (subParam && ["all", "active", "expired", "free"].includes(subParam)) {
+        setSubscriptionFilter(subParam);
+      }
+    }
+  }, []);
 
   const fetchUsers = async () => {
     setLoading(true);
@@ -226,6 +264,53 @@ export default function AdminUsersDashboard() {
     }
   };
 
+  const handleUpdateSubscription = async (
+    userId: string,
+    subscriptionAction: "grant_monthly" | "grant_semester" | "grant_annual" | "extend_30d" | "revoke"
+  ) => {
+    if (!isAdmin) {
+      alert("Subscription overrides are restricted to Administrators only.");
+      return;
+    }
+
+    setUpdatingSubscription(true);
+    try {
+      const res = await fetch(`/api/admin/users/${userId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ subscriptionAction }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Failed to update subscription");
+
+      const updatedSub = data.user?.subscription || null;
+      const isNowActive =
+        updatedSub?.status === "active" &&
+        updatedSub?.expiresAt &&
+        new Date(updatedSub.expiresAt).getTime() > Date.now();
+
+      setRawUsers((prev) =>
+        prev.map((u) =>
+          u._id === userId
+            ? { ...u, subscription: updatedSub, isPaidActive: Boolean(isNowActive) }
+            : u
+        )
+      );
+      if (selectedUser && selectedUser._id === userId) {
+        setSelectedUser({
+          ...selectedUser,
+          subscription: updatedSub,
+          isPaidActive: Boolean(isNowActive),
+        });
+      }
+      fetchUsers();
+    } catch (err: any) {
+      alert(err.message);
+    } finally {
+      setUpdatingSubscription(false);
+    }
+  };
+
   const handleDeleteUser = async (userId: string, userName: string) => {
     if (!isAdmin) {
       alert("User deletion is restricted to Administrators only.");
@@ -282,6 +367,7 @@ export default function AdminUsersDashboard() {
     setActivityFilter("all");
     setXpTierFilter("all");
     setLabStatusFilter("all");
+    setSubscriptionFilter("all");
     setSortField("createdAt");
     setSortDirection("desc");
     setCurrentPage(1);
@@ -351,6 +437,17 @@ export default function AdminUsersDashboard() {
       result = result.filter((u) => u.completedExperimentsCount === 0);
     }
 
+    // 6b. Subscription / Scholar Pass Filter
+    if (subscriptionFilter === "active") {
+      result = result.filter((u) => Boolean(u.isPaidActive));
+    } else if (subscriptionFilter === "expired") {
+      result = result.filter(
+        (u) => !u.isPaidActive && ((u.paidOrdersCount || 0) > 0 || u.subscription?.status === "expired")
+      );
+    } else if (subscriptionFilter === "free") {
+      result = result.filter((u) => !u.isPaidActive && (u.paidOrdersCount || 0) === 0);
+    }
+
     // 7. Multi-column Sorting
     result.sort((a, b) => {
       let valA: any = a[sortField];
@@ -378,6 +475,7 @@ export default function AdminUsersDashboard() {
     activityFilter,
     xpTierFilter,
     labStatusFilter,
+    subscriptionFilter,
     sortField,
     sortDirection,
   ]);
@@ -458,7 +556,7 @@ export default function AdminUsersDashboard() {
 
         {/* Aggregated Telemetry Stats Cards */}
         {stats && (
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-4">
             <div className="bg-card border border-border p-5 rounded-2xl shadow-sm space-y-1">
               <div className="flex items-center justify-between text-muted-foreground text-xs font-bold uppercase tracking-wider">
                 <span>Total Users</span>
@@ -506,6 +604,17 @@ export default function AdminUsersDashboard() {
               </div>
               <p className="text-2xl font-black text-foreground">{stats.totalAiQueries}</p>
             </div>
+
+            <div className="bg-card border border-amber-500/30 p-5 rounded-2xl shadow-sm space-y-1">
+              <div className="flex items-center justify-between text-muted-foreground text-xs font-bold uppercase tracking-wider">
+                <span>Scholars</span>
+                <Crown size={16} className="text-amber-500" />
+              </div>
+              <p className="text-2xl font-black text-amber-500">{stats.activeSubscribers ?? 0}</p>
+              <p className="text-[10px] font-bold text-muted-foreground">
+                ₹{(stats.totalRevenueInr ?? 0).toLocaleString()} total
+              </p>
+            </div>
           </div>
         )}
 
@@ -543,7 +652,7 @@ export default function AdminUsersDashboard() {
           </div>
 
           {/* Bottom Row: Detailed Filter Dropdowns */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 pt-3 border-t border-border">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 pt-3 border-t border-border">
 
             {/* Email Verification Filter */}
             <div>
@@ -642,6 +751,26 @@ export default function AdminUsersDashboard() {
               </select>
             </div>
 
+            {/* Scholar Pass Subscription Filter */}
+            <div>
+              <label className="text-[10px] font-extrabold uppercase text-muted-foreground block mb-1">
+                Scholar Pass
+              </label>
+              <select
+                value={subscriptionFilter}
+                onChange={(e) => {
+                  setSubscriptionFilter(e.target.value);
+                  setCurrentPage(1);
+                }}
+                className="w-full bg-muted border border-border rounded-xl px-3 py-2 text-xs font-bold text-foreground focus:outline-none cursor-pointer [&>option]:bg-card [&>option]:text-foreground [&>option]:dark:bg-slate-900 [&>option]:dark:text-slate-100"
+              >
+                <option value="all">All Plans</option>
+                <option value="active">Paid Active</option>
+                <option value="expired">Expired Paid</option>
+                <option value="free">Free Tier</option>
+              </select>
+            </div>
+
           </div>
         </div>
 
@@ -669,6 +798,9 @@ export default function AdminUsersDashboard() {
 
                   {/* Verification Status */}
                   <th className="px-4 py-2.5">Status</th>
+
+                  {/* Subscription Plan */}
+                  <th className="px-4 py-2.5">Plan</th>
 
                   {/* XP & Level Sort Header */}
                   <th
@@ -816,6 +948,27 @@ export default function AdminUsersDashboard() {
                     </td>
 
 
+                    {/* Scholar Pass Plan Badge */}
+                    <td className="px-4 py-2 whitespace-nowrap">
+                      {user.isPaidActive ? (
+                        <span
+                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30 text-[10px] font-black"
+                          title={`Expires: ${user.subscription?.expiresAt ? new Date(user.subscription.expiresAt).toLocaleDateString() : "Active"}`}
+                        >
+                          <Crown size={10} />
+                          <span>{user.subscription?.planId || "Scholar"}</span>
+                        </span>
+                      ) : (user.paidOrdersCount || 0) > 0 || user.subscription?.status === "expired" ? (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-muted text-muted-foreground border border-border text-[10px] font-bold">
+                          Expired
+                        </span>
+                      ) : (
+                        <span className="text-[10px] font-semibold text-muted-foreground/70">
+                          Free
+                        </span>
+                      )}
+                    </td>
+
                     {/* Gamification Stats */}
                     <td className="px-4 py-2">
                       <div className="flex items-center gap-2">
@@ -900,7 +1053,7 @@ export default function AdminUsersDashboard() {
 
                 {paginatedUsers.length === 0 && !loading && (
                   <tr>
-                    <td colSpan={6} className="px-6 py-12 text-center text-muted-foreground font-medium">
+                    <td colSpan={7} className="px-6 py-12 text-center text-muted-foreground font-medium">
                       No users match your filters. Try resetting filters or adjusting search.
                     </td>
                   </tr>
@@ -1070,6 +1223,131 @@ export default function AdminUsersDashboard() {
                       <span className="px-2.5 py-1 rounded-lg bg-muted border border-border text-xs font-bold uppercase text-foreground">
                         {selectedUser.role || "user"}
                       </span>
+                    )}
+                  </div>
+                </div>
+
+                {/* Scholar Pass & Paid Membership Control */}
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <h3 className="text-sm font-extrabold text-foreground uppercase tracking-wider flex items-center gap-2">
+                      <Crown size={16} className="text-amber-500" /> Scholar Pass &amp; Payments
+                    </h3>
+                    {selectedUser.isPaidActive ? (
+                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25 text-[10px] font-black uppercase">
+                        <Sparkles size={10} /> {selectedUser.subscription?.planName || "Active"}
+                      </span>
+                    ) : (
+                      <span className="px-2.5 py-0.5 rounded-full bg-muted text-muted-foreground border border-border text-[10px] font-bold uppercase">
+                        Free Tier
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="bg-card border border-border p-4 rounded-xl space-y-3 text-xs">
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                      <div>
+                        <span className="text-[10px] text-muted-foreground font-bold uppercase block">Plan</span>
+                        <span className="font-bold text-foreground">
+                          {selectedUser.subscription?.planName || "None"}
+                        </span>
+                      </div>
+                      <div>
+                        <span className="text-[10px] text-muted-foreground font-bold uppercase block">Expires</span>
+                        <span className="font-mono font-semibold text-foreground">
+                          {selectedUser.subscription?.expiresAt
+                            ? new Date(selectedUser.subscription.expiresAt).toLocaleDateString()
+                            : "—"}
+                        </span>
+                      </div>
+                      <div>
+                        <span className="text-[10px] text-muted-foreground font-bold uppercase block">Total Paid</span>
+                        <span className="font-black text-emerald-600 dark:text-emerald-400">
+                          ₹{(selectedUser.totalSpentInr || 0).toLocaleString()} ({selectedUser.paidOrdersCount || 0})
+                        </span>
+                      </div>
+                    </div>
+
+                    {isAdmin && (
+                      <div className="pt-3 border-t border-border/60 space-y-2">
+                        <span className="text-[10px] font-extrabold uppercase text-muted-foreground block">
+                          Admin Scholar Pass Override {updatingSubscription ? "(Updating...)" : ""}
+                        </span>
+                        <div className="flex flex-wrap gap-1.5">
+                          <button
+                            type="button"
+                            disabled={updatingSubscription}
+                            onClick={() => handleUpdateSubscription(selectedUser._id, "grant_monthly")}
+                            className="px-2.5 py-1.5 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 text-[11px] font-bold text-amber-600 dark:text-amber-400 transition disabled:opacity-50"
+                          >
+                            Grant Monthly (30d)
+                          </button>
+                          <button
+                            type="button"
+                            disabled={updatingSubscription}
+                            onClick={() => handleUpdateSubscription(selectedUser._id, "grant_semester")}
+                            className="px-2.5 py-1.5 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 text-[11px] font-bold text-amber-600 dark:text-amber-400 transition disabled:opacity-50"
+                          >
+                            Grant Semester (180d)
+                          </button>
+                          <button
+                            type="button"
+                            disabled={updatingSubscription}
+                            onClick={() => handleUpdateSubscription(selectedUser._id, "grant_annual")}
+                            className="px-2.5 py-1.5 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 text-[11px] font-bold text-amber-600 dark:text-amber-400 transition disabled:opacity-50"
+                          >
+                            Grant Annual (365d)
+                          </button>
+                          <button
+                            type="button"
+                            disabled={updatingSubscription}
+                            onClick={() => handleUpdateSubscription(selectedUser._id, "extend_30d")}
+                            className="px-2.5 py-1.5 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 text-[11px] font-bold text-emerald-600 dark:text-emerald-400 transition disabled:opacity-50"
+                          >
+                            Extend +30d
+                          </button>
+                          <button
+                            type="button"
+                            disabled={updatingSubscription}
+                            onClick={() => handleUpdateSubscription(selectedUser._id, "revoke")}
+                            className="px-2.5 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-[11px] font-bold text-rose-600 dark:text-rose-400 transition disabled:opacity-50"
+                          >
+                            Revoke
+                          </button>
+                        </div>
+                      </div>
+                    )}
+
+                    {selectedUser.paymentOrders && selectedUser.paymentOrders.length > 0 && (
+                      <div className="pt-3 border-t border-border/60 space-y-1.5">
+                        <span className="text-[10px] font-extrabold uppercase text-muted-foreground flex items-center gap-1">
+                          <CreditCard size={11} /> Razorpay Orders ({selectedUser.paymentOrders.length})
+                        </span>
+                        <div className="space-y-1 max-h-32 overflow-y-auto">
+                          {selectedUser.paymentOrders.slice().reverse().map((ord, idx) => (
+                            <div
+                              key={ord.orderId || idx}
+                              className="p-2 rounded-lg bg-muted/40 border border-border/60 flex items-center justify-between text-[11px] font-mono"
+                            >
+                              <span className="font-bold text-foreground">
+                                ₹{ord.amountInr ?? 0} ({ord.planId || "plan"})
+                              </span>
+                              <span
+                                className={
+                                  ord.status === "paid"
+                                    ? "text-emerald-500 font-bold"
+                                    : "text-muted-foreground"
+                                }
+                              >
+                                {ord.status || "created"} &bull;{" "}
+                                {ord.paidAt || ord.createdAt
+                                  ? new Date(ord.paidAt || ord.createdAt || "").toLocaleDateString()
+                                  : "N/A"}
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
                     )}
                   </div>
                 </div>

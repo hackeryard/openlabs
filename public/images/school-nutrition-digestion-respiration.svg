@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 380" width="680" height="380">
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0b1220"/><stop offset="100%" stop-color="#111c33"/></linearGradient></defs>
+  <rect width="680" height="380" rx="22" fill="url(#bg)"/>
+  <path d="M495,110 L495,155 M495,155 L455,185 M495,155 L535,185" stroke="#cbd5e1" stroke-width="6" stroke-linecap="round"/><ellipse cx="452" cy="222" rx="34" ry="56" fill="#e11d48" fill-opacity="0.35" stroke="#fb7185" stroke-width="3"/><ellipse cx="538" cy="222" rx="34" ry="56" fill="#e11d48" fill-opacity="0.35" stroke="#fb7185" stroke-width="3"/>
+  <rect x="38" y="48" width="205" height="28" rx="14" fill="#e11d48" fill-opacity="0.24" stroke="#f97316" stroke-opacity="0.6"/>
+  <text x="52" y="67" fill="#f8fafc" font-family="Inter,Segoe UI,sans-serif" font-size="11" font-weight="800">BIOLOGY · PHYSIOLOGY</text>
+  <text x="38" y="138" fill="#ffffff" font-family="Space Grotesk,Inter,sans-serif" font-size="28" font-weight="800">Digestion &amp; Respiration</text>
+  <rect x="38" y="168" width="315" height="44" rx="10" fill="#0f172a" stroke="#fb7185" stroke-opacity="0.45"/>
+  <text x="52" y="195" fill="#fda4af" font-family="IBM Plex Mono,monospace" font-size="13" font-weight="700">C6H12O6 + 6O2 -&gt; 6CO2 + ~38 ATP</text>
+  <text x="38" y="255" fill="#94a3b8" font-family="Inter,Segoe UI,sans-serif" font-size="13" font-weight="600">OpenLabs Virtual Interactive Studio</text>
+</svg>

@@ -26,18 +26,21 @@ import AdminFooter from "./AdminFooter";
 import AdBanner from "./AdsterraBanner";
 import { useAuth } from "@/components/AuthProvider";
 import { isAdminContext } from "@/app/lib/ads";
+import { hasActiveSubscription } from "@/app/lib/subscriptionPlans";
 
 const disciplineLinks = [
-  { label: "Physics Suite (16)", url: "/physics", icon: Atom, color: "text-indigo-500" },
-  { label: "Chemistry Studio (12)", url: "/chemistry", icon: FlaskConical, color: "text-emerald-500" },
-  { label: "Biology Explorer (13)", url: "/biology", icon: Dna, color: "text-rose-500" },
-  { label: "Mathematics Lab (13)", url: "/mathematics", icon: Calculator, color: "text-amber-500" },
-  { label: "Computer Science (42)", url: "/computer-science", icon: Binary, color: "text-purple-500" },
+  { label: "Physics Suite (23)", url: "/physics", icon: Atom, color: "text-indigo-500" },
+  { label: "Chemistry Studio (14)", url: "/chemistry", icon: FlaskConical, color: "text-emerald-500" },
+  { label: "Biology Explorer (19)", url: "/biology", icon: Dna, color: "text-rose-500" },
+  { label: "Mathematics Lab (16)", url: "/mathematics", icon: Calculator, color: "text-amber-500" },
+  { label: "Computer Science (44)", url: "/computer-science", icon: Binary, color: "text-purple-500" },
 ];
 
 const platformLinks = [
-  { label: "13 Guided Tracks", url: "/tracks" },
-  { label: "96 Virtual Labs", url: "/#labs" },
+  { label: "School Labs (Classes 6–12)", url: "/classes" },
+  { label: "18 Guided Tracks", url: "/tracks" },
+  { label: "Scholar Pass & Plans", url: "/pricing" },
+  { label: "116+ Free Virtual Labs", url: "/#labs" },
   { label: "Global XP Leaderboard", url: "/leaderboard" },
   { label: "Research & Blog", url: "/blog" },
   { label: "About OpenLabs", url: "/about" },
@@ -72,11 +75,14 @@ export default function Footer() {
   }
 
   const currentYear = new Date().getFullYear();
+  const isPlanUser = hasActiveSubscription(user);
 
   return (
     <footer className="border-t border-border bg-card/95 backdrop-blur-md text-foreground transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-8 sm:pt-10 sm:pb-10">
-        <AdBanner format="responsive-leaderboard" showBadge className="mb-8" />
+        {!isPlanUser && (
+          <AdBanner format="responsive-leaderboard" showBadge className="mb-8" />
+        )}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-10 pb-12 border-b border-border/70">
           {/* ─── COL 1: BRAND & MISSION (5 COLS) ─── */}
           <div className="lg:col-span-5 space-y-4">
@@ -94,19 +100,36 @@ export default function Footer() {
             </Link>
 
             <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed max-w-sm">
-              Free, open-access virtual STEM simulations for students and educators worldwide. Run interactive experiments across Physics, Chemistry, Biology, Mathematics, and Computer Science directly in your browser.
+              Interactive virtual STEM laboratories for students and educators worldwide. All 116+ simulations are 100% free — upgrade to Scholar Pass for 0 ads, 50 AI Tutor questions/day, and clean Practical PDFs.
             </p>
 
-            <div className="pt-1 flex flex-wrap items-center gap-3">
+            <div className="pt-1 flex flex-wrap items-center gap-2.5">
               <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                 <span>Simulation Cloud Active</span>
               </div>
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-primary/10 text-primary border border-primary/20">
+              <Link
+                href="/pricing"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-primary/10 text-primary border border-primary/20 hover:bg-primary/15 transition-colors"
+              >
                 <ShieldCheck size={12} />
-                <span>100% Free & Open</span>
-              </div>
+                <span>
+                  {isPlanUser ? "Scholar Pass • Ad-Free Active" : "116+ Labs Free • ₹19 Scholar Pass"}
+                </span>
+              </Link>
             </div>
+
+            {!isPlanUser && (
+              <div className="pt-1">
+                <Link
+                  href="/pricing"
+                  className="inline-flex items-center gap-1.5 text-xs font-bold text-primary hover:underline group"
+                >
+                  <span>View Scholar Pass &amp; go ad-free</span>
+                  <ArrowRight size={13} className="group-hover:translate-x-0.5 transition-transform" />
+                </Link>
+              </div>
+            )}
           </div>
 
           {/* ─── COL 2: STEM DISCIPLINES (4 COLS) ─── */}
@@ -168,6 +191,10 @@ export default function Footer() {
           </p>
 
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px] font-medium">
+            <Link href="/pricing" className="hover:text-foreground transition-colors">
+              Pricing
+            </Link>
+            <span>&bull;</span>
             <Link href="/about" className="hover:text-foreground transition-colors">
               About
             </Link>

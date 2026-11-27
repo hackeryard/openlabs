@@ -112,6 +112,19 @@ const HUB_KNOWLEDGE: Record<string, PageKnowledge> = {
       "Euler/Heun/RK4 slope field integration, Lotka-Volterra orbits, and 3D Lorenz chaos",
     ],
   },
+  "/classes": {
+    title: "School Science & Maths Labs (Classes 6–12)",
+    overview:
+      "Curriculum-aligned virtual STEM laboratory hub organizing Physics, Chemistry, Biology, and Mathematics investigations for Classes 6 through 12.",
+    howToUse: [
+      "Choose your class (Class 6 through Class 12) to view curriculum chapters tailored to your grade.",
+      "Pick Physics, Chemistry, Biology, or Mathematics to launch class-adapted interactive simulations.",
+    ],
+    keyConcepts: [
+      "Progressive school-to-higher-secondary inquiry from foundational measurement & life processes to calculus, genetics & modern physics",
+      "Unified class-adaptive simulation studios with guided procedure checklists and grade-specific quizzes",
+    ],
+  },
 };
 
 // ── 2. COMPREHENSIVE LAB KNOWLEDGE DIRECTORY (ALL 94 LABS) ────────────────────
@@ -2359,6 +2372,108 @@ const LAB_KNOWLEDGE: Record<string, PageKnowledge> = {
     whatToTry: [
       "In 3D Lorenz tab, release two particles separated by just 0.0001 units and watch them trace identical paths initially before diverging into completely different lobes.",
     ],
+  },
+  "/labs/physics/measurement-fluids": {
+    title: "Measurement, Density & Fluid Pressure Lab",
+    overview: "Explore SI units, Eureka displacement, solid vs. liquid density, Archimedes upthrust, and P = rho g h hydrostatic pressure across Classes 6–11.",
+    controls: ["Class level switcher (6, 8, 9, 11)", "Material & liquid density selectors", "Depth & immersion depth controls"],
+    keyConcepts: ["rho = m / V", "Buoyant Force = rho_fluid * V_disp * g", "Hydrostatic Pressure P = rho g h"],
+  },
+  "/labs/physics/force-friction-newton": {
+    title: "Force, Friction & Newton's Laws Studio",
+    overview: "Visualize balanced forces, static vs. kinetic friction surfaces, F = ma dynamics, and inclined plane vectors for Classes 6–11.",
+    controls: ["Surface preset (Ice, Wood, Rubber, Sandpaper)", "Applied force & mass sliders", "Incline tilt angle"],
+    keyConcepts: ["Newton's 1st, 2nd & 3rd Laws", "f_s,max = mu_s N vs f_k = mu_k N", "Momentum & impulse"],
+  },
+  "/labs/physics/mirrors-shadows": {
+    title: "Mirrors, Shadows & Pinholes Ray Lab",
+    overview: "Simulate rectilinear shadows (umbra/penumbra), inverted pinhole camera images, plane mirror reflection, and concave/convex spherical mirror rays.",
+    controls: ["Mode tabs (Shadow/Pinhole, Plane Mirror, Spherical Mirrors)", "Aperture & focal length sliders", "Object distance u slider"],
+    keyConcepts: ["Rectilinear light propagation", "Angle of incidence = reflection", "1/f = 1/v + 1/u and m = -v/u"],
+  },
+  "/labs/physics/heat-calorimetry": {
+    title: "Heat, Temperature & Calorimetry Lab",
+    overview: "Compare C/K/F thermometry, conduction/convection/radiation, insulated calorimeter mixing, and latent heat phase plateaus.",
+    controls: ["Scale converter & material bar selector", "Hot sample & cold water masses/temperatures", "Heating curve power control"],
+    keyConcepts: ["Q = m c deltaT", "Thermal equilibrium m1 c1 deltaT1 = m2 c2 deltaT2", "Latent heat Q = m L"],
+  },
+  "/labs/physics/magnetism-electromagnet": {
+    title: "Magnetism, Compasses & Electromagnet Lab",
+    overview: "Trace bar magnet dipoles with a compass, strengthen soft-iron solenoid electromagnets, and visualize magnetic force F = BIL sin(theta).",
+    controls: ["Bar magnet / Electromagnet / Lorentz mode toggle", "Solenoid coil turns N & current I", "Magnetic field orientation"],
+    keyConcepts: ["Closed magnetic field loops", "B = mu_0 (N/L) I", "Fleming's left-hand rule & F = B I L sin(theta)"],
+  },
+  "/labs/physics/nuclear-semiconductors": {
+    title: "Nuclear Physics & Semiconductors Lab",
+    overview: "Inspect radioactive decay N(t), nuclear binding energy peaks, forward/reverse Si & Ge p-n junction diode curves, and full-wave rectifiers.",
+    controls: ["Isotope half-life preset", "Bias voltage & Si/Ge semiconductor toggle", "Half-wave / Full-wave / Filter switch"],
+    keyConcepts: ["N(t) = N0 e^(-lambda t)", "Mass defect BE = delta_m c^2", "Diode knee threshold (0.7 V Si, 0.3 V Ge)"],
+  },
+  "/labs/chemistry/states-mixtures-separation": {
+    title: "States of Matter, Mixtures & Separation Lab",
+    overview: "Simulate solid/liquid/gas particle spacing, test solutions vs. colloids (Tyndall beam), and run filtration, chromatography, and distillation.",
+    controls: ["Temperature & state kinetic chamber", "Mixture type & laser Tyndall test", "Separation method selector"],
+    keyConcepts: ["Solid-liquid-gas kinetic energy vs attraction", "Tyndall colloid scattering", "Chromatography R_f & boiling separation"],
+  },
+  "/labs/chemistry/acids-bases-ph": {
+    title: "Acids, Bases, Indicators & pH Lab",
+    overview: "Drop natural (litmus, turmeric, China rose) and synthetic indicators into samples, dilute acids/bases, and analyze neutralization salts.",
+    controls: ["Everyday & lab reagent selector", "Indicator strip selector", "Ten-fold dilution & neutralization controls"],
+    keyConcepts: ["pH = -log10[H+]", "Natural indicator color transitions", "Acid + Base -> Salt + Water"],
+  },
+  "/labs/chemistry/stoichiometry-kinetics": {
+    title: "Stoichiometry, Equations & Kinetics Lab",
+    overview: "Balance equations with live atom tallies, identify limiting reagents, classify reactions, and inspect Arrhenius activation curves.",
+    controls: ["Reaction preset & coefficient steppers", "Initial mole sliders for reactants", "Temperature & catalyst toggles"],
+    keyConcepts: ["Conservation of atoms", "Limiting vs excess reactant", "k = A exp(-E_a / R T)"],
+  },
+  "/labs/chemistry/organic-chemistry": {
+    title: "Organic Chemistry & Functional Groups Lab",
+    overview: "Assemble homologous carbon chains, count isomers, run bromine-water / Tollens' / esterification tests, and inspect SN1 vs SN2 energy profiles.",
+    controls: ["Homologous family & carbon count (C1–C6)", "Functional group selector", "Qualitative test & mechanism tabs"],
+    keyConcepts: ["C_nH_(2n+2) / C_nH_2n / C_nH_(2n-2)", "Structural isomerism & IUPAC naming", "Nucleophilic substitution & esterification"],
+  },
+  "/labs/biology/plant-germination-physiology": {
+    title: "Plant Physiology, Germination & Transpiration Lab",
+    overview: "Test moisture/warmth/O2 for seed germination, track potometer transpiration rates, and visualize auxin phototropism bending.",
+    controls: ["Water, O2 & temperature switches", "Humidity, wind & light potometer sliders", "Directional light & hormone toggles"],
+    keyConcepts: ["Seed dormancy activation", "Cohesion-tension xylem transpiration pull", "Auxin-mediated phototropism"],
+  },
+  "/labs/biology/nutrition-digestion-respiration": {
+    title: "Nutrition, Digestion & Respiration Lab",
+    overview: "Perform iodine, Benedict's & Biuret food assays, tune gut enzyme pH, and monitor cellular ATP & exercise spirometry.",
+    controls: ["Food item & biochemical reagent selector", "Digestive organ pH slider", "Activity intensity & aerobic/anaerobic mode"],
+    keyConcepts: ["Starch/glucose/protein tests", "Site-specific gut enzyme pH optima", "38 ATP aerobic vs 2 ATP anaerobic yield"],
+  },
+  "/labs/biology/microbiology-biotech": {
+    title: "Microbiology, Immunity & Biotech Lab",
+    overview: "Culture beneficial vs pathogenic microbes, plot primary/booster vaccine antibody titers, and separate plasmid digests on agarose gel.",
+    controls: ["Microbe & culture substrate selector", "Antigen dose & booster timing", "Restriction enzyme & agarose gel voltage"],
+    keyConcepts: ["Lactobacillus, yeast & Rhizobium nitrogen fixation", "Primary IgM vs memory IgG booster", "Restriction digest fragment gel sizing"],
+  },
+  "/labs/biology/ecology-evolution": {
+    title: "Ecology, Food Webs, Crop Science & Evolution Lab",
+    overview: "Inspect 10% trophic pyramids, test food-web perturbations, optimize NPK crop irrigation, and run logistic & natural selection models.",
+    controls: ["Trophic removal toggles", "NPK fertilizer & irrigation inputs", "Carrying capacity K & predation intensity"],
+    keyConcepts: ["Lindeman 10% trophic transfer", "Logistic growth dN/dt = rN(1 - N/K)", "Directional natural selection"],
+  },
+  "/labs/mathematics/numbers-arithmetic": {
+    title: "Numbers, Fractions, Ratios & Arithmetic Lab",
+    overview: "Explore prime factor trees, step through Euclid's HCF/LCM algorithm, add fractions visually, and compare simple vs compound interest.",
+    controls: ["Interactive integer inputs (a, b)", "Fraction numerator/denominator sliders", "Principal, rate % & years sliders"],
+    keyConcepts: ["Fundamental Theorem of Arithmetic", "HCF(a,b) * LCM(a,b) = a * b", "Compound growth A = P(1 + r/100)^n"],
+  },
+  "/labs/mathematics/mensuration-3d": {
+    title: "2D & 3D Mensuration, Nets & Volume Lab",
+    overview: "Decompose polygon areas, measure circle sectors, unfold 3D nets, and verify cone = 1/3 cylinder volume visually.",
+    controls: ["Solid preset (Cuboid, Cylinder, Cone, Sphere, Frustum)", "Radius r & height h sliders", "Net unfold & cross-section toggle"],
+    keyConcepts: ["Sector area = (theta/360) pi r^2", "Curved vs total surface area", "Cone volume = 1/3 pi r^2 h"],
+  },
+  "/labs/mathematics/sequences-linear-programming": {
+    title: "Sequences, Series & Linear Programming Lab",
+    overview: "Compute AP/GP nth terms and partial sums, test infinite series convergence |r| < 1, and solve 2D LPP corner vertices.",
+    controls: ["AP/GP a, d, r & n sliders", "Constraint half-plane coefficients", "Objective Z = c1 x + c2 y contour slider"],
+    keyConcepts: ["S_n(AP) & S_inf(GP) = a/(1-r)", "Convex feasible polygon", "LPP Corner Point Theorem"],
   },
 };
 

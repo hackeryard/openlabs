@@ -360,6 +360,25 @@ export function generateLlmsTxt(pages: PageMetadata[]) {
     lines.push("");
   }
 
+  lines.push("## Topic Cluster: Mathematics");
+  lines.push("/mathematics");
+  lines.push("/mathematics/numbers-arithmetic");
+  lines.push("/mathematics/mensuration-3d");
+  lines.push("/mathematics/sequences-linear-programming");
+  lines.push("/mathematics/calculus");
+  lines.push("");
+
+  lines.push("## Topic Cluster: School Classes (6–12)");
+  lines.push("/classes");
+  lines.push("/classes/class-6");
+  lines.push("/classes/class-7");
+  lines.push("/classes/class-8");
+  lines.push("/classes/class-9");
+  lines.push("/classes/class-10");
+  lines.push("/classes/class-11");
+  lines.push("/classes/class-12");
+  lines.push("");
+
   return lines.join("\n");
 }
 
@@ -383,7 +402,7 @@ export function generateLlmsFullTxt(pages: PageMetadata[]) {
   lines.push("");
 
   lines.push("## Core Topics");
-  lines.push("Physics, Chemistry, Biology, Computer Science, Interactive Labs, Virtual Experimentation, AI Learning Assistance, STEM Education");
+  lines.push("Physics, Chemistry, Biology, Mathematics, Computer Science, Classes 6-12 School Labs, Interactive Labs, Virtual Experimentation, AI Learning Assistance, STEM Education");
   lines.push("");
 
   lines.push("## Services");
@@ -486,6 +505,25 @@ export function generateLlmsFullTxt(pages: PageMetadata[]) {
   lines.push("/computer-science/networking");
   lines.push("/computer-science/logic-gates");
   lines.push("/computer-science/dsa");
+  lines.push("");
+
+  lines.push("## Topic Cluster: Mathematics");
+  lines.push("/mathematics");
+  lines.push("/mathematics/numbers-arithmetic");
+  lines.push("/mathematics/mensuration-3d");
+  lines.push("/mathematics/sequences-linear-programming");
+  lines.push("/mathematics/calculus");
+  lines.push("");
+
+  lines.push("## Topic Cluster: School Classes (6–12)");
+  lines.push("/classes");
+  lines.push("/classes/class-6");
+  lines.push("/classes/class-7");
+  lines.push("/classes/class-8");
+  lines.push("/classes/class-9");
+  lines.push("/classes/class-10");
+  lines.push("/classes/class-11");
+  lines.push("/classes/class-12");
   lines.push("");
 
   return lines.join("\n");

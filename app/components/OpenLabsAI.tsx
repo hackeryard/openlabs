@@ -30,6 +30,7 @@ import { getPageKnowledgeText } from "@/app/lib/pageKnowledge";
 import { analyticsService } from "@/lib/analytics";
 
 import { useAuth } from "@/components/AuthProvider";
+import { hasActiveSubscription } from "@/app/lib/subscriptionPlans";
 
 // Routes where the chatbot is never shown, regardless of auth status
 const HIDDEN_ROUTES = ["/login", "/signup", "/forgot"];
@@ -64,7 +65,12 @@ export default function OpenLabsAI() {
       const todayStr = new Date().toISOString().split("T")[0];
       const hasQueriedToday = (user as any).lastAiQueryDate === todayStr;
       const count = hasQueriedToday ? ((user as any).aiQueriesCount ?? 0) : 0;
-      setRemainingQueries(Math.max(0, 10 - count));
+      const isProOrStaff =
+        hasActiveSubscription(user) ||
+        user.role === "admin" ||
+        user.role === "moderator";
+      const dailyLimit = isProOrStaff ? 50 : 5;
+      setRemainingQueries(Math.max(0, dailyLimit - count));
     } else if (authState === "UNAUTHENTICATED") {
       setIsAuthed(false);
     }

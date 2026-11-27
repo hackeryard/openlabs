@@ -2,6 +2,7 @@ import { MetadataRoute } from "next";
 import { connectDB } from "@/app/lib/mongodb";
 import Blog from "@/app/models/Blog";
 import { LABS } from "@/app/lib/labs";
+import { SCHOOL_CLASS_NUMBERS, SCHOOL_SUBJECT_IDS } from "@/app/lib/schoolCurriculum";
 import { SITE_METADATA, SUBJECTS } from "@/app/lib/constants/subjects";
 import {
   SUBTOPIC_HUBS,
@@ -27,13 +28,22 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     `/chemistry/periodictable/atom/${i + 1}`
   );
 
+  // 2.5 School Class & Subject Curriculum Pages (/classes/class-6..12 and /classes/class-[6-12]/[subject])
+  const schoolCurriculumPaths: string[] = [
+    "/classes/assign",
+    ...SCHOOL_CLASS_NUMBERS.map((num) => `/classes/class-${num}`),
+    ...SCHOOL_CLASS_NUMBERS.flatMap((num) =>
+      SCHOOL_SUBJECT_IDS.map((subj) => `/classes/class-${num}/${subj}`)
+    ),
+  ];
+
   // 3. Public Educational Experiment Landing Pages (from LABS registry)
   // Public landing pages are at /${lab.id}, NOT /labs/${lab.id}
   const labLandingPaths: string[] = LABS.map((lab) => `/${lab.id}`);
 
   // Combine and deduplicate base paths
   const allDiscoveredPaths = Array.from(
-    new Set([...staticPaths, ...elementAtomPaths, ...labLandingPaths])
+    new Set([...staticPaths, ...elementAtomPaths, ...schoolCurriculumPaths, ...labLandingPaths])
   );
 
   // Filter strictly through the centralized SEO Route Policy

@@ -9,6 +9,7 @@ import PageView from "@/app/models/PageView";
 import ErrorLog from "@/app/models/ErrorLog";
 import Organization from "@/app/models/Organization";
 import ApiKey from "@/app/models/ApiKey";
+import { LABS } from "@/app/lib/labs";
 
 export async function GET(request: Request) {
   try {
@@ -62,6 +63,11 @@ export async function GET(request: Request) {
       // 6. Institutional Integrations
       totalOrganizations,
       activeApiKeys,
+
+      // 7. Subscriptions & Paid Revenue
+      activeSubscribers,
+      paidUsersDocs,
+      recentSubscribers,
     ] = await Promise.all([
       // Users
       (User as any).countDocuments({}),
@@ -86,7 +92,7 @@ export async function GET(request: Request) {
         {
           $match: {
             pathname: {
-              $regex: "^/(labs|physics|chemistry|biology|computer-science|mathematics)",
+              $regex: "^/(labs|physics|chemistry|biology|computer-science|mathematics|classes)",
             },
           },
         },
@@ -105,17 +111,19 @@ export async function GET(request: Request) {
         .select("title slug date author readTime views published coverImage")
         .lean(),
 
-      // Feedback
+      // Feedback (Feedback schema uses "new", "reviewed", "fixed")
       (Feedback as any).countDocuments({}),
       (Feedback as any).countDocuments({
-        status: { $in: ["pending", "investigating"] },
+        status: { $in: ["new", "pending", "investigating"] },
       }),
-      (Feedback as any).countDocuments({ status: "resolved" }),
+      (Feedback as any).countDocuments({
+        status: { $in: ["fixed", "reviewed", "resolved"] },
+      }),
       (Feedback as any)
         .find({})
         .sort({ createdAt: -1 })
         .limit(4)
-        .select("labId rating comment type status createdAt")
+        .select("labId rating comment type category status createdAt")
         .lean(),
 
       // Contacts
@@ -133,10 +141,41 @@ export async function GET(request: Request) {
       // Integrations
       (Organization as any).countDocuments({}),
       (ApiKey as any).countDocuments({ status: "active" }),
+
+      // Subscriptions & Revenue
+      (User as any).countDocuments({
+        "subscription.status": "active",
+        "subscription.expiresAt": { $gt: now },
+      }),
+      (User as any)
+        .find({ "paymentOrders.status": "paid" })
+        .select("paymentOrders")
+        .lean(),
+      (User as any)
+        .find({
+          "subscription.status": "active",
+          "subscription.expiresAt": { $gt: now },
+        })
+        .sort({ "subscription.startedAt": -1 })
+        .limit(5)
+        .select("name email subscription")
+        .lean(),
     ]);
 
     const totalXp = xpAgg?.[0]?.totalXp || 0;
     const uniqueVisitorsCount = uniqueVisitorsArr?.length || 0;
+
+    let totalPaidOrders = 0;
+    let totalRevenuePaise = 0;
+    for (const u of paidUsersDocs || []) {
+      const paid = Array.isArray(u.paymentOrders)
+        ? u.paymentOrders.filter((o: any) => o?.status === "paid")
+        : [];
+      totalPaidOrders += paid.length;
+      for (const o of paid) {
+        totalRevenuePaise += Number(o?.amountPaise) || 0;
+      }
+    }
 
     return NextResponse.json(
       {
@@ -154,6 +193,12 @@ export async function GET(request: Request) {
           newLast7Days: newUsers7d,
           totalXpEarned: totalXp,
           recentUsers,
+        },
+        subscriptions: {
+          active: activeSubscribers,
+          totalPaidOrders,
+          totalRevenueInr: Math.round(totalRevenuePaise / 100),
+          recentSubscribers,
         },
         telemetry: {
           totalViews,
@@ -188,7 +233,7 @@ export async function GET(request: Request) {
           status: "active",
         },
         seo: {
-          totalLabs: 94,
+          totalLabs: LABS.length,
           coverage: "100%",
           sitemapStatus: "healthy",
           schemaStatus: "valid",

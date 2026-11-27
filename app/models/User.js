@@ -113,6 +113,45 @@ const UserSchema = new mongoose.Schema({
       timestamp: { type: Date, default: Date.now },
     },
   ],
+  subscription: {
+    status: {
+      type: String,
+      enum: ["none", "active", "expired", "cancelled"],
+      default: "none",
+    },
+    planId: { type: String, default: null },
+    planName: { type: String, default: null },
+    amountPaise: { type: Number, default: 0 },
+    currency: { type: String, default: "INR" },
+    startedAt: { type: Date, default: null },
+    expiresAt: { type: Date, default: null },
+    razorpayOrderId: { type: String, default: null },
+    razorpayPaymentId: { type: String, default: null },
+    introOfferUsed: { type: Boolean, default: false },
+  },
+  freeTrial: {
+    used: { type: Boolean, default: false },
+    labId: { type: String, default: null },
+    labName: { type: String, default: null },
+    claimedAt: { type: Date, default: null },
+  },
+  paymentOrders: [
+    {
+      orderId: { type: String, required: true },
+      paymentId: { type: String, default: null },
+      planId: { type: String, default: null },
+      amountPaise: { type: Number, required: true },
+      currency: { type: String, default: "INR" },
+      receipt: { type: String, default: "" },
+      status: {
+        type: String,
+        enum: ["created", "paid", "failed"],
+        default: "created",
+      },
+      createdAt: { type: Date, default: Date.now },
+      paidAt: { type: Date, default: null },
+    },
+  ],
 })
 
 export default mongoose.models.User || mongoose.model("User", UserSchema)

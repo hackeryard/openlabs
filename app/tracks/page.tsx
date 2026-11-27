@@ -45,7 +45,7 @@ export default function TracksPage() {
         <header className="space-y-4 max-w-3xl">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-black bg-primary/10 text-primary border border-primary/20">
             <Compass size={14} className="animate-spin [animation-duration:10s]" />
-            <span>13 Structured Science & Math Tracks</span>
+            <span>18 Structured Science & Math Tracks</span>
           </div>
 
           <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-foreground tracking-tight">
@@ -60,7 +60,7 @@ export default function TracksPage() {
         {/* Full Interactive Curriculum Tracks Explorer */}
         <CurriculumTracksExplorer
           title="Interactive Curriculum Tracks"
-          subtitle="Filter by discipline or explore the complete curriculum sequence across all 94 interactive simulations."
+          subtitle="Filter by discipline or explore the complete curriculum sequence across all 116+ free interactive simulations."
           showFilters={true}
         />
       </div>

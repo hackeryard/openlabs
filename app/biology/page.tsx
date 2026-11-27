@@ -139,6 +139,42 @@ const experiments: BiologyExperiment[] = [
     difficulty: "Intermediate",
     duration: "18 min",
   },
+  {
+    href: "/biology/plant-germination-physiology",
+    title: "Plant Physiology, Germination & Transpiration",
+    desc: "Test seed germination conditions (water, O2, warmth), track Ganong potometer transpiration, and visualize auxin phototropism.",
+    formula: "Net Uptake = Transpiration - Guttation",
+    category: "Physiology",
+    difficulty: "Beginner",
+    duration: "15 min",
+  },
+  {
+    href: "/biology/nutrition-digestion-respiration",
+    title: "Nutrition, Digestion & Respiration",
+    desc: "Run iodine/Benedict/Biuret food nutrient assays, optimize gut lumen pH enzymes, and compare aerobic ATP vs lung spirometry.",
+    formula: "C_6H_{12}O_6 + 6O_2 \\rightarrow 6CO_2 + 6H_2O + 38\\text{ ATP}",
+    category: "Physiology",
+    difficulty: "Beginner",
+    duration: "16 min",
+  },
+  {
+    href: "/biology/microbiology-biotech",
+    title: "Microbiology, Immunity & Biotech",
+    desc: "Culture fermentation and Rhizobium microbes, plot vaccine IgM/IgG curves, and run EcoRI/BamHI plasmid DNA electrophoresis.",
+    formula: "d \\propto -\\ln(\\text{bp})",
+    category: "Cellular Biology",
+    difficulty: "Intermediate",
+    duration: "18 min",
+  },
+  {
+    href: "/biology/ecology-evolution",
+    title: "Ecology, Food Webs & Evolution",
+    desc: "Inspect 10% trophic energy pyramids, food web cascades, NPK crop yields, logistic carrying capacity K, and natural selection.",
+    formula: "\\frac{dN}{dt} = rN\\left(1 - \\frac{N}{K}\\right)",
+    category: "Genetics",
+    difficulty: "Beginner",
+    duration: "16 min",
+  },
 ];
 
 const faqs = [

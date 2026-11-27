@@ -3,6 +3,7 @@ import { connectDB } from "@/app/lib/mongodb";
 import User from "@/app/models/User";
 import { getUserFromToken } from "@/app/lib/getUserFromToken";
 import { calculateLevel, calculateXPReward } from "@/app/lib/xp";
+import { canAccessLab } from "@/app/lib/subscriptionPlans";
 
 export async function POST(req: Request) {
   try {
@@ -34,6 +35,14 @@ export async function POST(req: Request) {
     const user = await (User as any).findById(payload.id);
     if (!user) {
       return NextResponse.json({ error: "User not found" }, { status: 404 });
+    }
+
+    const access = canAccessLab(user, String(labId));
+    if (!access.allowed) {
+      return NextResponse.json(
+        { error: "Active subscription or free trial required for this lab" },
+        { status: 403 }
+      );
     }
 
     // Defensive array initialization for legacy user records

@@ -13,6 +13,7 @@ const publicPaths = [
   '/privacy',
   '/terms',
   '/tracks',
+  '/pricing',
   '/leaderboard',
   '/403',
   '/sitemap.xml',
@@ -33,6 +34,7 @@ const publicPrefixes = [
   '/biology',
   '/computer-science',
   '/mathematics',
+  '/classes',
   '/embed',
 ];
 

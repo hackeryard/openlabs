@@ -9,6 +9,8 @@ import {
   ADSTERRA_POPUNDER_SRC,
   AD_HOST_PATTERNS,
 } from "@/app/lib/ads";
+import { useAuth } from "@/components/AuthProvider";
+import { hasActiveSubscription } from "@/app/lib/subscriptionPlans";
 
 export interface AdStatusState {
   allowed: boolean;
@@ -124,18 +126,34 @@ export function removeAdScripts(): void {
  */
 export default function AdController({ children }: { children?: React.ReactNode }) {
   const pathname = usePathname();
+  const { user, authState } = useAuth();
   const [adStatus, setAdStatus] = useState<AdStatusState>(defaultAdStatus);
   const originalWindowOpenRef = useRef<typeof window.open | null>(null);
 
+  const isPlanUser = hasActiveSubscription(user);
+  const isAuthLoading = authState === "LOADING";
   const isExcluded = isAdExcludedRoute(pathname);
   const isAdmin = isAdminContext(pathname);
   const isLab = Boolean(pathname === "/labs" || pathname?.startsWith("/labs/"));
 
   // Fetch live ad status from public endpoint
   const fetchStatus = useCallback(async () => {
-    // If we're strictly on an admin route, no need to query public ad states to render ads
-    if (isAdmin) {
-      setAdStatus((prev) => ({ ...prev, allowed: false, loaded: true }));
+    // If on an admin route or the user has an active paid subscription, hard-lock all ad networks OFF
+    if (isAdmin || isPlanUser) {
+      setAdStatus({
+        allowed: false,
+        globalAdsEnabled: false,
+        isSnoozed: false,
+        snoozeUntil: null,
+        snoozeReason: isPlanUser ? "Pro ad-free subscription active" : "Admin view",
+        remainingMs: 0,
+        networks: {
+          googleAdSense: false,
+          adsterraPopunder: false,
+          adsterraBanners: false,
+        },
+        loaded: true,
+      });
       return;
     }
 
@@ -163,7 +181,7 @@ export default function AdController({ children }: { children?: React.ReactNode 
       // Keep previous or default
       setAdStatus((prev) => ({ ...prev, loaded: true }));
     }
-  }, [isAdmin]);
+  }, [isAdmin, isPlanUser]);
 
   useEffect(() => {
     fetchStatus();
@@ -180,7 +198,8 @@ export default function AdController({ children }: { children?: React.ReactNode 
       originalWindowOpenRef.current = window.open;
     }
 
-    const shouldBlockPopunders = isExcluded || !adStatus.allowed || !adStatus.networks.adsterraPopunder;
+    const shouldBlockPopunders =
+      isExcluded || isPlanUser || isAuthLoading || !adStatus.allowed || !adStatus.networks.adsterraPopunder;
 
     if (shouldBlockPopunders) {
       window.open = function (url?: string | URL, target?: string, features?: string) {
@@ -207,13 +226,13 @@ export default function AdController({ children }: { children?: React.ReactNode 
         window.open = originalWindowOpenRef.current;
       }
     };
-  }, [isExcluded, adStatus]);
+  }, [isExcluded, isPlanUser, isAuthLoading, adStatus]);
 
   // Active Route & Protection Observer
   useEffect(() => {
     if (typeof document === "undefined") return;
 
-    const shouldSuppressAds = isExcluded || !adStatus.allowed;
+    const shouldSuppressAds = isExcluded || isPlanUser || !adStatus.allowed;
 
     if (shouldSuppressAds) {
       document.body.setAttribute("data-no-ads", "true");
@@ -243,8 +262,8 @@ export default function AdController({ children }: { children?: React.ReactNode 
       return () => {
         observer.disconnect();
       };
-    } else {
-      // Public educational discovery route with ads enabled and NOT snoozed
+    } else if (!isAuthLoading) {
+      // Public educational discovery route for non-subscribed visitors with ads enabled
       document.body.removeAttribute("data-no-ads");
       document.body.removeAttribute("data-is-admin");
       document.body.removeAttribute("data-is-lab-page");
@@ -268,7 +287,20 @@ export default function AdController({ children }: { children?: React.ReactNode 
         document.head.appendChild(script);
       }
     }
-  }, [isExcluded, isAdmin, isLab, adStatus]);
+  }, [isExcluded, isAdmin, isLab, isPlanUser, isAuthLoading, adStatus]);
 
-  return <AdContext.Provider value={adStatus}>{children}</AdContext.Provider>;
+  const effectiveAdStatus: AdStatusState =
+    isPlanUser || isAuthLoading
+      ? {
+          ...adStatus,
+          allowed: false,
+          networks: {
+            googleAdSense: false,
+            adsterraPopunder: false,
+            adsterraBanners: false,
+          },
+        }
+      : adStatus;
+
+  return <AdContext.Provider value={effectiveAdStatus}>{children}</AdContext.Provider>;
 }
