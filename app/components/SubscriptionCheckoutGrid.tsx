@@ -83,8 +83,6 @@ export default function SubscriptionCheckoutGrid({
 
     setLoadingPlanId(plan.id);
 
-    const pricing = getEffectivePlanPricing(plan, user);
-
     try {
       const sdkReady = scriptLoaded || (await ensureRazorpayLoaded());
       if (!sdkReady || !window.Razorpay) {
@@ -96,8 +94,6 @@ export default function SubscriptionCheckoutGrid({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           planId: plan.id,
-          amount: pricing.amountPaise,
-          currency: plan.currency,
           receipt: `ol_${plan.id}_${Date.now().toString(36)}`,
         }),
       });

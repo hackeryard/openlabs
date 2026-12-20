@@ -87,6 +87,7 @@ interface FullUserDetail extends UserListItem {
     orderId?: string;
     paymentId?: string;
     planId?: string;
+    amountPaise?: number;
     amountInr?: number;
     status?: string;
     createdAt?: string;
@@ -442,7 +443,11 @@ export default function AdminUsersDashboard() {
       result = result.filter((u) => Boolean(u.isPaidActive));
     } else if (subscriptionFilter === "expired") {
       result = result.filter(
-        (u) => !u.isPaidActive && ((u.paidOrdersCount || 0) > 0 || u.subscription?.status === "expired")
+        (u) =>
+          !u.isPaidActive &&
+          ((u.paidOrdersCount || 0) > 0 ||
+            u.subscription?.status === "expired" ||
+            u.subscription?.status === "cancelled")
       );
     } else if (subscriptionFilter === "free") {
       result = result.filter((u) => !u.isPaidActive && (u.paidOrdersCount || 0) === 0);
@@ -958,9 +963,11 @@ export default function AdminUsersDashboard() {
                           <Crown size={10} />
                           <span>{user.subscription?.planId || "Scholar"}</span>
                         </span>
-                      ) : (user.paidOrdersCount || 0) > 0 || user.subscription?.status === "expired" ? (
+                      ) : (user.paidOrdersCount || 0) > 0 ||
+                        user.subscription?.status === "expired" ||
+                        user.subscription?.status === "cancelled" ? (
                         <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-muted text-muted-foreground border border-border text-[10px] font-bold">
-                          Expired
+                          {user.subscription?.status === "cancelled" ? "Revoked" : "Expired"}
                         </span>
                       ) : (
                         <span className="text-[10px] font-semibold text-muted-foreground/70">
@@ -1330,7 +1337,14 @@ export default function AdminUsersDashboard() {
                               className="p-2 rounded-lg bg-muted/40 border border-border/60 flex items-center justify-between text-[11px] font-mono"
                             >
                               <span className="font-bold text-foreground">
-                                ₹{ord.amountInr ?? 0} ({ord.planId || "plan"})
+                                ₹
+                                {(
+                                  ord.amountInr ??
+                                  (typeof ord.amountPaise === "number"
+                                    ? Math.round(ord.amountPaise / 100)
+                                    : 0)
+                                ).toLocaleString("en-IN")}{" "}
+                                ({ord.planId || "plan"})
                               </span>
                               <span
                                 className={

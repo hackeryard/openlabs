@@ -22,33 +22,27 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Invalid JSON request body" }, { status: 400 });
     }
 
-    const { planId, amount, currency, receipt } = body || {};
+    const { planId, receipt } = body || {};
 
-    let finalAmountPaise: number;
-    let finalCurrency = typeof currency === "string" && currency.trim()
-      ? currency.trim().toUpperCase()
-      : "INR";
-    let resolvedPlanId: string | null = null;
-
-    if (planId) {
-      const plan = getPlanById(String(planId));
-      if (!plan) {
-        return NextResponse.json({ error: "Invalid subscription plan selected" }, { status: 400 });
-      }
-      const effectivePricing = getEffectivePlanPricing(plan, session.user);
-      finalAmountPaise = effectivePricing.amountPaise;
-      finalCurrency = plan.currency;
-      resolvedPlanId = plan.id;
-    } else {
-      const parsedAmount = Number(amount);
-      if (!Number.isFinite(parsedAmount) || !Number.isInteger(parsedAmount) || parsedAmount < 100) {
-        return NextResponse.json(
-          { error: "Amount must be an integer of at least 100 paise" },
-          { status: 400 }
-        );
-      }
-      finalAmountPaise = parsedAmount;
+    if (!planId || typeof planId !== "string") {
+      return NextResponse.json(
+        { error: "A valid subscription planId is required" },
+        { status: 400 }
+      );
     }
+
+    const plan = getPlanById(planId.trim());
+    if (!plan) {
+      return NextResponse.json(
+        { error: "Invalid subscription plan selected" },
+        { status: 400 }
+      );
+    }
+
+    const effectivePricing = getEffectivePlanPricing(plan, session.user);
+    const finalAmountPaise = effectivePricing.amountPaise;
+    const finalCurrency = plan.currency;
+    const resolvedPlanId = plan.id;
 
     if (finalAmountPaise < 100) {
       return NextResponse.json(

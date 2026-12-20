@@ -22,7 +22,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Invalid JSON request body" }, { status: 400 });
     }
 
-    const { razorpay_order_id, razorpay_payment_id, razorpay_signature, planId } = body || {};
+    const { razorpay_order_id, razorpay_payment_id, razorpay_signature } = body || {};
 
     if (
       typeof razorpay_order_id !== "string" ||
@@ -94,8 +94,27 @@ export async function POST(req: Request) {
       });
     }
 
-    const resolvedPlan = getPlanById(orderRecord.planId || planId);
-    const durationDays = resolvedPlan?.durationDays || 30;
+    // Resolve plan strictly from the server-recorded order (never trust client-supplied planId)
+    const resolvedPlan = getPlanById(orderRecord.planId);
+    if (!resolvedPlan) {
+      return NextResponse.json(
+        { error: "Payment order is missing a valid subscription plan" },
+        { status: 400 }
+      );
+    }
+
+    const validAmounts = new Set<number>([resolvedPlan.amountPaise]);
+    if (typeof resolvedPlan.offerAmountPaise === "number") {
+      validAmounts.add(resolvedPlan.offerAmountPaise);
+    }
+    if (!validAmounts.has(Number(orderRecord.amountPaise))) {
+      return NextResponse.json(
+        { error: "Payment order amount does not match plan pricing" },
+        { status: 400 }
+      );
+    }
+
+    const durationDays = resolvedPlan.durationDays;
     const now = new Date();
     const currentExpiry =
       user.subscription?.status === "active" && user.subscription?.expiresAt
@@ -107,8 +126,8 @@ export async function POST(req: Request) {
 
     user.subscription = {
       status: "active",
-      planId: resolvedPlan?.id || orderRecord.planId || "custom",
-      planName: resolvedPlan?.name || "OpenLabs Pro",
+      planId: resolvedPlan.id,
+      planName: resolvedPlan.name,
       amountPaise: orderRecord.amountPaise,
       currency: orderRecord.currency || "INR",
       startedAt: now,

@@ -60,11 +60,16 @@ export default function LabAccessGate({ children }: { children: React.ReactNode 
 
   const isSubscribed =
     hasActiveSubscription(user) || user.role === "admin" || user.role === "moderator";
+  const hasBottomBar = pathname.includes("/code-lab/");
 
   return (
     <>
       {!isSubscribed && !dismissedPromo && (
-        <div className="fixed bottom-4 left-4 z-40 hidden sm:flex items-center gap-2 rounded-full border border-primary/25 bg-card/95 backdrop-blur-md px-3.5 py-1.5 text-[11px] font-bold text-foreground shadow-lg">
+        <div
+          className={`fixed ${
+            hasBottomBar ? "bottom-36 left-6" : "bottom-[4.75rem] left-6"
+          } z-30 hidden sm:flex items-center gap-2 rounded-full border border-primary/25 bg-card/95 backdrop-blur-md px-3.5 py-1.5 text-[11px] font-bold text-foreground shadow-lg`}
+        >
           <Sparkles className="w-3.5 h-3.5 text-amber-500 shrink-0" />
           <span>Labs 100% Free · Ad-Free &amp; 50 AI/day from ₹19</span>
           <Link

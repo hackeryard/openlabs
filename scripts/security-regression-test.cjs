@@ -461,6 +461,22 @@ async function runTests() {
     assert.strictEqual(summaryApiContent.includes("integrations:"), true);
   });
 
+  console.log("\nSuite 8: Razorpay Scholar Pass Order & Payment Verification Integrity");
+
+  it("Requires valid planId on /api/create-order and rejects unmapped arbitrary amounts", () => {
+    const createOrderContent = fs.readFileSync("app/api/create-order/route.ts", "utf8");
+    assert.strictEqual(createOrderContent.includes("A valid subscription planId is required"), true);
+    assert.strictEqual(createOrderContent.includes("getEffectivePlanPricing(plan, session.user)"), true);
+    assert.strictEqual(createOrderContent.includes("Number(amount)"), false);
+  });
+
+  it("Resolves plan strictly from server orderRecord.planId and validates order amount on /api/verify-payment", () => {
+    const verifyPaymentContent = fs.readFileSync("app/api/verify-payment/route.ts", "utf8");
+    assert.strictEqual(verifyPaymentContent.includes("getPlanById(orderRecord.planId)"), true);
+    assert.strictEqual(verifyPaymentContent.includes("orderRecord.planId || planId"), false);
+    assert.strictEqual(verifyPaymentContent.includes("Payment order amount does not match plan pricing"), true);
+  });
+
   console.log("\n======================================================");
   console.log(`  Security Regression Test Results: ${passed}/${total} Passed`);
   if (passed === total) {
