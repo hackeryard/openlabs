@@ -174,7 +174,7 @@ export default function ClassDetailPage({ params }: { params: { classId: string 
     },
     {
       question: `How much does it cost to access ${cls.label} virtual simulations?`,
-      answer: `All ${cls.label} simulations, syllabus pages, and theory guides are 100% free for signed-in students. An optional Scholar Pass (₹19 intro / ₹49/mo, ₹199 Semester, ₹349 Annual) removes ads, increases AI Lab Tutor quota to 50 questions/day, and unlocks clean unbranded Practical PDFs & Viva keys.`,
+      answer: `All ${cls.label} syllabus pages, theory guides, and Starter Labs are free for signed-in students, and every account gets 2 Daily Lab Trial Cards every day (no rollover) for all other labs. Scholar Pass (₹19 intro / ₹49/mo, ₹199 Semester, ₹349 Annual) unlocks unlimited daily labs, removes ads, increases AI Lab Tutor quota to 50 questions/day, and unlocks clean unbranded Practical PDFs & Viva keys.`,
     },
   ];
 

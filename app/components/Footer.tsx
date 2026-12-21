@@ -40,7 +40,7 @@ const platformLinks = [
   { label: "School Labs (Classes 6–12)", url: "/classes" },
   { label: "18 Guided Tracks", url: "/tracks" },
   { label: "Scholar Pass & Plans", url: "/pricing" },
-  { label: "116+ Free Virtual Labs", url: "/#labs" },
+  { label: "116+ Virtual Labs", url: "/#labs" },
   { label: "Global XP Leaderboard", url: "/leaderboard" },
   { label: "Research & Blog", url: "/blog" },
   { label: "About OpenLabs", url: "/about" },

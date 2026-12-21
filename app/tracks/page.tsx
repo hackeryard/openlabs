@@ -60,7 +60,7 @@ export default function TracksPage() {
         {/* Full Interactive Curriculum Tracks Explorer */}
         <CurriculumTracksExplorer
           title="Interactive Curriculum Tracks"
-          subtitle="Filter by discipline or explore the complete curriculum sequence across all 116+ free interactive simulations."
+          subtitle="Filter by discipline or explore the complete curriculum sequence across all 116+ interactive simulations."
           showFilters={true}
         />
       </div>

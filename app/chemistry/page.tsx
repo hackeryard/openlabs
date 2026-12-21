@@ -636,7 +636,7 @@ export default function ChemistryPage() {
           {/* Footer note */}
           <footer className="text-center py-8 border-t border-border/60">
             <p className="text-xs text-muted-foreground font-medium">
-              All simulations are free for educational use. Validated against standard chemical thermodynamics databases.
+              Start with always-free Starter Labs + 2 Daily Lab Cards every day, or unlock unlimited access with Scholar Pass. Validated against standard chemical thermodynamics databases.
             </p>
           </footer>
         </div>

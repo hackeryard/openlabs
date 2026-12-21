@@ -532,7 +532,7 @@ export default function SubtopicHubLayout({
           {/* Footer note */}
           <footer className="text-center py-8 border-t border-border/60">
             <p className="text-xs text-muted-foreground font-medium">
-              All {subtopicTitle.toLowerCase()} simulations are free for educational use. Grounded in standard scientific &amp; computational models.
+              Explore {subtopicTitle.toLowerCase()} theory guides free, launch with 2 Daily Lab Cards/day (or 10 Free Starters), or unlock unlimited access with Scholar Pass. Grounded in standard scientific &amp; computational models.
             </p>
           </footer>
         </div>

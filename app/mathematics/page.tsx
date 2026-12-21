@@ -653,7 +653,7 @@ export default function MathematicsPage() {
           {/* Footer note */}
           <footer className="text-center py-8 border-t border-border/60">
             <p className="text-xs text-muted-foreground font-medium">
-              All simulations are free for educational use. Grounded in standard mathematical and geometric theorems.
+              Start with always-free Starter Labs + 2 Daily Lab Cards every day, or unlock unlimited access with Scholar Pass. Grounded in standard mathematical and geometric theorems.
             </p>
           </footer>
         </div>

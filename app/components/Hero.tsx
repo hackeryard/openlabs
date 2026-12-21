@@ -109,7 +109,7 @@ export default function Hero() {
           <div className="text-center lg:text-left order-2 lg:order-1 lg:col-span-7 space-y-6">
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-primary/30 bg-primary/10 text-primary text-xs font-black uppercase tracking-widest shadow-xs">
               <Sparkles size={13} className="text-primary" />
-              <span>116+ Free Interactive Science Simulations</span>
+              <span>116+ Interactive STEM Labs &bull; Free Starters &amp; Daily Cards</span>
             </div>
 
             <h1

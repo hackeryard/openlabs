@@ -140,7 +140,7 @@ const faqSchema = {
       name: "Are OpenLabs virtual science laboratories free for students and schools?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Yes. OpenLabs is committed to democratizing STEM education worldwide. All core virtual laboratories, interactive physics engines, chemical titration sandboxes, biological cytology models, and computer science visualizers are freely accessible for individual learners, teachers, and non-commercial educational institutions.",
+        text: "All theory guides, syllabus pages, and 10 flagship Starter Labs are always free, and every signed-in student receives 2 Daily Lab Trial Cards every day (resetting daily with no rollover) for all other simulations. For unlimited daily access across all 116+ labs, zero ads, and 50 AI queries/day, students can upgrade to Scholar Pass starting at ₹19 for their first month.",
       },
     },
     {
@@ -369,7 +369,7 @@ export default function ContactPage() {
                 Are OpenLabs virtual science laboratories free for students and schools?
               </h3>
               <p className="text-sm text-muted-foreground leading-relaxed">
-                Yes. OpenLabs is committed to democratizing STEM education worldwide. All core virtual laboratories, interactive physics engines, chemical titration sandboxes, biological cytology models, and computer science visualizers are freely accessible for individual learners, teachers, and non-commercial educational institutions.
+                All theory guides, syllabus pages, and 10 flagship Starter Labs are always free, and every signed-in student receives 2 Daily Lab Trial Cards every day (resetting daily with no rollover) for all other simulations. For unlimited daily access across all 116+ labs, zero ads, and 50 AI queries/day, students can upgrade to Scholar Pass starting at ₹19 for their first month.
               </p>
             </div>
 

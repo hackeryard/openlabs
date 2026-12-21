@@ -267,8 +267,8 @@ const faqs = [
     a: "Yes. Every lab module provides one-click export of time-series sensor data to CSV or JSON formats, allowing students to perform regression analysis in Excel, Google Sheets, or Python NumPy.",
   },
   {
-    q: "Are the virtual physics labs completely free to access?",
-    a: "Yes. OpenLabs is an open educational platform. All simulations, virtual sensors, and curriculum guides are permanently free with no paywalls.",
+    q: "Are the virtual physics labs free to access?",
+    a: "Theory guides, Ohm's Law, and Projectile Motion starter labs are always free, and signed-in students receive 2 Daily Lab Trial Cards every day (resetting daily with no rollover) for all other simulations, or unlimited daily access with Scholar Pass.",
   },
 ];
 
@@ -734,7 +734,7 @@ export default function PhysicsPage() {
           {/* Footer note */}
           <footer className="text-center py-8 border-t border-border/60">
             <p className="text-xs text-muted-foreground font-medium">
-              All simulations are free for educational use. Validated against experimental data and standard physics equations.
+              Start with always-free Starter Labs + 2 Daily Lab Cards every day, or unlock unlimited access with Scholar Pass. Validated against experimental data and standard physics equations.
             </p>
           </footer>
         </div>

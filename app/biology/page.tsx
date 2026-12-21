@@ -196,7 +196,7 @@ const faqs = [
   },
   {
     q: "Is OpenLabs biology free for students and teachers?",
-    a: "Yes. OpenLabs is completely free and open for educational learning.",
+    a: "Yes — theory guides and flagship Biology starter labs (Animal Cell, Monohybrid Cross) are always free, and signed-in users receive 2 Daily Lab Cards every day for all other simulations (or Scholar Pass for unlimited daily access).",
   },
 ];
 
@@ -661,7 +661,7 @@ export default function BiologyPage() {
           {/* Footer note */}
           <footer className="text-center py-8 border-t border-border/60">
             <p className="text-xs text-muted-foreground font-medium">
-              All simulations are free for educational use. Validated against standard biological research datasets.
+              Start with always-free Starter Labs + 2 Daily Lab Cards every day, or unlock unlimited access with Scholar Pass. Validated against standard biological research datasets.
             </p>
           </footer>
         </div>

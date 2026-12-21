@@ -30,9 +30,9 @@ import Blog from "@/app/models/Blog";
 export const revalidate = 3600;
 
 export const metadata: Metadata = {
-  title: "OpenLabs - 90+ Free Virtual STEM Labs for Interactive Learning",
+  title: "OpenLabs - 116+ Interactive Virtual STEM Labs & Simulations",
   description:
-    "Explore 90+ interactive virtual labs across Physics, Chemistry, Biology, Mathematics, and Computer Science. 100% free browser-based STEM simulations with real-time numeric calculations.",
+    "Explore 116+ interactive virtual labs across Physics, Chemistry, Biology, Mathematics, and Computer Science. Start with 10 always-free Starter Labs + 2 Daily Lab Cards every day, or unlock unlimited access with Scholar Pass.",
   keywords: [
     "virtual science labs",
     "free STEM simulations",
@@ -45,9 +45,9 @@ export const metadata: Metadata = {
     "interactive science experiments",
   ],
   openGraph: {
-    title: "OpenLabs - 90+ Free Virtual STEM Labs for Interactive Learning",
+    title: "OpenLabs - 116+ Interactive Virtual STEM Labs & Simulations",
     description:
-      "Explore 90+ interactive virtual labs in Physics, Chemistry, Biology, Mathematics, and Computer Science with guided simulations.",
+      "Explore 116+ interactive virtual labs across Physics, Chemistry, Biology, Mathematics, and Computer Science — 10 Free Starter Labs + 2 Daily Trial Cards every day.",
     url: "https://openlabs.co.in",
     siteName: "OpenLabs",
     locale: "en_US",
@@ -63,9 +63,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "OpenLabs - 90+ Free Virtual STEM Labs for Interactive Learning",
+    title: "OpenLabs - 116+ Interactive Virtual STEM Labs & Simulations",
     description:
-      "Explore 90+ interactive virtual labs in Physics, Chemistry, Biology, Mathematics, and Computer Science.",
+      "Explore 116+ interactive virtual labs in Physics, Chemistry, Biology, Mathematics, and Computer Science with Free Starter Labs & Daily Trial Cards.",
   },
   alternates: {
     canonical: "/",
@@ -106,7 +106,7 @@ async function getLatestBlogs(): Promise<LatestBlogPost[]> {
 
 const stats = [
   {
-    value: "50+",
+    value: "116+",
     label: "Virtual Labs",
     description: "High-fidelity interactive simulations",
     icon: Beaker,
@@ -122,9 +122,9 @@ const stats = [
     bg: "bg-emerald-500/10 border-emerald-500/20",
   },
   {
-    value: "100%",
-    label: "Free & Open Access",
-    description: "Zero paywalls or subscription gates",
+    value: "2/Day",
+    label: "Daily Trial Cards",
+    description: "+ 10 Free Starter Labs (Scholar Pass for unlimited)",
     icon: Heart,
     color: "text-rose-500",
     bg: "bg-rose-500/10 border-rose-500/20",
@@ -142,11 +142,11 @@ const stats = [
 const faqsData = [
   {
     q: "What is OpenLabs and who is it for?",
-    a: "OpenLabs is a free virtual STEM simulation platform for students, educators, and science enthusiasts who want hands-on, experiment-led learning in Physics, Chemistry, Biology, Mathematics, and Computer Science.",
+    a: "OpenLabs is an interactive virtual STEM simulation platform for students, educators, and science enthusiasts who want hands-on, experiment-led learning in Physics, Chemistry, Biology, Mathematics, and Computer Science.",
   },
   {
     q: "Do I need any special software or plugins to run the labs?",
-    a: "No special software or downloads are required. All 90+ simulations run directly in any modern web browser (Chrome, Firefox, Safari, Edge) on desktop, tablet, or smartphone.",
+    a: "No special software or downloads are required. All 116+ simulations run directly in any modern web browser (Chrome, Firefox, Safari, Edge) on desktop, tablet, or smartphone.",
   },
   {
     q: "How accurate are the scientific simulations?",
@@ -154,11 +154,11 @@ const faqsData = [
   },
   {
     q: "Can educators use OpenLabs in school classrooms?",
-    a: "Yes, OpenLabs is completely open for classroom instruction, homework assignments, remote demonstrations, and lab assessments without licensing fees.",
+    a: "Yes. Teachers can assign syllabus-mapped labs across Classes 6–12 via /classes/assign, and students get 10 always-free Starter Labs plus 2 Daily Lab Trial Cards every day.",
   },
   {
     q: "Is OpenLabs free to use?",
-    a: "Yes, 100% free. There are zero subscription gates, paywalls, or credit card barriers.",
+    a: "Yes — all theory guides, syllabus pages, 10 flagship Starter Labs, and 2 Daily Lab Trial Cards every day (resetting daily with no rollover) are free at ₹0. For unlimited daily access across all 116+ labs, 0 ads, and 50 AI queries/day, upgrade to Scholar Pass starting at ₹19 for your first month.",
   },
 ];
 

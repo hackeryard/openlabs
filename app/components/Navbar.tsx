@@ -375,7 +375,7 @@ export default function Navbar() {
                         </span>
                       </div>
                       <span className="text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20 shadow-xs">
-                        116+ Free Labs
+                        10 Free Starters + 2 Daily Cards
                       </span>
                     </div>
 

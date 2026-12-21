@@ -29,16 +29,16 @@ import {
 export const revalidate = 86400; // 24 hours ISR Edge CDN cache
 
 export const metadata: Metadata = {
-  title: "About OpenLabs - Free Interactive STEM Virtual Labs",
+  title: "About OpenLabs - Interactive STEM Virtual Labs",
   description:
-    "Learn about OpenLabs, a free in-browser STEM virtual lab platform with 116+ interactive simulations across Physics, Chemistry, Biology, Mathematics, and Computer Science.",
+    "Learn about OpenLabs, an in-browser STEM virtual lab platform with 116+ interactive simulations across Physics, Chemistry, Biology, Mathematics, and Computer Science — featuring 10 Free Starter Labs, 2 Daily Lab Cards, and Scholar Pass.",
   alternates: {
     canonical: "/about",
   },
   openGraph: {
-    title: "About OpenLabs - Free Virtual Labs for STEM Education",
+    title: "About OpenLabs - Virtual Labs for STEM Education",
     description:
-      "Discover the mission, technology, and team behind OpenLabs — an open-access platform empowering students worldwide with high-fidelity virtual science labs.",
+      "Discover the mission, technology, and team behind OpenLabs — empowering students worldwide with 116+ virtual science labs, Free Starters, and 2 Daily Trial Cards.",
     url: "/about",
     type: "website",
     images: [
