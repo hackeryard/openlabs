@@ -807,7 +807,7 @@ export default function Navbar() {
                           )}
                         </span>
                         <span className="text-[10px] text-muted-foreground">
-                          {isScholarPro ? "Scholar Pass Active • Ad-Free" : "116+ Free Labs • View Profile & XP"}
+                          {isScholarPro ? "Scholar Pass Active • Ad-Free" : "10 Free Starters + 2 Daily Cards"}
                         </span>
                       </div>
                     </Link>

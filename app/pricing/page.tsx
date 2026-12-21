@@ -90,9 +90,9 @@ const pricingFaqs = [
       "Yes. Semester Scholar (₹199 for 180 days, ~₹33/month) covers an entire school or college term, while Annual Scholar (₹349 for 365 days, ~₹29/month) gives you ad-free study and 50 AI Tutor queries/day all year.",
   },
   {
-    question: "How does purchasing Scholar Pass help keep OpenLabs free?",
+    question: "How does purchasing Scholar Pass support free student access?",
     answer:
-      "OpenLabs is independently built to democratize STEM education. Scholar Pass subscriptions directly cover our cloud hosting, database, and AI API expenses so students who cannot pay still get full access to every simulation for free.",
+      "OpenLabs is independently built to democratize STEM education. Scholar Pass subscriptions directly cover our cloud hosting, database, and AI API expenses so students worldwide always get 10 Free Starter Labs plus 2 Daily Lab Cards every day at ₹0.",
   },
   {
     question: "Which payment methods are supported and is checkout secure?",
@@ -524,7 +524,7 @@ export default function PricingPage() {
                   Frequently Asked Questions
                 </h2>
                 <p className="text-sm text-muted-foreground leading-relaxed">
-                  Everything you need to know about OpenLabs Free Forever labs, the ₹19 first-month Scholar Pass offer, and Razorpay security.
+                  Everything you need to know about Free Starter Labs, 2 Daily Lab Trial Cards, the ₹19 first-month Scholar Pass offer, and Razorpay security.
                 </p>
                 <div>
                   <Link

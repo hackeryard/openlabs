@@ -149,7 +149,7 @@ export default function TermsOfServicePage() {
             <h2>4. Advertising & Third-Party Service Integrations</h2>
           </div>
           <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-            To keep OpenLabs 100% free for students worldwide without charging subscriptions, we display authorized advertisements on public discovery pages via Google AdSense and partner networks in compliance with our{" "}
+            To support free access to OpenLabs Starter Labs, Daily Trial Cards, and educational resources without mandatory fees, we display authorized advertisements on public discovery pages via Google AdSense and partner networks in compliance with our{" "}
             <Link href="/privacy" className="text-primary hover:underline font-semibold">
               Privacy Policy
             </Link>

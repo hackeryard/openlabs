@@ -281,10 +281,10 @@ export default function SubscriptionCheckoutGrid({
                 ) : (
                   <p className="mt-1 text-[11px] font-semibold text-muted-foreground">
                     {plan.id === "semester"
-                      ? "~₹33/month • 0 Ads & 50 AI Queries/day"
+                      ? "~₹33/mo • Unlimited Daily Labs + 0 Ads + 50 AI/day"
                       : plan.id === "annual"
-                      ? "~₹29/month • Best value + All Scholar perks"
-                      : "0 Ads • 50 AI Queries/day • Clean PDFs"}
+                      ? "~₹29/mo • Unlimited Daily Labs + Best Value"
+                      : "Unlimited Daily Labs • 0 Ads • 50 AI/day • Clean PDFs"}
                   </p>
                 )}
 
