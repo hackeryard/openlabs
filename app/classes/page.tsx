@@ -113,7 +113,7 @@ const schoolFaqs = [
   {
     question: "Are interactive simulations free to explore or is a subscription required?",
     answer:
-      "All 116+ interactive virtual labs, school syllabus pages, theory guides, formula references, and learning tracks on OpenLabs are 100% free for signed-in students. An optional Scholar Pass (Monthly ₹19 1st mo / ₹49, Semester ₹199, Annual ₹349) removes ads, boosts AI Lab Tutor to 50 queries/day, and unlocks clean unbranded Practical PDFs & Viva Examiner keys.",
+      "All school syllabus pages, theory guides, formula references, learning tracks, and 10 flagship Starter Labs are 100% free, and every signed-in student receives 2 Daily Lab Trial Cards each day (resetting daily with no rollover) for all other labs. Scholar Pass (Monthly ₹19 1st mo / ₹49, Semester ₹199, Annual ₹349) unlocks unlimited daily labs, removes ads, boosts AI Lab Tutor to 50 queries/day, and unlocks clean unbranded Practical PDFs & Viva Examiner keys.",
   },
   {
     question: "Do OpenLabs school simulations require installation or special hardware?",

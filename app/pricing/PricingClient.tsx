@@ -5,11 +5,16 @@ import Link from "next/link";
 import { CheckCircle2, Crown, FlaskConical, ArrowRight, Sparkles, GraduationCap } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
 import SubscriptionCheckoutGrid from "@/app/components/SubscriptionCheckoutGrid";
-import { hasActiveSubscription } from "@/app/lib/subscriptionPlans";
+import {
+  DAILY_TRIAL_CARD_LIMIT,
+  getDailyTrialCardState,
+  hasActiveSubscription,
+} from "@/app/lib/subscriptionPlans";
 
 export default function PricingClient() {
   const { user } = useAuth();
   const isSubscribed = hasActiveSubscription(user);
+  const dailyState = getDailyTrialCardState(user);
 
   const expiryText =
     isSubscribed && user?.subscription?.expiresAt
@@ -42,12 +47,12 @@ export default function PricingClient() {
               <h2 className="text-sm font-black text-foreground">
                 {isSubscribed
                   ? `Active Scholar Pass: ${user.subscription?.planName || "OpenLabs Scholar"}`
-                  : "Free Student Account (All 116+ Labs Unlocked)"}
+                  : `Free Student Account (${dailyState.remainingCards}/${DAILY_TRIAL_CARD_LIMIT} Daily Lab Cards Left Today)`}
               </h2>
               <p className="text-xs text-muted-foreground mt-0.5">
                 {isSubscribed && expiryText
-                  ? `Zero ads, 50 AI Lab Tutor queries/day, and clean Practical PDFs are active until ${expiryText}.`
-                  : "You already have unlimited free access to all 116+ simulations. Upgrade below for an ad-free workspace, 50 AI/day, and clean printable records."}
+                  ? `Unlimited daily labs, zero ads, 50 AI Lab Tutor queries/day, and clean Practical PDFs are active until ${expiryText}.`
+                  : `You get 10 always-free Starter Labs + ${DAILY_TRIAL_CARD_LIMIT} Daily Lab Cards every day (unused cards do not roll over). Upgrade for unlimited daily labs, 0 ads, and 50 AI/day.`}
               </p>
             </div>
           </div>
@@ -71,18 +76,18 @@ export default function PricingClient() {
         <div className="space-y-2 pl-2">
           <div className="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
             <Sparkles className="w-4 h-4" />
-            <span>Free Forever For Students &mdash; ₹0</span>
+            <span>Free Starter Labs + 2 Daily Trial Cards &mdash; ₹0</span>
           </div>
           <h2 className="text-lg sm:text-xl font-black text-foreground">
-            All 116+ Interactive Labs &amp; Classes 6–12 Syllabus Are 100% Free
+            Try 10 Free Starter Labs + 2 Daily Lab Cards Every Day
           </h2>
           <p className="text-xs sm:text-sm text-muted-foreground max-w-2xl leading-relaxed">
-            Every student with an OpenLabs account can run every Physics, Chemistry, Biology, Mathematics, and Computer Science simulation unlimited times without paying anything. Scholar Pass funds our servers and keeps labs free.
+            Every signed-in student gets unlimited access to 10 flagship Starter Labs across all 5 subjects plus 2 fresh Daily Lab Trial Cards every day (unused cards reset daily and do not roll over; revisiting a lab on a new day uses 1 card). Upgrade to Scholar Pass for unlimited daily access across all 116+ labs.
           </p>
           <div className="flex flex-wrap gap-x-5 gap-y-1.5 pt-1 text-xs font-semibold text-foreground/85">
             <span className="inline-flex items-center gap-1.5">
               <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
-              All 116+ /labs/* simulations unlocked
+              10 always-free Starter Labs + 2 Daily Lab Cards/day
             </span>
             <span className="inline-flex items-center gap-1.5">
               <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />

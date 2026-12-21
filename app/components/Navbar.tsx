@@ -495,7 +495,7 @@ export default function Navbar() {
                     <div className="px-4 py-2 bg-muted/60 border-t border-border flex items-center justify-between text-[11px] text-muted-foreground">
                       <span className="flex items-center gap-1.5">
                         <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                        100% free in-browser simulations &bull; Zero install
+                        Free Starter Labs + 2 Daily Cards &bull; Zero install
                       </span>
                       <Link
                         href="/#labs"

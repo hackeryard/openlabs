@@ -27,9 +27,9 @@ export const revalidate = 86400; // 24-hour ISR Edge CDN cache
 const SITE_URL = "https://www.openlabs.org.in";
 
 export const metadata: Metadata = {
-  title: "OpenLabs Scholar Pass | 100% Free Labs + Ad-Free & AI Plans",
+  title: "OpenLabs Scholar Pass | Free Daily Trial Cards & Unlimited STEM Labs",
   description:
-    "All 116+ virtual STEM labs on OpenLabs are 100% free for students. Upgrade to Scholar Pass (₹19 first month, ₹199 Semester, ₹349 Annual) for 0 ads, 50 AI questions/day, and clean Practical PDFs.",
+    "Explore 10 free Starter Labs plus 2 Daily Lab Trial Cards every day across 116+ STEM simulations. Upgrade to Scholar Pass (₹19 first month, ₹199 Semester, ₹349 Annual) for unlimited labs, 0 ads & 50 AI/day.",
   keywords: [
     "openlabs pricing",
     "openlabs scholar pass",
@@ -44,9 +44,9 @@ export const metadata: Metadata = {
     canonical: `${SITE_URL}/pricing`,
   },
   openGraph: {
-    title: "OpenLabs Scholar Pass — All 116+ Labs Free Forever",
+    title: "OpenLabs Scholar Pass — Unlimited Virtual STEM Labs",
     description:
-      "Every simulation on OpenLabs is 100% free. Optional Scholar Pass removes ads, gives 50 AI Tutor queries/day, and unlocks clean Practical PDFs + Viva examiner keys.",
+      "Start with 10 always-free Starter Labs + 2 Daily Lab Cards/day. Upgrade to Scholar Pass for unlimited daily access to all 116+ labs, 0 ads, and 50 AI Tutor queries/day.",
     url: `${SITE_URL}/pricing`,
     siteName: "OpenLabs",
     type: "website",
@@ -61,23 +61,23 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "OpenLabs Scholar Pass | Free Virtual Labs + Study Perks",
+    title: "OpenLabs Scholar Pass | Free Daily Labs + Unlimited Plans",
     description:
-      "All 116+ STEM labs are free forever. Scholar Pass starts at ₹19 first month (₹49/mo standard) via Razorpay.",
+      "10 Free Starter Labs + 2 Daily Trial Cards/day. Unlock all 116+ labs unlimited with Scholar Pass starting at ₹19 first month via Razorpay.",
     images: ["/logo.svg"],
   },
 };
 
 const pricingFaqs = [
   {
-    question: "Are all virtual labs and simulations really free on OpenLabs?",
+    question: "How do Free Starter Labs and the 2 Daily Lab Trial Cards work?",
     answer:
-      "Yes! Every signed-in student can open and experiment inside all 116+ interactive Physics, Chemistry, Biology, Mathematics, and Computer Science simulations under /labs/* for free, forever — with zero paywall lockouts.",
+      "Every signed-in student gets unlimited access to 10 always-free Starter Labs (2 flagship labs in each of Physics, Chemistry, Biology, Mathematics, and Computer Science) plus 2 Daily Lab Trial Cards every day to unlock any other simulation for that day. Re-entering a lab on the same day is free, unused cards do not roll over to the next day, and revisiting a gated lab on a future day uses 1 of that day's 2 cards.",
   },
   {
-    question: "If labs are free, what do I get with OpenLabs Scholar Pass?",
+    question: "What do I unlock with OpenLabs Scholar Pass?",
     answer:
-      "Scholar Pass unlocks a distraction-free workspace with Zero Ads across the entire platform, increases your AI Lab Tutor quota from 5 to 50 questions/day, unlocks clean unbranded CBSE/ICSE Practical PDF exports, and reveals all Board Viva examiner answer keys.",
+      "Scholar Pass unlocks unlimited daily access to all 116+ simulations without waiting on daily cards, removes all ads across the entire platform, increases your AI Lab Tutor quota from 5 to 50 questions/day, unlocks clean unbranded CBSE/ICSE Practical PDF exports, and reveals all Board Viva examiner answer keys.",
   },
   {
     question: "Why is Monthly Scholar Pass ₹19 for the first month and ₹49 afterwards?",
@@ -109,13 +109,13 @@ const pricingFaqs = [
 const howToSteps = [
   {
     step: "01",
-    title: "Run Any of 116+ Free Labs",
-    desc: "Sign in for ₹0 and experiment across Physics, Chemistry, Biology, Maths, and CS with Classes 6–12 adaptations.",
+    title: "Start With Free Starters & 2 Daily Cards",
+    desc: "Sign in for ₹0 to access 10 always-free Starter Labs plus 2 Daily Lab Trial Cards every day across Classes 6–12.",
   },
   {
     step: "02",
-    title: "Choose Scholar Pass When Ready",
-    desc: "Need 0 ads, 50 AI questions/day, and clean Practical PDFs? Pick Monthly (₹19 1st mo), Semester (₹199), or Annual (₹349).",
+    title: "Upgrade to Scholar Pass Anytime",
+    desc: "Need unlimited daily labs, 0 ads, and 50 AI questions/day? Pick Monthly (₹19 1st mo), Semester (₹199), or Annual (₹349).",
   },
   {
     step: "03",
@@ -132,30 +132,30 @@ const howToSteps = [
 const comparisonRows = [
   {
     feature: "Price (INR)",
-    trial: "₹0 Forever",
+    trial: "₹0 (Free Tier)",
     monthly: "₹19 (1st mo) / ₹49",
     semester: "₹199 flat",
     annual: "₹349 flat",
   },
   {
     feature: "Effective Monthly Cost",
-    trial: "Free forever",
+    trial: "₹0",
     monthly: "₹19 intro, ₹49/mo",
     semester: "~₹33/month",
     annual: "~₹29/month",
   },
   {
     feature: "Duration",
-    trial: "Unlimited access",
+    trial: "Daily reset (no rollover)",
     monthly: "30 days",
     semester: "180 days (6 months)",
     annual: "365 days (1 year)",
   },
   {
     feature: "Interactive /labs/* Access",
-    trial: "All 116+ labs free",
-    monthly: "All 116+ labs",
-    semester: "All 116+ labs",
+    trial: "10 Starter Labs + 2 Cards/day",
+    monthly: "All 116+ labs unlimited",
+    semester: "All 116+ labs unlimited",
     annual: "All 116+ labs + new releases",
   },
   {
@@ -240,7 +240,7 @@ export default function PricingPage() {
     name: "OpenLabs Scholar Pass & Free Virtual Labs",
     url: `${SITE_URL}/pricing`,
     description:
-      "All 116+ virtual Physics, Chemistry, Biology, Mathematics, and Computer Science simulations are 100% free. Optional Scholar Pass removes ads and expands AI Lab Tutor to 50 questions/day.",
+      "Start with 10 always-free Starter Labs plus 2 Daily Lab Cards every day. Upgrade to Scholar Pass for unlimited access to all 116+ simulations, 0 ads, and 50 AI questions/day.",
     isPartOf: {
       "@type": "WebSite",
       name: "OpenLabs",
@@ -252,9 +252,9 @@ export default function PricingPage() {
       itemListElement: [
         {
           "@type": "Offer",
-          name: "Free Forever Student Access",
+          name: "Free Starter + Daily Trial Cards",
           description:
-            "Unlimited access to all 116+ interactive STEM labs, Classes 6–12 modules, and 5 AI Lab Tutor questions/day at ₹0.",
+            "10 always-free Starter Labs plus 2 Daily Lab Trial Cards every day (no rollover) and 5 AI Lab Tutor questions/day at ₹0.",
           price: "0",
           priceCurrency: "INR",
           availability: "https://schema.org/InStock",
@@ -283,9 +283,9 @@ export default function PricingPage() {
   const howToSchema = {
     "@context": "https://schema.org",
     "@type": "HowTo",
-    name: "How OpenLabs Free Labs and Scholar Pass Work",
+    name: "How OpenLabs Daily Lab Cards and Scholar Pass Work",
     description:
-      "Step-by-step guide to running all 116+ interactive STEM labs for free and upgrading to Scholar Pass via Razorpay.",
+      "Step-by-step guide to using Free Starter Labs, 2 Daily Lab Trial Cards, and upgrading to Scholar Pass via Razorpay.",
     step: howToSteps.map((s, idx) => ({
       "@type": "HowToStep",
       position: idx + 1,
@@ -315,23 +315,23 @@ export default function PricingPage() {
           <header className="text-center max-w-4xl mx-auto space-y-5">
             <div className="inline-flex items-center gap-2 rounded-full bg-primary/10 px-4 py-1.5 text-xs font-black uppercase tracking-wider text-primary border border-primary/20 shadow-xs">
               <Sparkles className="w-3.5 h-3.5" />
-              <span>116+ Free Labs Forever &bull; Scholar Pass ₹19 Intro Offer</span>
+              <span>10 Free Starter Labs + 2 Daily Cards &bull; Scholar Pass ₹19 Intro</span>
             </div>
 
             <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight text-foreground leading-[1.08]">
-              Every Lab Is 100% Free.{" "}
-              <span className="text-primary">Upgrade With Scholar Pass</span> for Peak Focus.
+              Try Labs Free Every Day.{" "}
+              <span className="text-primary">Unlock Unlimited With Scholar Pass</span>.
             </h1>
 
             <p className="text-sm sm:text-base lg:text-lg text-muted-foreground leading-relaxed max-w-3xl mx-auto font-medium">
-              Every student gets <strong className="text-foreground">unlimited free access to all 116+ STEM simulations</strong> across Classes 6–12 and beyond. Want zero ads, 50 AI Lab Tutor questions/day, and clean Practical PDFs? Start Monthly Scholar Pass for <strong className="text-foreground">₹19</strong> (standard ₹49/mo), or save with Semester (₹199) and Annual (₹349).
+              Start free with <strong className="text-foreground">10 always-free Starter Labs + 2 Daily Lab Cards every day</strong> across all 116+ STEM simulations (cards reset daily with no rollover). Ready for unlimited daily labs, zero ads, 50 AI questions/day, and clean Practical PDFs? Start Monthly Scholar Pass for <strong className="text-foreground">₹19</strong> (standard ₹49/mo), or save with Semester (₹199) and Annual (₹349).
             </p>
 
             {/* Quick Trust & Value Pills */}
             <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1 text-xs font-bold">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-3.5 py-1.5 text-emerald-600 dark:text-emerald-400">
                 <CheckCircle2 className="w-3.5 h-3.5" />
-                All 116+ Labs Free Forever
+                10 Free Starters + 2 Cards/Day
               </span>
               <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card/80 px-3.5 py-1.5 text-foreground">
                 <Layers className="w-3.5 h-3.5 text-primary" />
@@ -417,7 +417,7 @@ export default function PricingPage() {
                 From Free Virtual Labs to Distraction-Free Study in 4 Steps
               </h2>
               <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed font-medium">
-                Run every lab for free on day one, then upgrade to Scholar Pass whenever you want ad-free study, 50 AI questions/day, and clean Practical PDFs.
+                Start with 10 always-free Starter Labs + 2 Daily Lab Cards every day, then upgrade to Scholar Pass for unlimited labs, ad-free study, and 50 AI questions/day.
               </p>
             </div>
 

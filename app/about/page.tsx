@@ -80,9 +80,9 @@ const stats = [
     bg: "bg-emerald-500/10 border-emerald-500/20",
   },
   {
-    value: "100%",
-    label: "Free & Open Access",
-    description: "Zero paywalls or subscription gates",
+    value: "2/Day",
+    label: "Daily Trial Cards",
+    description: "+ 10 always-free Starter Labs (Scholar Pass for unlimited)",
     icon: Heart,
     color: "text-rose-500",
     bg: "bg-rose-500/10 border-rose-500/20",
@@ -590,7 +590,7 @@ export default function AboutPage() {
                 Ready to Start Experimenting?
               </h2>
               <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                Dive into 116+ free interactive STEM simulations today. No credit card, no sign-up barrier, no limits.
+                Start experimenting with 10 always-free Starter Labs and 2 Daily Lab Cards across 116+ STEM simulations, or unlock unlimited access with Scholar Pass.
               </p>
               <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
                 <Link

@@ -342,7 +342,7 @@ export default function ProfileViewClient() {
                       user.subscription?.expiresAt &&
                       new Date(user.subscription.expiresAt).getTime() > Date.now()
                         ? `${user.subscription.planName || "Scholar Pass"} Active`
-                        : "Free Labs • Get Scholar Pass"}
+                        : "2 Daily Cards • Get Scholar Pass"}
                     </span>
                   </Link>
                 </div>

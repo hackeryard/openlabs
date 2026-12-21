@@ -194,7 +194,7 @@ const faqs = [
   },
   {
     q: "Is OpenLabs mathematics free for students and educators?",
-    a: "Yes. All OpenLabs mathematics simulations, graphing tools, and calculators are 100% free and open for educational use.",
+    a: "Yes — theory guides and flagship Math starter labs (Function Grapher, Calculus) are always free, and signed-in users receive 2 Daily Lab Cards every day for all other simulations (or Scholar Pass for unlimited daily access).",
   },
 ];
 

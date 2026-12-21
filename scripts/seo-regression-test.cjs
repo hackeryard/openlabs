@@ -432,14 +432,17 @@ if (fs.existsSync(llmsRoutePath)) {
 }
 
 // ---------------------------------------------------------------------------
-// SUITE 11: Free Lab Policy, AI Quota (5 vs 50), 90d TTL, Admin Telemetry & SEO Graph
+// SUITE 11: Hybrid Free Starters, 2 Daily Trial Cards, AI Quota (5 vs 50), 90d TTL & Admin
 // ---------------------------------------------------------------------------
-console.log('\nSuite 11: Free Lab Access, Scholar Pass, 90d TTL, Admin Telemetry & SEO Graph');
+console.log('\nSuite 11: Hybrid Trial Cards, Scholar Pass, 90d TTL, Admin Telemetry & SEO Graph');
 
 const subPlansContent = fs.readFileSync(path.join(ROOT_DIR, 'app', 'lib', 'subscriptionPlans.ts'), 'utf8');
 assert(
-  subPlansContent.includes('free_access'),
-  'subscriptionPlans.ts grants free access to all /labs/* workspaces for signed-in learners'
+  subPlansContent.includes('FREE_STARTER_LAB_IDS') &&
+    subPlansContent.includes('DAILY_TRIAL_CARD_LIMIT = 2') &&
+    subPlansContent.includes('free_starter') &&
+    subPlansContent.includes('daily_card_active'),
+  'subscriptionPlans.ts enforces 10 Free Starter labs + 2 Daily Trial Cards with Scholar Pass unlimited access'
 );
 
 const chatRouteContent = fs.readFileSync(path.join(ROOT_DIR, 'app', 'api', 'chat', 'route.ts'), 'utf8');

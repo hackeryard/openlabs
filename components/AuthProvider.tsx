@@ -40,6 +40,10 @@ export interface UserProfile {
     labName?: string | null;
     claimedAt?: string | null;
   };
+  dailyTrialPasses?: {
+    date?: string | null;
+    labIds?: string[];
+  };
   createdAt?: string;
   updatedAt?: string;
 }

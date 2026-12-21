@@ -3,7 +3,13 @@ import { verifySession } from "@/app/lib/auth/verifySession";
 import { connectDB } from "@/app/lib/mongodb";
 import User from "@/app/models/User";
 import { getLabById } from "@/app/lib/labs";
-import { hasActiveSubscription } from "@/app/lib/subscriptionPlans";
+import {
+  DAILY_TRIAL_CARD_LIMIT,
+  getDailyTrialCardState,
+  hasActiveSubscription,
+  isFreeStarterLab,
+  normalizeLabId,
+} from "@/app/lib/subscriptionPlans";
 
 export async function POST(req: Request) {
   try {
@@ -22,22 +28,19 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Invalid JSON request body" }, { status: 400 });
     }
 
-    const rawLabId = typeof body?.labId === "string" ? body.labId.trim().replace(/^\/+/, "") : "";
-    if (!rawLabId) {
+    const cleanLabId = normalizeLabId(typeof body?.labId === "string" ? body.labId : "");
+    if (!cleanLabId) {
       return NextResponse.json({ error: "labId is required" }, { status: 400 });
     }
 
-    const registeredLab = getLabById(rawLabId);
-    const labName =
-      typeof body?.labName === "string" && body.labName.trim()
-        ? body.labName.trim()
-        : registeredLab?.name || rawLabId;
+    const registeredLab = getLabById(cleanLabId);
+    const canonicalLabId = normalizeLabId(registeredLab?.id || cleanLabId);
 
     await connectDB();
 
     const existingUser = await (User as any)
       .findById(session.userId)
-      .select("role subscription freeTrial")
+      .select("role subscription dailyTrialPasses")
       .lean();
 
     if (!existingUser) {
@@ -52,56 +55,132 @@ export async function POST(req: Request) {
       return NextResponse.json({
         success: true,
         unlockedBySubscription: true,
-        freeTrial: existingUser.freeTrial || { used: false },
+        dailyTrialPasses: existingUser.dailyTrialPasses || null,
       });
     }
 
-    // Atomically claim the one-time free lab trial if not already used
-    const updatedUser = await (User as any)
+    if (isFreeStarterLab(canonicalLabId)) {
+      const state = getDailyTrialCardState(existingUser);
+      return NextResponse.json({
+        success: true,
+        isFreeStarter: true,
+        remainingCards: state.remainingCards,
+        dailyTrialPasses: existingUser.dailyTrialPasses || {
+          date: state.todayKey,
+          labIds: state.usedLabIds,
+        },
+      });
+    }
+
+    const state = getDailyTrialCardState(existingUser);
+    const todayKey = state.todayKey;
+
+    // Same-day revisit to an already-unlocked lab never burns another card
+    if (
+      state.usedLabIds.some(
+        (id) => canonicalLabId === id || canonicalLabId.startsWith(`${id}/`)
+      )
+    ) {
+      return NextResponse.json({
+        success: true,
+        alreadyUnlockedToday: true,
+        remainingCards: state.remainingCards,
+        dailyTrialPasses: existingUser.dailyTrialPasses,
+      });
+    }
+
+    // New day (or first time): reset to today's date with 1 lab claimed (strictly 0 rollover from previous days)
+    const resetUpdated = await (User as any)
       .findOneAndUpdate(
         {
           _id: session.userId,
-          "freeTrial.used": { $ne: true },
+          "dailyTrialPasses.date": { $ne: todayKey },
         },
         {
           $set: {
-            "freeTrial.used": true,
-            "freeTrial.labId": rawLabId,
-            "freeTrial.labName": labName,
-            "freeTrial.claimedAt": new Date(),
+            dailyTrialPasses: {
+              date: todayKey,
+              labIds: [canonicalLabId],
+            },
           },
         },
-        { new: true, select: "freeTrial" }
+        { new: true, select: "dailyTrialPasses" }
       )
       .lean();
 
-    if (updatedUser) {
+    if (resetUpdated) {
+      const nextState = getDailyTrialCardState(resetUpdated);
       return NextResponse.json({
         success: true,
-        freeTrial: updatedUser.freeTrial,
+        remainingCards: nextState.remainingCards,
+        dailyTrialPasses: resetUpdated.dailyTrialPasses,
       });
     }
 
-    // Trial already used: allow only if it was claimed for this exact lab
-    const claimedLabId = (existingUser.freeTrial?.labId || "").toLowerCase();
-    const targetLabId = rawLabId.toLowerCase();
-    if (claimedLabId && (targetLabId === claimedLabId || targetLabId.startsWith(`${claimedLabId}/`))) {
+    // Same day with < 2 cards used: atomically add this lab if slot remains
+    const appendedUser = await (User as any)
+      .findOneAndUpdate(
+        {
+          _id: session.userId,
+          "dailyTrialPasses.date": todayKey,
+          "dailyTrialPasses.labIds": { $ne: canonicalLabId },
+          $expr: {
+            $lt: [
+              { $size: { $ifNull: ["$dailyTrialPasses.labIds", []] } },
+              DAILY_TRIAL_CARD_LIMIT,
+            ],
+          },
+        },
+        {
+          $addToSet: {
+            "dailyTrialPasses.labIds": canonicalLabId,
+          },
+        },
+        { new: true, select: "dailyTrialPasses" }
+      )
+      .lean();
+
+    if (appendedUser) {
+      const nextState = getDailyTrialCardState(appendedUser);
       return NextResponse.json({
         success: true,
-        alreadyClaimedForThisLab: true,
-        freeTrial: existingUser.freeTrial,
+        remainingCards: nextState.remainingCards,
+        dailyTrialPasses: appendedUser.dailyTrialPasses,
+      });
+    }
+
+    // Re-check in case a concurrent request just added this exact lab today
+    const refreshedUser = await (User as any)
+      .findById(session.userId)
+      .select("dailyTrialPasses")
+      .lean();
+    const refreshedState = getDailyTrialCardState(refreshedUser);
+    if (
+      refreshedState.usedLabIds.some(
+        (id) => canonicalLabId === id || canonicalLabId.startsWith(`${id}/`)
+      )
+    ) {
+      return NextResponse.json({
+        success: true,
+        alreadyUnlockedToday: true,
+        remainingCards: refreshedState.remainingCards,
+        dailyTrialPasses: refreshedUser?.dailyTrialPasses,
       });
     }
 
     return NextResponse.json(
       {
-        error: "Your 1 free lab trial has already been used. Subscribe to unlock all labs.",
-        freeTrial: existingUser.freeTrial,
+        error: `You have used both of today's ${DAILY_TRIAL_CARD_LIMIT} Daily Lab Cards. Upgrade to Scholar Pass for unlimited daily access, or return tomorrow for 2 fresh cards.`,
+        remainingCards: 0,
+        dailyTrialPasses: refreshedUser?.dailyTrialPasses || {
+          date: todayKey,
+          labIds: refreshedState.usedLabIds,
+        },
       },
       { status: 403 }
     );
   } catch (err) {
-    console.error("Claim free trial error:", err);
-    return NextResponse.json({ error: "Failed to claim free trial" }, { status: 500 });
+    console.error("Claim daily lab card error:", err);
+    return NextResponse.json({ error: "Failed to claim daily lab card" }, { status: 500 });
   }
 }

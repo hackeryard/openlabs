@@ -100,7 +100,7 @@ export default function Footer() {
             </Link>
 
             <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed max-w-sm">
-              Interactive virtual STEM laboratories for students and educators worldwide. All 116+ simulations are 100% free — upgrade to Scholar Pass for 0 ads, 50 AI Tutor questions/day, and clean Practical PDFs.
+              Interactive virtual STEM laboratories for students and educators worldwide. Start with 10 free Starter Labs + 2 Daily Lab Cards every day — upgrade to Scholar Pass for unlimited labs, 0 ads, and 50 AI Tutor questions/day.
             </p>
 
             <div className="pt-1 flex flex-wrap items-center gap-2.5">
@@ -114,7 +114,7 @@ export default function Footer() {
               >
                 <ShieldCheck size={12} />
                 <span>
-                  {isPlanUser ? "Scholar Pass • Ad-Free Active" : "116+ Labs Free • ₹19 Scholar Pass"}
+                  {isPlanUser ? "Scholar Pass • Ad-Free Active" : "2 Daily Free Cards • ₹19 Scholar Pass"}
                 </span>
               </Link>
             </div>

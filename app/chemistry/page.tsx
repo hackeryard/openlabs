@@ -177,7 +177,7 @@ const faqs = [
   },
   {
     q: "Is the OpenLabs chemistry laboratory free for schools and universities?",
-    a: "Yes. All chemistry experiments, reaction builders, and 3D molecular models are 100% free and open for educational use.",
+    a: "Yes — theory guides, Periodic Table, and Acid-Base Titration starter labs are always free, and signed-in users receive 2 Daily Lab Cards every day to run any other simulation (or Scholar Pass for unlimited daily access).",
   },
 ];
 

@@ -123,7 +123,7 @@ export default function Hero() {
             </h1>
 
             <p className="text-base sm:text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto lg:mx-0 leading-relaxed font-normal">
-              Ditch the static textbooks. Explore high-fidelity, in-browser STEM virtual labs across Physics, Chemistry, Biology, Mathematics, and Computer Science — 100% free with zero installation.
+              Ditch the static textbooks. Explore 116+ high-fidelity, in-browser STEM virtual labs across Physics, Chemistry, Biology, Mathematics, and Computer Science — start with free Starter Labs &amp; 2 Daily Lab Cards with zero installation.
             </p>
 
             {/* Quick Access Subject Buttons */}

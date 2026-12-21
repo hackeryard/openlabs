@@ -477,6 +477,88 @@ async function runTests() {
     assert.strictEqual(verifyPaymentContent.includes("Payment order amount does not match plan pricing"), true);
   });
 
+  console.log("\nSuite 9: Hybrid Free Starter Labs & 2 Daily Trial Cards (Zero Rollover)");
+
+  it("Enforces 2 cards/day with no rollover, free same-day revisit, next-day card requirement, and Free Starters", () => {
+    const {
+      DAILY_TRIAL_CARD_LIMIT,
+      FREE_STARTER_LAB_IDS,
+      canAccessLab,
+      getDailyTrialCardState,
+      getTrialDayKey,
+      isFreeStarterLab,
+    } = require("../app/lib/subscriptionPlans.ts");
+
+    assert.strictEqual(DAILY_TRIAL_CARD_LIMIT, 2);
+    assert.strictEqual(FREE_STARTER_LAB_IDS.length, 10);
+    assert.strictEqual(isFreeStarterLab("chemistry/titration"), true);
+    assert.strictEqual(isFreeStarterLab("chemistry/periodictable/atom/6"), true);
+
+    const day1 = new Date("2026-12-21T10:00:00.000Z");
+    const day2 = new Date("2026-12-22T10:00:00.000Z");
+    const day1Key = getTrialDayKey(day1);
+    const day2Key = getTrialDayKey(day2);
+
+    // Unused cards from previous day do NOT roll over (still flat max 2)
+    const userUnusedYesterday = {
+      role: "user",
+      dailyTrialPasses: { date: day1Key, labIds: [] },
+    };
+    const day2State = getDailyTrialCardState(userUnusedYesterday, day2);
+    assert.strictEqual(day2State.remainingCards, 2);
+    assert.strictEqual(day2State.limit, 2);
+
+    // Free starter lab is always allowed without burning cards
+    const starterAccess = canAccessLab(userUnusedYesterday, "physics/ohmslaw", day2);
+    assert.strictEqual(starterAccess.allowed, true);
+    assert.strictEqual(starterAccess.reason, "free_starter");
+    assert.strictEqual(starterAccess.dailyCardsRemaining, 2);
+
+    // Same-day revisit to unlocked lab is allowed; 2/2 cards used blocks 3rd non-starter lab
+    const userUsedTwoToday = {
+      role: "user",
+      dailyTrialPasses: {
+        date: day1Key,
+        labIds: ["physics/faradays-law", "chemistry/water-quality"],
+      },
+    };
+    const revisitToday = canAccessLab(userUsedTwoToday, "physics/faradays-law", day1);
+    assert.strictEqual(revisitToday.allowed, true);
+    assert.strictEqual(revisitToday.reason, "daily_card_active");
+    assert.strictEqual(revisitToday.dailyCardsRemaining, 0);
+
+    const thirdLabToday = canAccessLab(userUsedTwoToday, "biology/photosynthesis", day1);
+    assert.strictEqual(thirdLabToday.allowed, false);
+    assert.strictEqual(thirdLabToday.reason, "subscription_required");
+
+    // Next day resets date: revisiting yesterday's lab requires 1 of today's 2 cards
+    const revisitNextDay = canAccessLab(userUsedTwoToday, "physics/faradays-law", day2);
+    assert.strictEqual(revisitNextDay.allowed, false);
+    assert.strictEqual(revisitNextDay.reason, "daily_card_available");
+    assert.strictEqual(revisitNextDay.dailyCardsRemaining, 2);
+
+    // Active Scholar Pass bypasses daily card limits
+    const proUser = {
+      role: "user",
+      dailyTrialPasses: userUsedTwoToday.dailyTrialPasses,
+      subscription: {
+        status: "active",
+        expiresAt: new Date(Date.now() + 86400000).toISOString(),
+      },
+    };
+    const proAccess = canAccessLab(proUser, "biology/photosynthesis", day1);
+    assert.strictEqual(proAccess.allowed, true);
+    assert.strictEqual(proAccess.reason, "subscription");
+  });
+
+  it("Enforces atomic 2-card/day limit and date reset inside /api/subscription/claim-trial", () => {
+    const claimTrialContent = fs.readFileSync("app/api/subscription/claim-trial/route.ts", "utf8");
+    assert.strictEqual(claimTrialContent.includes("DAILY_TRIAL_CARD_LIMIT"), true);
+    assert.strictEqual(claimTrialContent.includes("isFreeStarterLab"), true);
+    assert.strictEqual(claimTrialContent.includes('"dailyTrialPasses.date": { $ne: todayKey }'), true);
+    assert.strictEqual(claimTrialContent.includes("$addToSet"), true);
+  });
+
   console.log("\n======================================================");
   console.log(`  Security Regression Test Results: ${passed}/${total} Passed`);
   if (passed === total) {

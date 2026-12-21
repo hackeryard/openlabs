@@ -135,6 +135,10 @@ const UserSchema = new mongoose.Schema({
     labName: { type: String, default: null },
     claimedAt: { type: Date, default: null },
   },
+  dailyTrialPasses: {
+    date: { type: String, default: null },
+    labIds: { type: [String], default: [] },
+  },
   paymentOrders: [
     {
       orderId: { type: String, required: true },

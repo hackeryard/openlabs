@@ -31,7 +31,7 @@ export async function GET() {
     lines.push(`  - Core Branches: ${subj.primaryBranches.join(", ")}`);
   });
   lines.push(`- [Guided Learning Tracks](${SITE_METADATA.baseUrl}/tracks): Sequenced curriculum playlists across all 5 STEM disciplines.`);
-  lines.push(`- [Free Labs & Scholar Pass Plans](${SITE_METADATA.baseUrl}/pricing): All 116+ interactive labs are 100% free forever; optional Scholar Pass unlocks ad-free study, 50 AI Tutor queries/day & clean Practical PDFs (Monthly ₹19 1st mo / ₹49, Semester ₹199, Annual ₹349).`);
+  lines.push(`- [Free Trial Cards & Scholar Pass Plans](${SITE_METADATA.baseUrl}/pricing): 10 always-free Starter Labs + 2 Daily Lab Trial Cards/day (no rollover); Scholar Pass unlocks unlimited daily labs across all 116+ simulations, ad-free study, 50 AI Tutor queries/day & clean Practical PDFs (Monthly ₹19 1st mo / ₹49, Semester ₹199, Annual ₹349).`);
   lines.push(``);
 
   lines.push(`## Interactive Virtual Labs & Simulations`);
