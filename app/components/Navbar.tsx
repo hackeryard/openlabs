@@ -22,10 +22,15 @@ import {
   ShieldCheck,
   User as UserIcon,
   Crown,
+  Ticket,
 } from "lucide-react";
 import ThemeToggle from "@/components/ui/ThemeToggle";
 import { useAuth } from "@/components/AuthProvider";
-import { hasActiveSubscription } from "@/app/lib/subscriptionPlans";
+import {
+  DAILY_TRIAL_CARD_LIMIT,
+  getDailyTrialCardState,
+  hasActiveSubscription,
+} from "@/app/lib/subscriptionPlans";
 import AdminNavbar from "./AdminNavbar";
 
 /* ---------------- Animations ---------------- */
@@ -269,6 +274,7 @@ export default function Navbar() {
     labCategories.some((c) => pathname.startsWith(c.path)) ||
     pathname.startsWith("/labs");
   const isScholarPro = hasActiveSubscription(user);
+  const dailyCardState = getDailyTrialCardState(user);
 
   return (
     <>
@@ -556,14 +562,25 @@ export default function Navbar() {
               </div>
             ) : (
               <div className="hidden sm:flex items-center gap-2 pl-1">
-                {isScholarPro && (
+                {isScholarPro ? (
                   <Link
                     href="/pricing"
                     className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30 text-[10px] font-black uppercase tracking-wider hover:bg-amber-500/25 transition"
-                    title="Scholar Pass Active (Ad-Free + 50 AI/day)"
+                    title="Scholar Pass Active (Ad-Free + Unlimited Labs + 50 AI/day)"
                   >
                     <Crown className="w-3 h-3" />
                     <span>Pro</span>
+                  </Link>
+                ) : (
+                  <Link
+                    href="/pricing"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-primary/10 text-primary border border-primary/25 text-[10px] font-black tracking-tight hover:bg-primary/20 transition whitespace-nowrap"
+                    title={`${dailyCardState.remainingCards}/${DAILY_TRIAL_CARD_LIMIT} Daily Lab Cards remaining today — Upgrade to Scholar Pass for unlimited`}
+                  >
+                    <Ticket className="w-3 h-3" />
+                    <span>
+                      {dailyCardState.remainingCards}/{DAILY_TRIAL_CARD_LIMIT} Cards
+                    </span>
                   </Link>
                 )}
                 <Link
@@ -807,7 +824,9 @@ export default function Navbar() {
                           )}
                         </span>
                         <span className="text-[10px] text-muted-foreground">
-                          {isScholarPro ? "Scholar Pass Active • Ad-Free" : "10 Free Starters + 2 Daily Cards"}
+                          {isScholarPro
+                            ? "Scholar Pass Active • Unlimited & Ad-Free"
+                            : `${dailyCardState.remainingCards}/${DAILY_TRIAL_CARD_LIMIT} Daily Cards Left • 10 Free Starters`}
                         </span>
                       </div>
                     </Link>
