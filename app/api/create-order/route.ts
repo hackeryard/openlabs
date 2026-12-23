@@ -2,8 +2,13 @@ import { NextResponse } from "next/server";
 import { verifySession } from "@/app/lib/auth/verifySession";
 import { connectDB } from "@/app/lib/mongodb";
 import User from "@/app/models/User";
+import PaymentTransaction from "@/app/models/PaymentTransaction";
 import { getEffectivePlanPricing, getPlanById } from "@/app/lib/subscriptionPlans";
 import { getRazorpayClient, RazorpayConfigError } from "@/app/lib/razorpay";
+import {
+  reconcileOrderWithRazorpay,
+  recordOrderCreated,
+} from "@/app/lib/paymentService";
 
 export async function POST(req: Request) {
   try {
@@ -51,6 +56,44 @@ export async function POST(req: Request) {
       );
     }
 
+    await connectDB();
+
+    // Prevent double charging: check if a very recent pending order for this plan already captured on Razorpay
+    const twentyMinsAgo = new Date(Date.now() - 20 * 60 * 1000);
+    const recentPendingTx = await (PaymentTransaction as any)
+      .findOne({
+        userId: session.userId,
+        planId: resolvedPlanId,
+        status: { $in: ["created", "attempted"] },
+        createdAt: { $gte: twentyMinsAgo },
+      })
+      .sort({ createdAt: -1 })
+      .lean();
+
+    if (recentPendingTx?.razorpayOrderId) {
+      try {
+        const reconciled = await reconcileOrderWithRazorpay({
+          userId: session.userId,
+          orderId: recentPendingTx.razorpayOrderId,
+          source: "reconcile",
+        });
+        if (reconciled.recovered) {
+          return NextResponse.json({
+            already_paid: true,
+            verified: true,
+            order_id: recentPendingTx.razorpayOrderId,
+            amount: recentPendingTx.amountPaise,
+            currency: recentPendingTx.currency,
+            planId: resolvedPlanId,
+            subscription: reconciled.subscription,
+            message: reconciled.message,
+          });
+        }
+      } catch {
+        // Proceed cleanly to create a fresh order if check fails
+      }
+    }
+
     const rawReceipt =
       typeof receipt === "string" && receipt.trim()
         ? receipt.trim()
@@ -64,11 +107,11 @@ export async function POST(req: Request) {
       receipt: finalReceipt,
       notes: {
         userId: session.userId,
+        userEmail: session.user?.email || "",
         planId: resolvedPlanId || "custom",
       },
     });
 
-    await connectDB();
     await (User as any).findByIdAndUpdate(session.userId, {
       $push: {
         paymentOrders: {
@@ -86,6 +129,18 @@ export async function POST(req: Request) {
           $slice: -25,
         },
       },
+    });
+
+    await recordOrderCreated({
+      userId: session.userId,
+      userEmail: session.user?.email || "",
+      userName: session.user?.name || "",
+      orderId: order.id,
+      plan,
+      amountPaise: Number(order.amount),
+      currency: order.currency,
+      receipt: order.receipt || finalReceipt,
+      introOfferApplied: effectivePricing.isOfferApplied,
     });
 
     return NextResponse.json({

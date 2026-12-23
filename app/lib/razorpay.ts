@@ -66,3 +66,37 @@ export function verifyRazorpaySignature(
 
   return crypto.timingSafeEqual(expectedBuf, actualBuf);
 }
+
+/**
+ * Verifies Razorpay Webhook signature using HMAC-SHA256(rawBody, RAZORPAY_WEBHOOK_SECRET)
+ * and constant-time comparison.
+ */
+export function verifyRazorpayWebhookSignature(
+  rawBody: string,
+  signature: string
+): boolean {
+  if (!rawBody || !signature) {
+    return false;
+  }
+
+  const webhookSecret = process.env.RAZORPAY_WEBHOOK_SECRET;
+  if (!webhookSecret) {
+    throw new RazorpayConfigError(
+      "RAZORPAY_WEBHOOK_SECRET is not configured on the server."
+    );
+  }
+
+  const expectedSignature = crypto
+    .createHmac("sha256", webhookSecret)
+    .update(rawBody)
+    .digest("hex");
+
+  const expectedBuf = Buffer.from(expectedSignature, "utf8");
+  const actualBuf = Buffer.from(signature, "utf8");
+
+  if (expectedBuf.length !== actualBuf.length) {
+    return false;
+  }
+
+  return crypto.timingSafeEqual(expectedBuf, actualBuf);
+}

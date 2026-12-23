@@ -477,6 +477,105 @@ async function runTests() {
     assert.strictEqual(verifyPaymentContent.includes("Payment order amount does not match plan pricing"), true);
   });
 
+  it("Verifies Razorpay HMAC-SHA256 payment & webhook signatures accurately and rejects tampering", () => {
+    const prevKeyId = process.env.RAZORPAY_KEY_ID;
+    const prevKeySecret = process.env.RAZORPAY_KEY_SECRET;
+    const prevWebhookSecret = process.env.RAZORPAY_WEBHOOK_SECRET;
+
+    try {
+      process.env.RAZORPAY_KEY_ID = "rzp_test_regression_key";
+      process.env.RAZORPAY_KEY_SECRET = "regression_secret_1234567890";
+      process.env.RAZORPAY_WEBHOOK_SECRET = "webhook_secret_1234567890";
+
+      const {
+        verifyRazorpaySignature,
+        verifyRazorpayWebhookSignature,
+        RazorpayConfigError,
+      } = require("../app/lib/razorpay.ts");
+
+      const orderId = "order_Test123456";
+      const paymentId = "pay_Test987654";
+      const validSig = crypto
+        .createHmac("sha256", process.env.RAZORPAY_KEY_SECRET)
+        .update(`${orderId}|${paymentId}`)
+        .digest("hex");
+
+      assert.strictEqual(verifyRazorpaySignature(orderId, paymentId, validSig), true);
+      assert.strictEqual(verifyRazorpaySignature(orderId, paymentId, "deadbeef".repeat(8)), false);
+      assert.strictEqual(verifyRazorpaySignature("order_Tampered", paymentId, validSig), false);
+      assert.strictEqual(verifyRazorpaySignature("", paymentId, validSig), false);
+
+      const webhookBody = JSON.stringify({ event: "payment.captured", payload: { payment: { entity: { id: paymentId, order_id: orderId } } } });
+      const validWebhookSig = crypto
+        .createHmac("sha256", process.env.RAZORPAY_WEBHOOK_SECRET)
+        .update(webhookBody)
+        .digest("hex");
+      assert.strictEqual(verifyRazorpayWebhookSignature(webhookBody, validWebhookSig), true);
+      assert.strictEqual(verifyRazorpayWebhookSignature(webhookBody, "0".repeat(64)), false);
+
+      delete process.env.RAZORPAY_KEY_SECRET;
+      let missingSecretThrew401 = false;
+      try {
+        verifyRazorpaySignature(orderId, paymentId, validSig);
+      } catch (err) {
+        missingSecretThrew401 = err instanceof RazorpayConfigError && err.statusCode === 401;
+      }
+      assert.strictEqual(missingSecretThrew401, true);
+    } finally {
+      if (prevKeyId !== undefined) process.env.RAZORPAY_KEY_ID = prevKeyId;
+      else delete process.env.RAZORPAY_KEY_ID;
+      if (prevKeySecret !== undefined) process.env.RAZORPAY_KEY_SECRET = prevKeySecret;
+      else delete process.env.RAZORPAY_KEY_SECRET;
+      if (prevWebhookSecret !== undefined) process.env.RAZORPAY_WEBHOOK_SECRET = prevWebhookSecret;
+      else delete process.env.RAZORPAY_WEBHOOK_SECRET;
+    }
+  });
+
+  it("Enforces zero hardcoded credentials and zero KEY_SECRET exposure in client checkout code", () => {
+    const razorpayLib = fs.readFileSync("app/lib/razorpay.ts", "utf8");
+    const checkoutGrid = fs.readFileSync("app/components/SubscriptionCheckoutGrid.tsx", "utf8");
+    const historyPanel = fs.readFileSync("app/components/PaymentHistoryPanel.tsx", "utf8");
+
+    assert.strictEqual(razorpayLib.includes("rzp_test_"), false);
+    assert.strictEqual(razorpayLib.includes("rzp_live_"), false);
+    assert.strictEqual(checkoutGrid.includes("rzp_test_"), false);
+    assert.strictEqual(checkoutGrid.includes("RAZORPAY_KEY_SECRET"), false);
+    assert.strictEqual(checkoutGrid.includes("NEXT_PUBLIC_RAZORPAY_KEY_ID"), true);
+    assert.strictEqual(historyPanel.includes("RAZORPAY_KEY_SECRET"), false);
+  });
+
+  it("Enforces immutable audit logging, double-charge prevention, reconciliation, and webhook RBAC", () => {
+    const createOrderContent = fs.readFileSync("app/api/create-order/route.ts", "utf8");
+    const paymentService = fs.readFileSync("app/lib/paymentService.ts", "utf8");
+    const reconcileApi = fs.readFileSync("app/api/payments/reconcile/route.ts", "utf8");
+    const logEventApi = fs.readFileSync("app/api/payments/log-event/route.ts", "utf8");
+    const historyApi = fs.readFileSync("app/api/payments/history/route.ts", "utf8");
+    const webhookApi = fs.readFileSync("app/api/webhooks/razorpay/route.ts", "utf8");
+    const adminPaymentsApi = fs.readFileSync("app/api/admin/payments/route.ts", "utf8");
+    const middlewareContent = fs.readFileSync("middleware.ts", "utf8");
+    const checkoutGrid = fs.readFileSync("app/components/SubscriptionCheckoutGrid.tsx", "utf8");
+
+    assert.strictEqual(createOrderContent.indexOf("await connectDB()") < createOrderContent.indexOf("razorpay.orders.create"), true);
+    assert.strictEqual(createOrderContent.includes("reconcileOrderWithRazorpay"), true);
+    assert.strictEqual(paymentService.includes("findOneAndUpdate"), true);
+    assert.strictEqual(paymentService.includes("fetchPayments"), true);
+    assert.strictEqual(paymentService.includes("AnalyticsEvent"), true);
+    assert.strictEqual(paymentService.includes("ErrorLog"), true);
+
+    assert.strictEqual(reconcileApi.includes("verifySession"), true);
+    assert.strictEqual(logEventApi.includes("verifySession"), true);
+    assert.strictEqual(historyApi.includes("verifySession"), true);
+    assert.strictEqual(webhookApi.includes("verifyRazorpayWebhookSignature"), true);
+    assert.strictEqual(adminPaymentsApi.includes("verifyAdminAccess"), true);
+    assert.strictEqual(middlewareContent.includes("'/api/webhooks/razorpay'"), true);
+
+    assert.strictEqual(checkoutGrid.includes("checkout.razorpay.com/v1/checkout.js"), true);
+    assert.strictEqual(checkoutGrid.includes("ondismiss"), true);
+    assert.strictEqual(checkoutGrid.includes("payment.failed"), true);
+    assert.strictEqual(checkoutGrid.includes("verifyWithRetry"), true);
+    assert.strictEqual(checkoutGrid.includes("openlabs_pending_payment"), true);
+  });
+
   console.log("\nSuite 9: Hybrid Free Starter Labs & 2 Daily Trial Cards (Zero Rollover)");
 
   it("Enforces 2 cards/day with no rollover, free same-day revisit, next-day card requirement, and Free Starters", () => {

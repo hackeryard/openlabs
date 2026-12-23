@@ -149,9 +149,11 @@ const UserSchema = new mongoose.Schema({
       receipt: { type: String, default: "" },
       status: {
         type: String,
-        enum: ["created", "paid", "failed"],
+        enum: ["created", "paid", "failed", "refunded"],
         default: "created",
       },
+      verifiedVia: { type: String, default: null },
+      failureReason: { type: String, default: null },
       createdAt: { type: Date, default: Date.now },
       paidAt: { type: Date, default: null },
     },

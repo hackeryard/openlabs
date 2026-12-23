@@ -5,6 +5,7 @@ import Link from "next/link";
 import { CheckCircle2, Crown, FlaskConical, ArrowRight, Sparkles, GraduationCap, Ticket } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
 import SubscriptionCheckoutGrid from "@/app/components/SubscriptionCheckoutGrid";
+import PaymentHistoryPanel from "@/app/components/PaymentHistoryPanel";
 import { getLabById } from "@/app/lib/labs";
 import {
   DAILY_TRIAL_CARD_LIMIT,
@@ -138,6 +139,9 @@ export default function PricingClient() {
       <section aria-label="Scholar Pass Membership Plans">
         <SubscriptionCheckoutGrid />
       </section>
+
+      {/* Payment Orders & Auto-Recovery History */}
+      <PaymentHistoryPanel />
     </div>
   );
 }

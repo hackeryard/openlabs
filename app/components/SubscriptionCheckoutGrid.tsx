@@ -1,9 +1,18 @@
 "use client";
 
-import React, { useState, useCallback } from "react";
+import React, { useState, useCallback, useEffect, useRef } from "react";
 import Script from "next/script";
+import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { CheckCircle2, Sparkles, ShieldCheck, Loader2, AlertCircle, Crown } from "lucide-react";
+import {
+  CheckCircle2,
+  Sparkles,
+  ShieldCheck,
+  Loader2,
+  AlertCircle,
+  Crown,
+  RefreshCw,
+} from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
 import {
   SUBSCRIPTION_PLANS,
@@ -19,9 +28,51 @@ declare global {
   }
 }
 
+interface PendingCheckoutStorage {
+  orderId: string;
+  planId: string;
+  amountPaise?: number;
+  paymentId?: string;
+  signature?: string;
+  createdAt: number;
+}
+
+const PENDING_STORAGE_KEY = "openlabs_pending_payment";
+
 interface SubscriptionCheckoutGridProps {
   onSuccess?: () => void;
   compact?: boolean;
+}
+
+function notifyHistoryRefresh() {
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new Event("openlabs:payment-updated"));
+  }
+}
+
+async function logClientPaymentEvent(payload: {
+  orderId: string;
+  paymentId?: string | null;
+  eventType:
+    | "modal_opened"
+    | "modal_dismissed"
+    | "payment_failed"
+    | "verify_retry"
+    | "verify_client_error";
+  message: string;
+  failureDetails?: Record<string, any>;
+  metadata?: Record<string, any>;
+}) {
+  try {
+    await fetch("/api/payments/log-event", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      keepalive: true,
+      body: JSON.stringify(payload),
+    });
+  } catch {
+    // Non-blocking telemetry
+  }
 }
 
 export default function SubscriptionCheckoutGrid({
@@ -35,11 +86,144 @@ export default function SubscriptionCheckoutGrid({
   const [loadingPlanId, setLoadingPlanId] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
+  const [lastOrderRef, setLastOrderRef] = useState<{
+    orderId: string;
+    paymentId?: string | null;
+  } | null>(null);
+  const [reconciling, setReconciling] = useState(false);
   const [scriptLoaded, setScriptLoaded] = useState(false);
+  const recoveryRanRef = useRef(false);
 
   const isSubscribed = hasActiveSubscription(user);
   const activePlanId = user?.subscription?.planId;
   const introOfferUsed = hasUsedIntroOffer(user);
+
+  const verifyWithRetry = useCallback(
+    async (payload: {
+      razorpay_payment_id: string;
+      razorpay_order_id: string;
+      razorpay_signature: string;
+      planId?: string;
+    }) => {
+      const delays = [0, 700, 1600];
+      let lastErr: any = null;
+
+      for (let attempt = 0; attempt < delays.length; attempt++) {
+        if (delays[attempt] > 0) {
+          await new Promise((r) => setTimeout(r, delays[attempt]));
+          await logClientPaymentEvent({
+            orderId: payload.razorpay_order_id,
+            paymentId: payload.razorpay_payment_id,
+            eventType: "verify_retry",
+            message: `Retrying payment verification (attempt ${attempt + 1})`,
+          });
+        }
+
+        try {
+          const verifyRes = await fetch("/api/verify-payment", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          });
+          const verifyData = await verifyRes.json().catch(() => ({}));
+
+          if (verifyRes.ok && verifyData.verified) {
+            return verifyData;
+          }
+
+          // Do not retry deterministic 4xx validation / signature rejection
+          if (verifyRes.status >= 400 && verifyRes.status < 500) {
+            throw new Error(verifyData.error || "Payment verification failed.");
+          }
+
+          lastErr = new Error(verifyData.error || `Server error (${verifyRes.status})`);
+        } catch (err: any) {
+          lastErr = err;
+          if (
+            err?.message &&
+            (err.message.includes("signature") ||
+              err.message.includes("Missing required") ||
+              err.message.includes("does not belong"))
+          ) {
+            throw err;
+          }
+        }
+      }
+
+      // Final server-side reconciliation fallback if verify requests timed out
+      const reconcileRes = await fetch("/api/payments/reconcile", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ orderId: payload.razorpay_order_id }),
+      });
+      const reconcileData = await reconcileRes.json().catch(() => ({}));
+      if (reconcileRes.ok && reconcileData.recovered) {
+        return { verified: true, subscription: reconcileData.subscription };
+      }
+
+      throw lastErr || new Error("Payment verification failed after retries.");
+    },
+    []
+  );
+
+  // Automatic pending-payment recovery across page reloads or interrupted UPI redirects
+  useEffect(() => {
+    if (!user || recoveryRanRef.current || typeof window === "undefined") return;
+    recoveryRanRef.current = true;
+
+    let pending: PendingCheckoutStorage | null = null;
+    try {
+      const raw = localStorage.getItem(PENDING_STORAGE_KEY);
+      if (raw) {
+        pending = JSON.parse(raw);
+      }
+    } catch {
+      localStorage.removeItem(PENDING_STORAGE_KEY);
+    }
+
+    if (!pending?.orderId) return;
+    const isFresh = Date.now() - Number(pending.createdAt || 0) < 24 * 60 * 60 * 1000;
+    if (!isFresh) {
+      localStorage.removeItem(PENDING_STORAGE_KEY);
+      return;
+    }
+
+    (async () => {
+      try {
+        if (pending.paymentId && pending.signature) {
+          const verified = await verifyWithRetry({
+            razorpay_order_id: pending.orderId,
+            razorpay_payment_id: pending.paymentId,
+            razorpay_signature: pending.signature,
+            planId: pending.planId,
+          });
+          if (verified?.verified) {
+            localStorage.removeItem(PENDING_STORAGE_KEY);
+            await checkAuth(true);
+            setStatusMsg("Recovered and activated your completed Scholar Pass payment!");
+            notifyHistoryRefresh();
+          }
+        } else {
+          const res = await fetch("/api/payments/reconcile", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ orderId: pending.orderId }),
+          });
+          const data = await res.json().catch(() => ({}));
+          if (res.ok && data.recovered) {
+            localStorage.removeItem(PENDING_STORAGE_KEY);
+            await checkAuth(true);
+            setStatusMsg(data.message || "Recovered your completed payment automatically!");
+            notifyHistoryRefresh();
+          } else if (res.ok && (data.status === "failed" || data.status === "paid")) {
+            localStorage.removeItem(PENDING_STORAGE_KEY);
+          }
+        }
+      } catch {
+        // Leave pending reference intact for manual reconcile button if offline
+      }
+    })();
+  }, [user, checkAuth, verifyWithRetry]);
 
   const ensureRazorpayLoaded = useCallback(async (): Promise<boolean> => {
     if (typeof window === "undefined") return false;
@@ -65,9 +249,42 @@ export default function SubscriptionCheckoutGrid({
     });
   }, []);
 
+  const handleManualReconcile = async (orderId: string) => {
+    setReconciling(true);
+    setErrorMsg(null);
+    try {
+      const res = await fetch("/api/payments/reconcile", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ orderId }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.recovered) {
+        if (typeof window !== "undefined") {
+          localStorage.removeItem(PENDING_STORAGE_KEY);
+        }
+        await checkAuth(true);
+        setStatusMsg(data.message || "Payment verified and Scholar Pass activated!");
+        setLastOrderRef(null);
+        notifyHistoryRefresh();
+      } else {
+        setErrorMsg(
+          data.message ||
+            data.error ||
+            "No captured payment found for this order on Razorpay yet."
+        );
+      }
+    } catch (err: any) {
+      setErrorMsg(err?.message || "Failed to check order status with Razorpay.");
+    } finally {
+      setReconciling(false);
+    }
+  };
+
   const handleCheckout = async (plan: SubscriptionPlan) => {
     setErrorMsg(null);
     setStatusMsg(null);
+    setLastOrderRef(null);
 
     if (!user) {
       const nextUrl = pathname || "/pricing";
@@ -99,9 +316,47 @@ export default function SubscriptionCheckoutGrid({
       });
 
       const orderData = await orderRes.json().catch(() => ({}));
+
+      // Auto-recovery if an unverified order from minutes ago actually captured already
+      if (orderRes.ok && orderData.already_paid && orderData.verified) {
+        if (typeof window !== "undefined") {
+          localStorage.removeItem(PENDING_STORAGE_KEY);
+        }
+        await checkAuth(true);
+        setStatusMsg(
+          orderData.message ||
+            `Your recent ${plan.name} payment was already captured — Scholar Pass is now active!`
+        );
+        setLoadingPlanId(null);
+        notifyHistoryRefresh();
+        if (onSuccess) onSuccess();
+        return;
+      }
+
       if (!orderRes.ok || !orderData.order_id) {
         throw new Error(orderData.error || "Failed to initiate payment order.");
       }
+
+      const createdOrderId: string = orderData.order_id;
+      setLastOrderRef({ orderId: createdOrderId });
+
+      if (typeof window !== "undefined") {
+        const pendingData: PendingCheckoutStorage = {
+          orderId: createdOrderId,
+          planId: plan.id,
+          amountPaise: orderData.amount,
+          createdAt: Date.now(),
+        };
+        localStorage.setItem(PENDING_STORAGE_KEY, JSON.stringify(pendingData));
+      }
+
+      notifyHistoryRefresh();
+      void logClientPaymentEvent({
+        orderId: createdOrderId,
+        eventType: "modal_opened",
+        message: `Opened Razorpay modal for ${plan.name}`,
+        metadata: { planId: plan.id, amountPaise: orderData.amount },
+      });
 
       const options = {
         key: razorpayKeyId,
@@ -109,7 +364,7 @@ export default function SubscriptionCheckoutGrid({
         currency: orderData.currency,
         name: "OpenLabs",
         description: `${plan.name} (${plan.durationDays} Days Unlimited Labs)`,
-        order_id: orderData.order_id,
+        order_id: createdOrderId,
         prefill: {
           name: user.name || "",
           email: user.email || "",
@@ -125,6 +380,15 @@ export default function SubscriptionCheckoutGrid({
           ondismiss: () => {
             setLoadingPlanId(null);
             setStatusMsg("Payment cancelled. No charge was made.");
+            if (typeof window !== "undefined") {
+              localStorage.removeItem(PENDING_STORAGE_KEY);
+            }
+            void logClientPaymentEvent({
+              orderId: createdOrderId,
+              eventType: "modal_dismissed",
+              message: "User closed Razorpay checkout modal before completing payment",
+            });
+            notifyHistoryRefresh();
           },
         },
         handler: async (response: {
@@ -132,44 +396,97 @@ export default function SubscriptionCheckoutGrid({
           razorpay_order_id: string;
           razorpay_signature: string;
         }) => {
+          setLastOrderRef({
+            orderId: response.razorpay_order_id,
+            paymentId: response.razorpay_payment_id,
+          });
+
+          if (typeof window !== "undefined") {
+            const updatedPending: PendingCheckoutStorage = {
+              orderId: response.razorpay_order_id,
+              planId: plan.id,
+              amountPaise: orderData.amount,
+              paymentId: response.razorpay_payment_id,
+              signature: response.razorpay_signature,
+              createdAt: Date.now(),
+            };
+            localStorage.setItem(PENDING_STORAGE_KEY, JSON.stringify(updatedPending));
+          }
+
           try {
-            const verifyRes = await fetch("/api/verify-payment", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                razorpay_payment_id: response.razorpay_payment_id,
-                razorpay_order_id: response.razorpay_order_id,
-                razorpay_signature: response.razorpay_signature,
-                planId: plan.id,
-              }),
+            await verifyWithRetry({
+              razorpay_payment_id: response.razorpay_payment_id,
+              razorpay_order_id: response.razorpay_order_id,
+              razorpay_signature: response.razorpay_signature,
+              planId: plan.id,
             });
 
-            const verifyData = await verifyRes.json().catch(() => ({}));
-            if (!verifyRes.ok || !verifyData.verified) {
-              throw new Error(verifyData.error || "Payment verification failed.");
+            if (typeof window !== "undefined") {
+              localStorage.removeItem(PENDING_STORAGE_KEY);
             }
 
             await checkAuth(true);
             setStatusMsg(`Payment verified! ${plan.name} is now active on your account.`);
+            setErrorMsg(null);
+            setLastOrderRef(null);
             setLoadingPlanId(null);
+            notifyHistoryRefresh();
             if (onSuccess) {
               onSuccess();
             }
           } catch (verifyErr: any) {
-            setErrorMsg(verifyErr?.message || "Payment verification failed.");
+            const errMessage =
+              verifyErr?.message ||
+              "Payment verification encountered a network delay. Use Verify Order below to restore access.";
+            setErrorMsg(errMessage);
             setLoadingPlanId(null);
+            void logClientPaymentEvent({
+              orderId: response.razorpay_order_id,
+              paymentId: response.razorpay_payment_id,
+              eventType: "verify_client_error",
+              message: errMessage,
+            });
+            notifyHistoryRefresh();
           }
         },
       };
 
       const rzp = new window.Razorpay(options);
       rzp.on("payment.failed", (failEvent: any) => {
+        const failErr = failEvent?.error || {};
         const description =
-          failEvent?.error?.description ||
-          failEvent?.error?.reason ||
+          failErr.description ||
+          failErr.reason ||
           "Payment failed. Please try again.";
+        const failedPaymentId = failErr?.metadata?.payment_id || null;
+        const failedOrderId = failErr?.metadata?.order_id || createdOrderId;
+
+        setLastOrderRef({
+          orderId: failedOrderId,
+          paymentId: failedPaymentId,
+        });
         setErrorMsg(description);
         setLoadingPlanId(null);
+
+        if (typeof window !== "undefined") {
+          localStorage.removeItem(PENDING_STORAGE_KEY);
+        }
+
+        void logClientPaymentEvent({
+          orderId: failedOrderId,
+          paymentId: failedPaymentId,
+          eventType: "payment_failed",
+          message: description,
+          failureDetails: {
+            code: failErr.code || null,
+            reason: failErr.reason || null,
+            description: failErr.description || null,
+            step: failErr.step || null,
+            source: failErr.source || null,
+          },
+          metadata: failErr.metadata || null,
+        });
+        notifyHistoryRefresh();
       });
 
       rzp.open();
@@ -190,10 +507,39 @@ export default function SubscriptionCheckoutGrid({
       {errorMsg && (
         <div
           role="alert"
-          className="flex items-start gap-2.5 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-xs sm:text-sm text-rose-600 dark:text-rose-400"
+          className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-xs sm:text-sm text-rose-600 dark:text-rose-400 space-y-2"
         >
-          <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-          <span>{errorMsg}</span>
+          <div className="flex items-start gap-2.5">
+            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+            <div className="space-y-1">
+              <p className="font-semibold">{errorMsg}</p>
+              {lastOrderRef?.orderId && (
+                <p className="text-[11px] font-mono opacity-90">
+                  Order Ref: {lastOrderRef.orderId}
+                  {lastOrderRef.paymentId ? ` • Payment Ref: ${lastOrderRef.paymentId}` : ""}
+                </p>
+              )}
+            </div>
+          </div>
+          {lastOrderRef?.orderId && (
+            <div className="flex flex-wrap items-center gap-2 pl-6">
+              <button
+                type="button"
+                disabled={reconciling}
+                onClick={() => handleManualReconcile(lastOrderRef.orderId)}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white px-3 py-1 text-[11px] font-bold transition disabled:opacity-60 cursor-pointer"
+              >
+                <RefreshCw className={`w-3 h-3 ${reconciling ? "animate-spin" : ""}`} />
+                <span>{reconciling ? "Checking Razorpay..." : "Check & Verify Order Status"}</span>
+              </button>
+              <Link
+                href="/contact"
+                className="inline-flex items-center rounded-lg border border-rose-500/30 px-3 py-1 text-[11px] font-bold hover:bg-rose-500/10 transition"
+              >
+                Report Issue to Support
+              </Link>
+            </div>
+          )}
         </div>
       )}
 
@@ -330,7 +676,7 @@ export default function SubscriptionCheckoutGrid({
 
       <div className="flex items-center justify-center gap-2 text-[11px] text-muted-foreground pt-1">
         <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
-        <span>Secured by Razorpay Standard Checkout &bull; Instant activation upon signature verification</span>
+        <span>Secured by Razorpay Standard Checkout &bull; Automatic payment verification &amp; recovery protection</span>
       </div>
     </div>
   );

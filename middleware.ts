@@ -243,14 +243,15 @@ export async function middleware(request: NextRequest) {
 
   const hasAdminOrModRole = userRole === 'admin' || userRole === 'moderator';
 
-  // Allow all /api/auth routes, cron jobs, contact form submission, and public APIs
+  // Allow all /api/auth routes, cron jobs, contact form submission, Razorpay webhooks, and public APIs
   if (
     pathname.startsWith('/api/auth') ||
     pathname.startsWith('/api/challenges/generate') ||
     pathname.startsWith('/api/contact') ||
     pathname.startsWith('/api/blogs') ||
     pathname.startsWith('/api/ads') ||
-    pathname.startsWith('/api/v1')
+    pathname.startsWith('/api/v1') ||
+    pathname.startsWith('/api/webhooks/razorpay')
   ) {
     return NextResponse.next();
   }

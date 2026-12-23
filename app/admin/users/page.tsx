@@ -312,6 +312,37 @@ export default function AdminUsersDashboard() {
     }
   };
 
+  const handleReconcileOrder = async (userId: string, orderId: string) => {
+    if (!isAdmin) {
+      alert("Payment reconciliation is restricted to Administrators only.");
+      return;
+    }
+
+    setUpdatingSubscription(true);
+    try {
+      const res = await fetch("/api/admin/payments", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ userId, orderId }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Failed to reconcile order");
+      alert(data.message || "Checked order with Razorpay");
+      fetchUsers();
+      if (selectedUser && selectedUser._id === userId && data.recovered && data.subscription) {
+        setSelectedUser({
+          ...selectedUser,
+          subscription: data.subscription,
+          isPaidActive: true,
+        });
+      }
+    } catch (err: any) {
+      alert(err.message);
+    } finally {
+      setUpdatingSubscription(false);
+    }
+  };
+
   const handleDeleteUser = async (userId: string, userName: string) => {
     if (!isAdmin) {
       alert("User deletion is restricted to Administrators only.");
@@ -1350,13 +1381,25 @@ export default function AdminUsersDashboard() {
                                 className={
                                   ord.status === "paid"
                                     ? "text-emerald-500 font-bold"
-                                    : "text-muted-foreground"
+                                    : "text-muted-foreground flex items-center gap-2"
                                 }
                               >
-                                {ord.status || "created"} &bull;{" "}
-                                {ord.paidAt || ord.createdAt
-                                  ? new Date(ord.paidAt || ord.createdAt || "").toLocaleDateString()
-                                  : "N/A"}
+                                <span>
+                                  {ord.status || "created"} &bull;{" "}
+                                  {ord.paidAt || ord.createdAt
+                                    ? new Date(ord.paidAt || ord.createdAt || "").toLocaleDateString()
+                                    : "N/A"}
+                                </span>
+                                {isAdmin && ord.status !== "paid" && ord.orderId && (
+                                  <button
+                                    type="button"
+                                    disabled={updatingSubscription}
+                                    onClick={() => handleReconcileOrder(selectedUser._id, ord.orderId!)}
+                                    className="px-2 py-0.5 rounded bg-primary/10 hover:bg-primary/20 text-primary border border-primary/25 text-[10px] font-bold transition disabled:opacity-50"
+                                  >
+                                    Reconcile
+                                  </button>
+                                )}
                               </span>
                             </div>
                           ))}

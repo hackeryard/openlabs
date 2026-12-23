@@ -2,8 +2,13 @@ import { NextResponse } from "next/server";
 import { verifySession } from "@/app/lib/auth/verifySession";
 import { connectDB } from "@/app/lib/mongodb";
 import User from "@/app/models/User";
+import PaymentTransaction from "@/app/models/PaymentTransaction";
 import { getPlanById } from "@/app/lib/subscriptionPlans";
 import { RazorpayConfigError, verifyRazorpaySignature } from "@/app/lib/razorpay";
+import {
+  activateSubscriptionForOrder,
+  recordPaymentLifecycleEvent,
+} from "@/app/lib/paymentService";
 
 export async function POST(req: Request) {
   try {
@@ -65,13 +70,56 @@ export async function POST(req: Request) {
       user.paymentOrders = [];
     }
 
-    const orderRecord = user.paymentOrders.find((o: any) => o && o.orderId === orderId);
+    let orderRecord = user.paymentOrders.find((o: any) => o && o.orderId === orderId);
+    if (!orderRecord) {
+      const txFallback = await (PaymentTransaction as any)
+        .findOne({ razorpayOrderId: orderId, userId: session.userId })
+        .lean();
+      if (txFallback) {
+        orderRecord = {
+          orderId: txFallback.razorpayOrderId,
+          planId: txFallback.planId,
+          amountPaise: txFallback.amountPaise,
+          currency: txFallback.currency,
+          status: txFallback.status,
+          receipt: txFallback.receipt,
+        };
+      }
+    }
 
     if (!isSignatureValid) {
       if (orderRecord && orderRecord.status === "created") {
-        orderRecord.status = "failed";
-        await user.save();
+        await (User as any).updateOne(
+          {
+            _id: session.userId,
+            paymentOrders: { $elemMatch: { orderId, status: { $ne: "paid" } } },
+          },
+          {
+            $set: {
+              "paymentOrders.$.status": "failed",
+              "paymentOrders.$.paymentId": paymentId,
+              "paymentOrders.$.failureReason": "Invalid Razorpay payment signature",
+            },
+          }
+        );
       }
+
+      await recordPaymentLifecycleEvent({
+        userId: session.userId,
+        orderId,
+        paymentId,
+        eventType: "signature_mismatch",
+        message: "HMAC-SHA256 verification failed: razorpay_signature mismatch",
+        source: "verify_api",
+        statusIfNotPaid: "failed",
+        failureDetails: {
+          code: "SIGNATURE_MISMATCH",
+          reason: "invalid_signature",
+          description: "Invalid payment signature. Payment not verified.",
+        },
+        logAsError: true,
+      });
+
       return NextResponse.json(
         { error: "Invalid payment signature. Payment not verified." },
         { status: 400 }
@@ -114,39 +162,26 @@ export async function POST(req: Request) {
       );
     }
 
-    const durationDays = resolvedPlan.durationDays;
-    const now = new Date();
-    const currentExpiry =
-      user.subscription?.status === "active" && user.subscription?.expiresAt
-        ? new Date(user.subscription.expiresAt)
-        : null;
-    const baseDate =
-      currentExpiry && currentExpiry.getTime() > now.getTime() ? currentExpiry : now;
-    const expiresAt = new Date(baseDate.getTime() + durationDays * 24 * 60 * 60 * 1000);
+    const activation = await activateSubscriptionForOrder({
+      userId: session.userId,
+      orderId,
+      paymentId,
+      verifiedVia: "checkout_verify",
+      signatureVerified: true,
+    });
 
-    user.subscription = {
-      status: "active",
-      planId: resolvedPlan.id,
-      planName: resolvedPlan.name,
-      amountPaise: orderRecord.amountPaise,
-      currency: orderRecord.currency || "INR",
-      startedAt: now,
-      expiresAt,
-      razorpayOrderId: orderId,
-      razorpayPaymentId: paymentId,
-      introOfferUsed: true,
-    };
-
-    orderRecord.status = "paid";
-    orderRecord.paymentId = paymentId;
-    orderRecord.paidAt = now;
-
-    await user.save();
+    if (!activation.success) {
+      return NextResponse.json(
+        { error: activation.error || "Failed to activate subscription" },
+        { status: activation.status || 400 }
+      );
+    }
 
     return NextResponse.json({
       success: true,
       verified: true,
-      subscription: user.subscription,
+      alreadyProcessed: Boolean(activation.alreadyProcessed),
+      subscription: activation.subscription,
     });
   } catch (err: any) {
     console.error("Razorpay verify-payment error:", err);
