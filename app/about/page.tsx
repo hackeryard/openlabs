@@ -29,16 +29,16 @@ import {
 export const revalidate = 86400; // 24 hours ISR Edge CDN cache
 
 export const metadata: Metadata = {
-  title: "About OpenLabs - Free Interactive STEM Virtual Labs",
+  title: "About OpenLabs - Interactive STEM Virtual Labs",
   description:
-    "Learn about OpenLabs, a free in-browser STEM virtual lab platform with 94 interactive simulations across Physics, Chemistry, Biology, Mathematics, and Computer Science.",
+    "Learn about OpenLabs, an in-browser STEM virtual lab platform with 116+ interactive simulations across Physics, Chemistry, Biology, Mathematics, and Computer Science — featuring 10 Free Starter Labs, 2 Daily Lab Cards, and Scholar Pass.",
   alternates: {
     canonical: "/about",
   },
   openGraph: {
-    title: "About OpenLabs - Free Virtual Labs for STEM Education",
+    title: "About OpenLabs - Virtual Labs for STEM Education",
     description:
-      "Discover the mission, technology, and team behind OpenLabs — an open-access platform empowering students worldwide with high-fidelity virtual science labs.",
+      "Discover the mission, technology, and team behind OpenLabs — empowering students worldwide with 116+ virtual science labs, Free Starters, and 2 Daily Trial Cards.",
     url: "/about",
     type: "website",
     images: [
@@ -53,7 +53,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "About OpenLabs - Free Virtual Labs for STEM Education",
-    description: "Learn about the OpenLabs mission, 94 interactive simulations, roadmap, and team.",
+    description: "Learn about the OpenLabs mission, 116+ interactive simulations, roadmap, and team.",
     images: ["/images/twitter-image.svg"],
   },
   robots: {
@@ -64,7 +64,7 @@ export const metadata: Metadata = {
 
 const stats = [
   {
-    value: "50+",
+    value: "116+",
     label: "Virtual Labs",
     description: "High-fidelity interactive simulations",
     icon: Beaker,
@@ -80,9 +80,9 @@ const stats = [
     bg: "bg-emerald-500/10 border-emerald-500/20",
   },
   {
-    value: "100%",
-    label: "Free & Open Access",
-    description: "Zero paywalls or subscription gates",
+    value: "2/Day",
+    label: "Daily Trial Cards",
+    description: "+ 10 always-free Starter Labs (Scholar Pass for unlimited)",
     icon: Heart,
     color: "text-rose-500",
     bg: "bg-rose-500/10 border-rose-500/20",
@@ -100,7 +100,7 @@ const stats = [
 const subjects = [
   {
     name: "Physics",
-    count: "14 Labs",
+    count: "23 Labs",
     description: "Kinematics, Hooke's law, Ohm's law, Faraday's induction, Optics, Thermodynamics & Wave mechanics.",
     icon: Atom,
     color: "text-blue-600 dark:text-blue-400",
@@ -110,8 +110,8 @@ const subjects = [
   },
   {
     name: "Chemistry",
-    count: "4 Labs",
-    description: "Acid-base titration, chemical kinetics, Le Chatelier equilibrium, and flame emission spectroscopy.",
+    count: "14 Labs",
+    description: "Acid-base titration, chemical kinetics, Le Chatelier equilibrium, stoichiometry, and flame spectroscopy.",
     icon: Flame,
     color: "text-emerald-600 dark:text-emerald-400",
     bg: "bg-emerald-500/10",
@@ -120,8 +120,8 @@ const subjects = [
   },
   {
     name: "Biology",
-    count: "3 Labs",
-    description: "Cell mitosis & meiosis division, DNA helicase replication, and Mendelian dihybrid inheritance.",
+    count: "19 Labs",
+    description: "Cell mitosis & meiosis division, DNA replication, photosynthesis, enzymes, and Mendelian inheritance.",
     icon: Dna,
     color: "text-rose-600 dark:text-rose-400",
     bg: "bg-rose-500/10",
@@ -130,8 +130,8 @@ const subjects = [
   },
   {
     name: "Mathematics",
-    count: "12 Labs",
-    description: "Calculus integration, differential equations, linear algebra, trigonometry, and function graphers.",
+    count: "16 Labs",
+    description: "Calculus integration, differential equations, linear algebra, trigonometry, probability, and mensuration.",
     icon: Calculator,
     color: "text-amber-600 dark:text-amber-400",
     bg: "bg-amber-500/10",
@@ -140,8 +140,8 @@ const subjects = [
   },
   {
     name: "Computer Science",
-    count: "19+ Labs",
-    description: "Interactive logic gates, sorting algorithms, data structures, network topologies, and git branching.",
+    count: "44 Labs",
+    description: "Interactive logic gates, sorting algorithms, data structures, network topologies, AI/ML, and git branching.",
     icon: Binary,
     color: "text-purple-600 dark:text-purple-400",
     bg: "bg-purple-500/10",
@@ -346,7 +346,7 @@ export default function AboutPage() {
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-primary-foreground font-bold text-xs sm:text-sm shadow-sm hover:bg-primary/90 transition-all hover:scale-[1.02]"
             >
               <Beaker size={15} />
-              <span>Explore 94 Virtual Labs</span>
+              <span>Explore 116+ Virtual Labs</span>
             </Link>
             <Link
               href="/leaderboard"
@@ -590,7 +590,7 @@ export default function AboutPage() {
                 Ready to Start Experimenting?
               </h2>
               <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                Dive into 94 free interactive STEM simulations today. No credit card, no sign-up barrier, no limits.
+                Start experimenting with 10 always-free Starter Labs and 2 Daily Lab Cards across 116+ STEM simulations, or unlock unlimited access with Scholar Pass.
               </p>
               <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
                 <Link

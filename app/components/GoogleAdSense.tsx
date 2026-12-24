@@ -2,6 +2,9 @@
 
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
+import { useAuth } from "@/components/AuthProvider";
+import { hasActiveSubscription } from "@/app/lib/subscriptionPlans";
+import { useAdSettings } from "./AdController";
 
 /**
  * Returns true if the pathname is an interactive lab route or restricted page.
@@ -70,12 +73,21 @@ function purgeAdElements(): void {
 
 export default function GoogleAdSense() {
   const pathname = usePathname();
+  const { user, authState } = useAuth();
+  const adSettings = useAdSettings();
+  const isPlanUser = hasActiveSubscription(user);
+  const isAuthLoading = authState === "LOADING";
   const isLab = Boolean(pathname === "/labs" || pathname?.startsWith("/labs/"));
-  const isExcluded = isExcludedRoute(pathname);
 
   // Dynamic route transition watcher & active cleanup
   useEffect(() => {
-    const shouldExclude = isExcludedRoute(pathname) || isAdminHost();
+    const shouldExclude =
+      isExcludedRoute(pathname) ||
+      isAdminHost() ||
+      isAuthLoading ||
+      isPlanUser ||
+      !adSettings.allowed ||
+      !adSettings.networks.googleAdSense;
 
     if (shouldExclude) {
       document.body.setAttribute("data-no-ads", "true");
@@ -126,7 +138,7 @@ export default function GoogleAdSense() {
       document.body.removeAttribute("data-no-ads");
       document.body.removeAttribute("data-is-lab-page");
     }
-  }, [pathname, isLab]);
+  }, [pathname, isLab, isPlanUser, isAuthLoading, adSettings]);
 
   // Script is statically rendered in RootLayout head for verification; component guards lab routes.
   return null;

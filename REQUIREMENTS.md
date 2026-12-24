@@ -27,6 +27,7 @@ OpenLabs is a web platform providing free, in-browser, interactive science labs 
 - FR-2: Each lab shall have a public SEO landing page (theory, learning objectives, FAQs) separate from its interactive simulation page, which requires authentication.
 - FR-2a: The system shall provide interactive discipline landing pages (`/physics`, `/chemistry`, `/biology`, `/mathematics`, `/computer-science`) with real-time text search, category filters, difficulty badges, ambient radial dot grid styling, and dynamic lab/domain count indicators.
 - FR-2b: Sub-topic hub pages containing multiple experiments (e.g. `/computer-science/networking`, `/computer-science/logic-gates`, `/computer-science/dsa`, `/computer-science/cryptography`, `/biology/cell`, `/biology/genetics`) shall implement a standardized layout (`SubtopicHubLayout`) incorporating 4-step practical investigation protocols (AEO), computational & mathematical governing laws matrices (GEO), curriculum alignment, single-open FAQs, and complete Schema.org JSON-LD structured data (`CollectionPage`, `ItemList`, `HowTo`, `FAQPage`, `BreadcrumbList`).
+- FR-2c: The platform shall provide a hierarchical Class 6–12 curriculum portal at `/classes`, `/classes/assign`, `/classes/class-[6-12]`, and `/classes/class-[6-12]/[physics|chemistry|biology|mathematics|computer-science]` (`app/lib/schoolCurriculum.ts`), reusing existing OpenLabs simulations alongside 17 class-adaptive studios in `SchoolLabShell` featuring Lab Journal PDF export, Board Viva practice, Teacher assignment links, and Grade Mastery progress cards.
 - FR-3: Every lab shall be registered in a central catalog (`app/lib/labs.ts`) with a `type` (`simulation`, `exploration`, or `editor`) that determines its XP reward tier and daily-challenge eligibility.
 - FR-4: The system shall auto-generate an LLM-crawlable site manifest (`/llms.txt`, `/llms-full.txt`) reflecting all current pages, without manual maintenance.
 
@@ -64,7 +65,7 @@ OpenLabs is a web platform providing free, in-browser, interactive science labs 
 ### 2.4 AI assistant
 - FR-18: Authenticated users shall be able to ask an AI chat assistant questions about the lab/page they are currently viewing.
 - FR-18a: The AI Assistant shall draw upon a structured knowledge base (`app/lib/pageKnowledge.ts`) covering all 94 registered OpenLabs experiments with step-by-step usage guides, controls breakdowns, scientific formulas, inquiry suggestions, and common pitfalls.
-- FR-19: Each user shall be limited to a fixed number of AI queries per day (currently 10).
+- FR-19: Free authenticated users shall be limited to 5 AI Lab Tutor queries per day, while active Scholar Pass subscribers (and admins/moderators) shall receive 50 AI queries per day.
 - FR-20: The assistant shall stay scoped to STEM/OpenLabs-relevant topics.
 - FR-21: The assistant shall support speech-to-text input.
 
@@ -130,6 +131,12 @@ OpenLabs is a web platform providing free, in-browser, interactive science labs 
   - FR-20c: Billing readiness tracking with manual invoicing, invoice references, and payment statuses (`trial`, `paid`, `pending`, `waived`).
   - FR-20d: API Key generation modal presenting secret credentials once with copy-to-clipboard, key revocation toggles, and permanent deletion.
   - FR-20e: Operational telemetry cards tracking 30-day API requests, 429 rate limit violations, error rates, and real-time audit event logging (`IntegrationEvent.ts`).
+
+### 2.7 Hybrid Free Starter Labs, 2 Daily Trial Cards & Scholar Pass Payments
+- FR-21: OpenLabs shall keep 10 flagship Starter Labs (2 per discipline via `FREE_STARTER_LAB_IDS`) always free for signed-in users, and provide 2 Daily Lab Trial Cards per day (`DAILY_TRIAL_CARD_LIMIT = 2` via `dailyTrialPasses: { date, labIds }`) for all other `/labs/*` simulations. Unused daily cards strictly do not roll over to subsequent days; same-day revisits to an unlocked lab are free, while revisiting a gated lab on a new day uses 1 of that day's 2 cards.
+- FR-21a: Active **Scholar Pass** subscribers (`monthly`, `semester`, or `annual`) and staff shall receive unlimited daily access to all 116+ labs, Zero Ads across the entire platform (enforced independently of manual `/admin/ads` toggles), 50 AI Lab Tutor questions/day, clean unbranded Practical PDF exports, and full Board Viva examiner keys in `SchoolLabShell`.
+- FR-21b: Scholar Pass plans shall be purchasable on `/pricing` using Razorpay Standard Web Checkout (`https://checkout.razorpay.com/v1/checkout.js`), backed by `POST /api/create-order` (requiring valid `planId` and server-computed pricing) and `POST /api/verify-payment` (enforcing HMAC-SHA256 `order_id + "|" + payment_id` signature verification and strict server `orderRecord.planId`/amount matching before activating `user.subscription`), and manageable by administrators via `PATCH /api/admin/users/[id]`.
+- FR-21c (Data Retention): `PageView` and `AnalyticsEvent` collections shall enforce 90-day TTL indexes (`7776000` seconds) to control database storage, whereas `ErrorLog` documents shall remain exempt from automatic short-term TTL deletion.
 
 ## 3. Non-functional requirements
 

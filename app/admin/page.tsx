@@ -36,6 +36,7 @@ import {
   User as UserIcon,
   Building2,
   Megaphone,
+  Crown,
 } from "lucide-react";
 
 interface AdminSummaryData {
@@ -43,8 +44,6 @@ interface AdminSummaryData {
     status: string;
     dbConnected: boolean;
     serverTimestamp: string;
-    activeStaffCount: number;
-    unresolvedErrors: number;
   };
   users: {
     total: number;
@@ -56,36 +55,27 @@ interface AdminSummaryData {
       _id: string;
       name: string;
       email: string;
-      username?: string;
-      role: string;
       avatar?: string;
+      role: string;
       xp: number;
-      level: number;
       createdAt: string;
     }>;
   };
   telemetry: {
     totalViews: number;
     views24h: number;
-    uniqueVisitors: number;
-    topLabs: Array<{
-      pathname: string;
-      views: number;
-    }>;
+    topLabs: Array<{ pathname: string; views: number }>;
   };
   blogs: {
     total: number;
     published: number;
     drafts: number;
-    latestPost?: {
+    latestPost: {
+      _id: string;
       title: string;
       slug: string;
-      date: string;
       author: string;
-      readTime?: string;
-      views?: number;
-      published?: boolean;
-      coverImage?: string;
+      date: string;
     } | null;
   };
   feedback: {
@@ -125,6 +115,21 @@ interface AdminSummaryData {
     totalOrganizations: number;
     activeApiKeys: number;
     status: string;
+  };
+  subscriptions?: {
+    active: number;
+    totalPaidOrders: number;
+    totalRevenueInr: number;
+    recentSubscribers?: Array<{
+      _id: string;
+      name: string;
+      email: string;
+      subscription?: {
+        planId?: string;
+        planName?: string;
+        expiresAt?: string;
+      };
+    }>;
   };
 }
 
@@ -250,8 +255,8 @@ export default function AdminPortalHomePage() {
           </div>
         )}
 
-        {/* ── Top Level KPI Ribbon (6 Metrics) ── */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
+        {/* ── Top Level KPI Ribbon (7 Metrics) ── */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-3 sm:gap-4">
           {/* Total Registered Users */}
           <Link
             href={getRoute("/admin/users")}
@@ -393,9 +398,32 @@ export default function AdminPortalHomePage() {
               </p>
             </div>
           </Link>
+
+          {/* Paid Scholar Pass Subscribers */}
+          <Link
+            href={getRoute("/admin/users?sub=active")}
+            className="group p-3.5 sm:p-4 rounded-2xl bg-card border border-amber-500/30 hover:border-amber-500/60 hover:shadow-md transition-all space-y-2 col-span-2 sm:col-span-1"
+          >
+            <div className="flex items-center justify-between text-muted-foreground">
+              <span className="text-[11px] font-bold uppercase tracking-wider">Scholars</span>
+              <div className="w-7 h-7 rounded-lg bg-amber-500/10 text-amber-500 flex items-center justify-center group-hover:scale-110 transition-transform">
+                <Crown className="w-3.5 h-3.5" />
+              </div>
+            </div>
+            <div>
+              <div className="text-xl sm:text-2xl font-black text-amber-500">
+                {data?.subscriptions ? data.subscriptions.active : "..."}
+              </div>
+              <p className="text-[10px] text-muted-foreground mt-0.5 truncate">
+                {data?.subscriptions
+                  ? `₹${data.subscriptions.totalRevenueInr.toLocaleString()} (${data.subscriptions.totalPaidOrders} orders)`
+                  : "..."}
+              </p>
+            </div>
+          </Link>
         </div>
 
-        {/* ── 6 Modular Service Command Cards ── */}
+        {/* ── Modular Service Command Cards (9 Modules) ── */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           {/* 1. Analytics Module */}
           <div className="p-5 rounded-3xl bg-card/90 border border-border/80 shadow-xs flex flex-col justify-between space-y-4 hover:border-border transition-all">
@@ -407,7 +435,7 @@ export default function AdminPortalHomePage() {
                   </div>
                   <div>
                     <h2 className="text-sm font-bold text-foreground">Traffic &amp; Telemetry</h2>
-                    <span className="text-[10px] text-muted-foreground">Real-time visitor logs</span>
+                    <span className="text-[10px] text-muted-foreground">90-day retention feed</span>
                   </div>
                 </div>
                 <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">
@@ -422,7 +450,7 @@ export default function AdminPortalHomePage() {
                 </p>
                 {data?.telemetry.topLabs && data.telemetry.topLabs.length > 0 ? (
                   <div className="space-y-1">
-                    {data.telemetry.topLabs.slice(0, 3).map((lab, i) => (
+                    {data.telemetry.topLabs.slice(0, 3).map((lab) => (
                       <div
                         key={lab.pathname}
                         className="flex items-center justify-between text-xs py-1 px-2.5 rounded-lg bg-muted/40"
@@ -576,7 +604,7 @@ export default function AdminPortalHomePage() {
                       : "bg-emerald-500/10 text-emerald-500 border-emerald-500/20"
                   }`}
                 >
-                  {data?.feedback.pending || 0} Pending
+                  {data?.feedback.pending ?? 0} Pending
                 </span>
               </div>
 
@@ -584,11 +612,11 @@ export default function AdminPortalHomePage() {
               <div className="space-y-1.5 pt-1">
                 <div className="flex justify-between text-xs">
                   <span className="text-muted-foreground">Resolved Issues</span>
-                  <span className="font-bold text-emerald-500">{data?.feedback.resolved || 0}</span>
+                  <span className="font-bold text-emerald-500">{data?.feedback.resolved ?? 0}</span>
                 </div>
                 <div className="flex justify-between text-xs">
                   <span className="text-muted-foreground">Total Ingested</span>
-                  <span className="font-bold text-foreground">{data?.feedback.total || 0}</span>
+                  <span className="font-bold text-foreground">{data?.feedback.total ?? 0}</span>
                 </div>
                 {data && data.feedback.pending > 0 && (
                   <div className="p-2 rounded-xl bg-rose-500/10 border border-rose-500/20 text-[11px] text-rose-600 dark:text-rose-400 font-semibold flex items-center gap-1.5">
@@ -667,11 +695,11 @@ export default function AdminPortalHomePage() {
                   </div>
                   <div>
                     <h2 className="text-sm font-bold text-foreground">SEO &amp; Indexing</h2>
-                    <span className="text-[10px] text-muted-foreground">Search graph &amp; audit</span>
+                    <span className="text-[10px] text-muted-foreground">Knowledge graph &amp; audit</span>
                   </div>
                 </div>
                 <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-teal-500/10 text-teal-500 border border-teal-500/20">
-                  {data?.seo.totalLabs || 94} Labs
+                  {data?.seo.totalLabs || 116} Labs
                 </span>
               </div>
 
@@ -685,8 +713,8 @@ export default function AdminPortalHomePage() {
                   </span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-muted-foreground">XML Sitemap</span>
-                  <span className="font-bold text-emerald-500">Auto-Generated</span>
+                  <span className="text-muted-foreground">Classes 6–12 &amp; llms.txt</span>
+                  <span className="font-bold text-emerald-500">Live &amp; Synced</span>
                 </div>
                 <div className="flex items-center justify-between">
                   <span className="text-muted-foreground">Schema.org JSON-LD</span>
@@ -714,19 +742,19 @@ export default function AdminPortalHomePage() {
                   </div>
                   <div>
                     <h2 className="text-sm font-bold text-foreground">Ad Monetization Control</h2>
-                    <span className="text-[10px] text-muted-foreground">Master switch &amp; timed pause</span>
+                    <span className="text-[10px] text-muted-foreground">Master switch &amp; Scholar shield</span>
                   </div>
                 </div>
                 <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">
-                  0 Admin Ads
+                  0 Paid Ads
                 </span>
               </div>
 
               {/* Status details */}
               <div className="space-y-1.5 pt-1 text-xs">
                 <div className="flex items-center justify-between">
-                  <span className="text-muted-foreground">Admin Console Status</span>
-                  <span className="font-bold text-emerald-500">100% Shielded</span>
+                  <span className="text-muted-foreground">Paid Scholars Override</span>
+                  <span className="font-bold text-emerald-500">Always 0 Ads</span>
                 </div>
                 <div className="flex items-center justify-between">
                   <span className="text-muted-foreground">Snooze Scheduler</span>
@@ -790,6 +818,67 @@ export default function AdminPortalHomePage() {
               className="inline-flex items-center justify-between w-full py-2.5 px-3 rounded-xl bg-muted/60 hover:bg-accent border border-border/70 text-xs font-bold text-foreground transition group"
             >
               <span>Manage Integrations &amp; Licenses</span>
+              <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+            </Link>
+          </div>
+
+          {/* 9. Paid Scholar Pass & Revenue */}
+          <div className="p-5 rounded-3xl bg-card/90 border border-amber-500/25 shadow-xs flex flex-col justify-between space-y-4 hover:border-amber-500/40 transition-all">
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-9 h-9 rounded-xl bg-amber-500/10 text-amber-500 border border-amber-500/20 flex items-center justify-center">
+                    <Crown className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <h2 className="text-sm font-bold text-foreground">Scholar Pass &amp; Revenue</h2>
+                    <span className="text-[10px] text-muted-foreground">Paid members &amp; Razorpay</span>
+                  </div>
+                </div>
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">
+                  {data?.subscriptions?.active || 0} Active
+                </span>
+              </div>
+
+              <div className="space-y-1.5 pt-1 text-xs">
+                <div className="flex items-center justify-between">
+                  <span className="text-muted-foreground">Total Revenue</span>
+                  <span className="font-black text-foreground">
+                    ₹{(data?.subscriptions?.totalRevenueInr || 0).toLocaleString()}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-muted-foreground">Paid Orders</span>
+                  <span className="font-bold text-foreground">
+                    {data?.subscriptions?.totalPaidOrders || 0} Orders
+                  </span>
+                </div>
+                {data?.subscriptions?.recentSubscribers && data.subscriptions.recentSubscribers.length > 0 ? (
+                  <div className="pt-1 border-t border-border/60 space-y-1">
+                    {data.subscriptions.recentSubscribers.slice(0, 2).map((sub) => (
+                      <div key={sub._id} className="flex items-center justify-between text-[11px]">
+                        <span className="font-semibold text-foreground truncate max-w-[140px]">
+                          {sub.name}
+                        </span>
+                        <span className="text-amber-500 font-bold truncate">
+                          {sub.subscription?.planName || sub.subscription?.planId || "Scholar"}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-[11px] text-muted-foreground pt-1">
+                    Manage active Scholar Pass subscribers &amp; manual grants.
+                  </p>
+                )}
+              </div>
+            </div>
+
+            <Link
+              href={getRoute("/admin/users?sub=active")}
+              className="inline-flex items-center justify-between w-full py-2.5 px-3 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 text-xs font-bold text-amber-600 dark:text-amber-400 transition group"
+            >
+              <span>Manage Paid Scholars</span>
               <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
             </Link>
           </div>
@@ -864,16 +953,16 @@ export default function AdminPortalHomePage() {
               <div className="flex items-center gap-2 text-xs">
                 <Link
                   href={getRoute("/admin/feedback")}
-                  className="font-bold text-primary hover:underline"
+                  className="text-xs font-bold text-primary hover:underline"
                 >
                   Feedback
                 </Link>
-                <span>•</span>
+                <span className="text-muted-foreground">/</span>
                 <Link
                   href={getRoute("/admin/contacts")}
-                  className="font-bold text-primary hover:underline"
+                  className="text-xs font-bold text-primary hover:underline"
                 >
-                  Contacts
+                  Inquiries
                 </Link>
               </div>
             </div>
@@ -883,23 +972,23 @@ export default function AdminPortalHomePage() {
                 data.feedback.recent.slice(0, 3).map((f) => (
                   <div
                     key={f._id}
-                    className="p-2.5 rounded-2xl bg-muted/40 border border-border/60 text-xs space-y-1"
+                    className="p-2.5 rounded-2xl bg-muted/40 border border-border/60 text-xs flex items-center justify-between gap-3"
                   >
-                    <div className="flex items-center justify-between">
-                      <span className="font-bold text-primary text-[11px] truncate max-w-[200px]">
-                        Lab: {f.labId}
-                      </span>
-                      <span
-                        className={`text-[10px] font-bold px-1.5 py-0.2 rounded uppercase ${
-                          f.status === "resolved"
-                            ? "bg-emerald-500/10 text-emerald-500"
-                            : "bg-rose-500/10 text-rose-500"
-                        }`}
-                      >
-                        {f.status}
-                      </span>
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-1.5">
+                        <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-primary/10 text-primary font-bold">
+                          {f.labId}
+                        </span>
+                        <span className="text-amber-500 text-[10px]">★ {f.rating}</span>
+                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-muted text-muted-foreground uppercase font-bold">
+                          {f.status}
+                        </span>
+                      </div>
+                      <p className="text-foreground truncate mt-1 font-medium">{f.comment}</p>
                     </div>
-                    <p className="text-muted-foreground line-clamp-1 text-[11px]">{f.comment}</p>
+                    <span className="text-[10px] text-muted-foreground shrink-0">
+                      {new Date(f.createdAt).toLocaleDateString()}
+                    </span>
                   </div>
                 ))
               ) : (

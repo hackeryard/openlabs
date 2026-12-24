@@ -73,7 +73,16 @@ yarn start
 
 # Run automated technical SEO & indexing regression suite (51 checks)
 yarn test:seo
+
+# Run automated security & auth regression suite (30 checks)
+yarn test:security
 ```
+
+### Free Interactive Labs, Scholar Pass & Razorpay Payments
+
+All 116+ interactive labs on OpenLabs are **100% free** for students; optional **Scholar Pass** plans (`Monthly ₹19 intro / ₹49`, `Semester ₹199`, `Annual ₹349`) unlock Zero Ads, 50 AI Tutor queries/day, clean unbranded Practical PDFs, and Board Viva keys powered by Razorpay (`/pricing`):
+- Configure `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, and `NEXT_PUBLIC_RAZORPAY_KEY_ID` in `.env` / `.env.local`.
+- Backend endpoints: `POST /api/create-order`, `POST /api/verify-payment`, and admin overrides via `PATCH /api/admin/users/[id]`.
 
 ### Deployment Configuration (Render & Multi-Cloud)
 
@@ -1531,7 +1540,9 @@ Detailed changes are tracked in [CHANGELOG.md](CHANGELOG.md), generated from git
 ### Latest Updates
 
 **Most recent (see [CHANGELOG.md § Unreleased](CHANGELOG.md#unreleased) for the full list):**
-- ✅ **Admin Ad Operations Console & Zero-Ad Panel Shield** — Centralized admin management console (`/admin/ads`) with global master kill switch, scheduled timed snoozing (15m to 7d) with live countdowns, granular network toggles, and guaranteed 0-ad isolation across the Admin Console and all 101 lab simulations
+- ✅ **Classes 6–12 School Lab & Experiment Expansion** — Hierarchical `/classes` & `/classes/assign` portals for Classes 6–12 across Physics, Chemistry, Biology, Mathematics, and Computer Science with 17 new class-adaptive studios, Lab Journal PDF export, Board Viva mode, Grade Mastery badges, Knowledge Graph concepts, and custom SVG heroes
+- ✅ **Subscriptions, 1-Free-Lab Trial & Razorpay Checkout** — Atomic 1-lab free trial, ₹19/mo intro Monthly Explorer, ₹199 Semester Pro, ₹349 Annual Scholar, zero ads for subscribers, and full SEO/GEO/AEO `/pricing` page
+- ✅ **Admin Ad Operations Console & Zero-Ad Panel Shield** — Centralized admin management console (`/admin/ads`) with global master kill switch, scheduled timed snoozing (15m to 7d) with live countdowns, granular network toggles, and guaranteed 0-ad isolation across the Admin Console and all interactive lab simulations
 - ✅ **Google AdSense Approval & Legal Governance** — Public Privacy Policy (`/privacy`) and Terms of Service (`/terms`) with DoubleClick DART disclosures, opt-outs, and footer navigation
 - ✅ **Comprehensive Adsterra Multi-Format Monetization** — Display banner units, Popunder, and Native 4-tile recommendations with strict interactive lab and admin route shielding
 - ✅ **Virtual Titration Lab** — Interactive Chemistry lab (`/chemistry/titration`) with burette animation, live pH curves (Chart.js), stoichiometry calculations, and observation log exporter

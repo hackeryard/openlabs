@@ -2,6 +2,67 @@
 
 All notable changes to OpenLabs are documented in this file. Format loosely follows [Keep a Changelog](https://keepachangelog.com/); since the project has no version tags yet, entries are grouped by date instead of version number. Generated from git history; merge commits and duplicate/typo commits are omitted.
 
+- **100% Free Interactive Labs, Scholar Pass Repositioning, 90-Day Analytics TTL & Admin Portal Upgrades (2026-11-27)**:
+  - **Free Labs Forever & Scholar Pass (`app/lib/subscriptionPlans.ts`, `app/components/LabAccessGate.tsx`, `app/api/chat/route.ts`, `app/components/OpenLabsAI.tsx`, `app/components/school/SchoolLabShell.tsx`)**: Removed the 1-lab paywall lockout so all 116+ simulations under `/labs/*` are 100% free for signed-in users. Repositioned paid plans as **Scholar Pass** (`Monthly ₹19` 1st month intro / `₹49/mo`, `Semester ₹199`, `Annual ₹349`) granting Zero Ads, **50 AI Lab Tutor queries/day** (vs 5/day Free), clean unbranded CBSE Practical PDF exports, and full Board Viva examiner keys (Q1 free, Q2–Q3 Scholar Pass).
+  - **Paid Zero-Ad Lock Under Manual Admin Controls (`AdController.tsx`, `AdsterraPopunder.tsx`, `GoogleAdSense.tsx`)**: Enforced `isPlanUser` suppression inside `AdController` + `AdsterraPopunder` + `GoogleAdSense` (`useAdSettings()`, `authState !== "LOADING"`, and active `#ol-adsterra-popunder` script removal) so toggling ads manually ON in `/admin/ads` never shows ads to active paid Scholar Pass users, while retaining Adsterra & AdSense for free discovery routes.
+  - **Database Cost Control (90-Day TTL) (`app/models/PageView.js`, `app/models/AnalyticsEvent.js`)**: Added 90-day TTL indexes (`expireAfterSeconds: 7776000` on `createdAt`) for pageviews and telemetry events while preserving `ErrorLog.js` logs without early auto-expiry.
+  - **Admin Hub Feedback Fix, Paid Scholar Management & Live SEO Graph (`app/api/admin/summary/route.ts`, `app/api/admin/users/route.ts`, `app/api/admin/users/[id]/route.ts`, `app/admin/page.tsx`, `app/admin/users/page.tsx`, `app/admin/seo-dashboard/page.tsx`, `app/components/seo/KnowledgeGraphVisualizer.tsx`)**: Fixed Admin Feedback card always showing `0` by querying `Feedback.status` in `["new", "reviewed"]` and `"fixed"`; added Paid Scholars & Revenue metrics, paid order telemetry, `Paid Active / Expired / Free` filters, and admin-only Grant/Extend/Revoke controls; upgraded SEO Audit Dashboard & Knowledge Graph with Mathematics concepts, Classes 6–12 hub metrics, live `LABS.length` checks, interactive node-edge topology, and search.
+  - **Navigation, Pricing & Sitewide Count Sync (`Navbar.tsx`, `AdminNavbar.tsx`, `Footer.tsx`, `Hero.tsx`, `/pricing`, `PricingClient.tsx`, `SubscriptionCheckoutGrid.tsx`, `/about`, `/tracks`, `/profile`, `/classes/**`, `/llms.txt`, `scripts/seo-regression-test.cjs` Suite 11)**: Updated exact catalog counts (`Physics 23`, `Chemistry 14`, `Biology 19`, `Mathematics 16`, `Computer Science 44`, `116+ Free Labs`, `18 Tracks`), added desktop Scholar `Pro` badge in `Navbar.tsx`, upgraded `AdminNavbar.tsx` with `Scholars` tab, live `Feedback`/`Contacts`/`Scholars` count badges, `Ops & Content` dropdown (`Blogs`, `New Article`, `Ads`, `Contacts`, `Integrations`), and clean `lg+` responsive layout, and synced Scholar Pass FAQ/Schema.org JSON-LD.
+
+- **Complete School-Level Lab & Experiment Expansion (Classes 6–12) (2026-11-26)**:
+  - Conducted a zero-duplication audit across all existing OpenLabs simulations and mapped **5 subjects (Physics, Chemistry, Biology, Mathematics, and Computer Science)** across Classes 6–12 via `app/lib/schoolCurriculum.ts` and `app/lib/schoolCsCurriculum.ts`, creating **17 multi-grade STEM studios (`CREATE`)** alongside reused existing simulations (`REUSE`).
+  - Built `app/components/school/SchoolLabShell.tsx` with `?class=6..12` grade adaptation, `?assignment=` classroom task banners, diagnostic prerequisite links, procedure checklists, MCQ quizzes + CBSE/ICSE Board Viva Voce practice, Printable/PDF Practical Lab Journal export, `useChat().setExperimentData()`, `useLab()`, and `<DailyChallengeCard />`.
+  - Built SEO/GEO/AEO hierarchical hubs (`app/classes/page.tsx`, `app/classes/[classId]/page.tsx`, `app/classes/[classId]/[subject]/page.tsx`, `app/classes/assign/page.tsx`), `GradeMasteryAndProgress.tsx` (in `/classes` & `/profile` with parent progress summary & grade milestone badges), 17 custom SVG heroes (`public/images/school-*.svg`), 17 Knowledge Graph concepts/formulas/paths (`app/lib/knowledge/*`), updated `/llms.txt` & `sitemap.ts`, and extended `scripts/seo-regression-test.cjs` Suite 10.
+
+- **Footer Subscription & Ad-Free Status Update (`app/components/Footer.tsx`) (2026-11-26)**:
+  - Replaced legacy `"100% Free & Open"` copy/badge with accurate **1 Free Lab Trial + ₹19 Intro Offer** messaging and `/pricing` quick links (showing `"Pro Member • Ad-Free Active"` and suppressing the footer leaderboard banner for active plan subscribers).
+
+
+- **Zero-Ad Experience for Subscribed Plan Users (`AdController.tsx`, `AdsterraBanner.tsx`, `AdsterraNativeBanner.tsx`, `AdsterraPopunder.tsx`, `GoogleAdSense.tsx`) (2026-11-26)**:
+  - Suppressed all Google AdSense scripts, Adsterra Popunder scripts, Display Banners, and Native Recommendation Banners across the entire platform whenever `hasActiveSubscription(user)` is true (and deferred ad injection until `authState !== "LOADING"` to prevent ad flashes for subscribers).
+  - Updated `app/lib/subscriptionPlans.ts` and `app/pricing/page.tsx` comparison table to highlight the 100% ad-free experience for all paid plans.
+
+
+- **Professional Pricing Page Redesign & Full SEO/GEO/AEO Optimization (`app/pricing/page.tsx`, `app/pricing/PricingClient.tsx`, `app/components/SubscriptionCheckoutGrid.tsx`) (2026-11-26)**:
+  - Converted `app/pricing/page.tsx` into a 24-hour ISR (`revalidate = 86400`) Server Component with complete SEO metadata (OpenGraph, Twitter, canonical URL), `<Breadcrumbs />`, and JSON-LD `<StructuredData />` (`WebPage` + `OfferCatalog` with INR `UnitPriceSpecification`, `HowTo`, and `FAQPage`).
+  - Added GEO-structured side-by-side plan comparison matrix (`<table>`), AEO 4-step workflow grid, 5-discipline internal linking cards, and single-open `<details name="pricing-faq">` FAQ accordion, plus effective per-month pricing breakdowns in `SubscriptionCheckoutGrid.tsx`.
+
+
+- **Monthly-Only Intro Offer (₹19 / ₹49) & Updated Semester/Annual Plans (2026-11-26)**:
+  - Scoped the one-time introductory offer exclusively to the **Monthly Explorer** plan (**₹19** / `1900` paise for the first month, standard **₹49/month** / `4900` paise thereafter) in `app/lib/subscriptionPlans.ts`.
+  - Updated **Semester Pro** to a flat **₹199 / 6 months** (`19900` paise) and **Annual Scholar** to a flat **₹349 / year** (`34900` paise) with no introductory offer, and updated `SubscriptionCheckoutGrid.tsx` and `LabAccessGate.tsx` UI badges/copy accordingly.
+
+
+- **One-Time Introductory Offer Pricing (₹9 First Month) (2026-11-26)**:
+  - Added per-account one-time introductory offer tracking (`subscription.introOfferUsed` in `app/models/User.js`, `hasUsedIntroOffer()` and `getEffectivePlanPricing()` in `app/lib/subscriptionPlans.ts`).
+  - Configured Monthly Explorer at **₹9** (`900` paise) for the first purchase only (standard **₹29/month** afterwards), Semester Pro at **₹99** once (standard **₹174/6 months**), and Annual Scholar at **₹149** once (standard **₹348/year**).
+  - Enforced one-time offer pricing server-side in `app/api/create-order/route.ts` and `app/api/verify-payment/route.ts`, and displayed crossed-out standard prices alongside one-time offer badges in `SubscriptionCheckoutGrid.tsx` and `LabAccessGate.tsx`.
+
+
+- **Student-Friendly Subscription Pricing Adjustment (2026-11-26)**:
+  - Lowered subscription plan pricing in `app/lib/subscriptionPlans.ts` to ₹29/month (`2900` paise), ₹99/6 months (`9900` paise), and ₹149/year (`14900` paise), and made the trial CTA in `app/components/LabAccessGate.tsx` read dynamically from `SUBSCRIPTION_PLANS`.
+
+
+- **NextAuth Local Production (`next start`) OAuth State Cookie Fix (2026-11-26)**:
+  - **Root Cause**: `app/api/auth/nextauth/options.ts` and `app/api/auth/[...nextauth]/route.ts` forced `NEXTAUTH_URL` to `https://www.openlabs.org.in` whenever `NODE_ENV === "production"`, causing local `next start` runs on `http://localhost:3000` to set `__Secure-` / HTTPS cookies and fail with `OAUTH_CALLBACK_ERROR: State cookie was missing.`
+  - **Fix (`options.ts`, `[...nextauth]/route.ts`, `nextauth/sync/route.ts`)**: Resolved `origin`, `isHttps`, and `isLocal` dynamically per request in `[...nextauth]/route.ts`, passing `useSecureCookies: isHttps` and `requestOrigin` via `createAuthOptions()`, while restricting the `NEXTAUTH_URL` cloud fallback to `RENDER`/`VERCEL`/HTTPS environments and setting `auth-token` `Secure` flag conditionally on HTTPS.
+
+
+- **Subscription Plans, 1 Free Lab Trial & Razorpay Standard Web Checkout Integration (2026-11-26)**:
+  - **Subscription Tiers & Free Trial Access Policy (`app/lib/subscriptionPlans.ts`, `app/models/User.js`, `components/AuthProvider.tsx`)**:
+    - Added 3 INR subscription plans (`monthly`, `semester`, `annual`) and a per-account 1-time free lab trial model (`user.freeTrial` + `user.subscription` + `user.paymentOrders`) persisted in MongoDB.
+    - Enforced lab access rules via `canAccessLab()` and `hasActiveSubscription()` across interactive simulation routes (`/labs/*` via `app/components/LabAccessGate.tsx` in `app/labs/layout.tsx`) and XP completion (`app/api/xp/complete/route.ts`).
+  - **Razorpay Standard Checkout Backend (`app/lib/razorpay.ts`, `app/api/create-order/route.ts`, `app/api/verify-payment/route.ts`, `app/api/subscription/claim-trial/route.ts`, `app/api/auth/me/route.ts`)**:
+    - Installed `razorpay` SDK (`package.json`, `yarn.lock`) and configured environment variables (`RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `NEXT_PUBLIC_RAZORPAY_KEY_ID`).
+    - Implemented `POST /api/create-order` with session authentication, minimum `100` paise validation, Razorpay Orders API creation, and MongoDB order tracking.
+    - Implemented `POST /api/verify-payment` with HMAC-SHA256 (`order_id + "|" + payment_id`) constant-time signature verification, order ownership validation, idempotency, and instant subscription activation.
+    - Implemented `POST /api/subscription/claim-trial` for atomic one-time free lab trial claiming, and auto-expiration checks in `/api/auth/me`.
+  - **Pricing Page, Lab Gate & Profile UI (`app/pricing/page.tsx`, `app/pricing/PricingClient.tsx`, `app/components/SubscriptionCheckoutGrid.tsx`, `app/components/LabAccessGate.tsx`, `app/components/Navbar.tsx`, `app/components/Footer.tsx`, `app/profile/ProfileViewClient.tsx`, `middleware.ts`, `app/lib/seoRoutePolicy.ts`, `app/robots.ts`)**:
+    - Built `/pricing` page and reusable Razorpay Checkout modal integration (`https://checkout.razorpay.com/v1/checkout.js`) handling success, modal dismiss, and `payment.failed` events.
+    - Wrapped `/labs/*` in `LabAccessGate` prompting new users to claim their 1 free trial lab or subscribe, and gating subsequent labs behind an active subscription.
+    - Registered `/pricing` in `middleware.ts` `publicPaths`, `seoRoutePolicy.ts` `CORE_PUBLIC_PAGES`, `robots.ts`, `Navbar.tsx`, and `Footer.tsx`.
+
+
 - **Systematic Lab-by-Lab User Feedback Audit, Resolution & Engine Hardening (11 Labs Resolved & 15 Feedback Fixes)**:
   - **Lab 1: Acid-Base & Redox Titration (`app/components/chemistry/titration/engine.ts`, `TitrationLab.tsx`, `Flask.tsx`)**:
     - **Phenolphthalein Color Equivalence Fix**: Fixed verified bug where strong acid-strong base titration stayed 100% colorless at equivalence point ($pH = 7.00 < 8.2$) and equivalence detection modal fired with zero color change. Updated `getIndicatorColor` so phenolphthalein displays a distinct, pale pink endpoint tint (`rgba(244, 114, 182, 0.75)`) at equivalence ($titrantAdded \ge eqVolume$) and transition to vivid magenta (`rgba(219, 39, 119, 0.88)`) on excess base over-titration.

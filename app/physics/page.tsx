@@ -193,6 +193,60 @@ const experiments: PhysicsExperiment[] = [
     difficulty: "Advanced",
     duration: "20 min",
   },
+  {
+    href: "/physics/measurement-fluids",
+    title: "Measurement, Density & Fluid Pressure",
+    desc: "SI units, Eureka water displacement, floating vs. sinking density, Archimedes buoyancy, and hydrostatic pressure depth curves.",
+    formula: "P = \\rho g h, \\quad F_b = \\rho_f V_{disp} g",
+    category: "Mechanics",
+    difficulty: "Beginner",
+    duration: "15 min",
+  },
+  {
+    href: "/physics/force-friction-newton",
+    title: "Force, Friction & Newton's Laws Studio",
+    desc: "Balanced vs. unbalanced pushes, static and kinetic friction coefficients, F = ma dynamics, and inclined plane vectors.",
+    formula: "F_{net} = ma, \\quad f_k = \\mu_k N",
+    category: "Mechanics",
+    difficulty: "Beginner",
+    duration: "16 min",
+  },
+  {
+    href: "/physics/mirrors-shadows",
+    title: "Mirrors, Shadows & Pinholes Ray Lab",
+    desc: "Rectilinear umbra/penumbra shadows, inverted pinhole camera imaging, plane mirrors, and concave/convex spherical mirror rays.",
+    formula: "\\frac{1}{f} = \\frac{1}{v} + \\frac{1}{u}, \\quad m = -\\frac{v}{u}",
+    category: "Optics",
+    difficulty: "Beginner",
+    duration: "15 min",
+  },
+  {
+    href: "/physics/heat-calorimetry",
+    title: "Heat, Temperature & Calorimetry",
+    desc: "Celsius/Kelvin/Fahrenheit conversion, conduction/convection/radiation heat transfer, mixing calorimetry, and latent heat plateaus.",
+    formula: "Q = mc\\Delta T, \\quad Q = mL",
+    category: "Thermodynamics",
+    difficulty: "Beginner",
+    duration: "15 min",
+  },
+  {
+    href: "/physics/magnetism-electromagnet",
+    title: "Magnetism, Compasses & Electromagnet Lab",
+    desc: "Bar magnet poles and dipoles, compass field mapping, iron-core solenoid electromagnets, and Fleming magnetic wire force.",
+    formula: "B = \\mu_0 n I, \\quad F = BIL\\sin\\theta",
+    category: "Electromagnetism",
+    difficulty: "Beginner",
+    duration: "15 min",
+  },
+  {
+    href: "/physics/nuclear-semiconductors",
+    title: "Nuclear Physics & Semiconductors Lab",
+    desc: "Radioactive half-life decay N(t), nuclear binding energy peak, Si/Ge p-n junction I-V curves, and rectifier ripple waveforms.",
+    formula: "N(t) = N_0 e^{-\\lambda t}, \\quad BE = \\Delta m c^2",
+    category: "Quantum Physics",
+    difficulty: "Advanced",
+    duration: "18 min",
+  },
 ];
 
 const faqs = [
@@ -213,8 +267,8 @@ const faqs = [
     a: "Yes. Every lab module provides one-click export of time-series sensor data to CSV or JSON formats, allowing students to perform regression analysis in Excel, Google Sheets, or Python NumPy.",
   },
   {
-    q: "Are the virtual physics labs completely free to access?",
-    a: "Yes. OpenLabs is an open educational platform. All simulations, virtual sensors, and curriculum guides are permanently free with no paywalls.",
+    q: "Are the virtual physics labs free to access?",
+    a: "Theory guides, Ohm's Law, and Projectile Motion starter labs are always free, and signed-in students receive 2 Daily Lab Trial Cards every day (resetting daily with no rollover) for all other simulations, or unlimited daily access with Scholar Pass.",
   },
 ];
 
@@ -680,7 +734,7 @@ export default function PhysicsPage() {
           {/* Footer note */}
           <footer className="text-center py-8 border-t border-border/60">
             <p className="text-xs text-muted-foreground font-medium">
-              All simulations are free for educational use. Validated against experimental data and standard physics equations.
+              Start with always-free Starter Labs + 2 Daily Lab Cards every day, or unlock unlimited access with Scholar Pass. Validated against experimental data and standard physics equations.
             </p>
           </footer>
         </div>

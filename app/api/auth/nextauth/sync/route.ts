@@ -100,7 +100,9 @@ export async function GET(req: Request) {
     }
 
     const token = generateToken(user);
-    const secure = process.env.NODE_ENV === "production";
+    const isLocalHttp =
+      proto === "http" && (host.startsWith("localhost") || host.startsWith("127.0.0.1"));
+    const secure = process.env.NODE_ENV === "production" && !isLocalHttp;
     const cookieDomain = getAuthCookieDomain(req);
     const domainPart = cookieDomain ? `Domain=${cookieDomain}; ` : "";
     const cookie = `auth-token=${token}; Path=/; ${domainPart}HttpOnly; SameSite=Lax; ${secure ? "Secure; " : ""

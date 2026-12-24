@@ -149,7 +149,7 @@ const faqs = [
   },
   {
     q: "Is OpenLabs Computer Science free for students and teachers?",
-    a: "Yes. All OpenLabs computer science experiments and simulations are 100% free and open for educational use.",
+    a: "Yes — theory guides and flagship CS starter labs (Bubble Sort, AND Gate) are always free, and signed-in users receive 2 Daily Lab Cards every day for all other simulations (or Scholar Pass for unlimited daily access).",
   },
 ];
 
@@ -608,7 +608,7 @@ export default function ComputerSciencePage() {
           {/* Footer note */}
           <footer className="text-center py-8 border-t border-border/60">
             <p className="text-xs text-muted-foreground font-medium">
-              All simulations are free for educational use. Grounded in standard algorithmic &amp; computational models.
+              Start with always-free Starter Labs + 2 Daily Lab Cards every day, or unlock unlimited access with Scholar Pass. Grounded in standard algorithmic &amp; computational models.
             </p>
           </footer>
         </div>

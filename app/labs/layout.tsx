@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import LabAccessGate from "@/app/components/LabAccessGate";
 
 /**
  * Global layout for interactive simulation workspaces (/labs/*).
@@ -23,5 +24,5 @@ export default function LabsLayout({
 }: {
   children: React.ReactNode;
 }) {
-  return <>{children}</>;
+  return <LabAccessGate>{children}</LabAccessGate>;
 }

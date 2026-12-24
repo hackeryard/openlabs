@@ -40,8 +40,20 @@ import {
   History,
   Lock,
   ArrowRight,
+  Crown,
+  Ticket,
+  Clock,
 } from "lucide-react";
 import CurriculumTracksExplorer from "@/app/components/CurriculumTracksExplorer";
+import GradeMasteryAndProgress from "@/app/components/school/GradeMasteryAndProgress";
+import {
+  DAILY_TRIAL_CARD_LIMIT,
+  FREE_STARTER_LAB_IDS,
+  getDailyTrialCardState,
+  hasActiveSubscription,
+} from "@/app/lib/subscriptionPlans";
+import { getLabById, LABS } from "@/app/lib/labs";
+import { CURRICULUM_TRACKS } from "@/app/lib/tracks";
 
 const AVATARS = [
   "/images/avatars/avatar-01.png",
@@ -278,6 +290,17 @@ export default function ProfileViewClient() {
   };
   const rank = getRankTitle(totalXP);
 
+  const isScholarPassActive = hasActiveSubscription(user);
+  const dailyTrialState = getDailyTrialCardState(user);
+  const scholarExpiresLabel =
+    isScholarPassActive && user.subscription?.expiresAt
+      ? new Date(user.subscription.expiresAt).toLocaleDateString("en-US", {
+          month: "short",
+          day: "numeric",
+          year: "numeric",
+        })
+      : null;
+
   // Subject Progress Normalization
   const userSubjects = user.subjectProgress || [];
   const allDisciplines = ["physics", "chemistry", "biology", "mathematics", "computerScience"].map((key) => {
@@ -325,6 +348,21 @@ export default function ProfileViewClient() {
                     <ShieldCheck size={11} />
                     <span>{rank}</span>
                   </span>
+                  <Link
+                    href="/pricing"
+                    className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold border transition ${
+                      isScholarPassActive
+                        ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/25"
+                        : "bg-primary/10 text-primary border-primary/25 hover:bg-primary/20"
+                    }`}
+                  >
+                    {isScholarPassActive ? <Crown size={11} /> : <Ticket size={11} />}
+                    <span>
+                      {isScholarPassActive
+                        ? `${user.subscription?.planName || "Scholar Pass"} Active`
+                        : `${dailyTrialState.remainingCards}/${DAILY_TRIAL_CARD_LIMIT} Daily Cards • Get Scholar Pass`}
+                    </span>
+                  </Link>
                 </div>
 
                 <p className="text-xs sm:text-sm font-semibold text-muted-foreground">
@@ -529,6 +567,134 @@ export default function ProfileViewClient() {
                 </div>
               </div>
 
+              {/* Daily Lab Cards & Scholar Pass Membership Card */}
+              <section className="rounded-3xl border border-border bg-card p-5 sm:p-6 shadow-xs">
+                {isScholarPassActive ? (
+                  <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div className="space-y-1.5">
+                      <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 text-[10px] font-black uppercase tracking-wider">
+                        <Crown size={12} />
+                        <span>{user.subscription?.planName || "Scholar Pass"} Active</span>
+                      </div>
+                      <h2 className="text-base sm:text-lg font-black text-foreground tracking-tight">
+                        Unlimited Access to All {LABS.length} Interactive Labs
+                      </h2>
+                      <p className="text-xs text-muted-foreground">
+                        Unlimited Daily Labs &bull; Ad-Free Experience &bull; 50 AI Assistant Queries/day &bull; Clean PDF Exports
+                        {scholarExpiresLabel ? ` • Renews / expires ${scholarExpiresLabel}` : ""}
+                      </p>
+                    </div>
+                    <Link
+                      href="/pricing"
+                      className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-muted hover:bg-accent border border-border text-xs font-bold text-foreground transition-all shrink-0"
+                    >
+                      <span>Manage Scholar Pass</span>
+                      <ArrowRight size={13} />
+                    </Link>
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                      <div className="space-y-1.5">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20 text-[10px] font-black uppercase tracking-wider">
+                            <Ticket size={12} />
+                            <span>Daily Lab Trial Cards</span>
+                          </span>
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 text-[10px] font-bold">
+                            <Sparkles size={11} />
+                            <span>{FREE_STARTER_LAB_IDS.length} Starter Labs Always Free</span>
+                          </span>
+                        </div>
+                        <div className="flex flex-wrap items-center gap-3">
+                          <h2 className="text-base sm:text-lg font-black text-foreground tracking-tight">
+                            {dailyTrialState.remainingCards} of {DAILY_TRIAL_CARD_LIMIT} Daily Cards Remaining Today
+                          </h2>
+                          <div className="flex items-center gap-1.5" aria-label={`${dailyTrialState.remainingCards} of ${DAILY_TRIAL_CARD_LIMIT} daily lab cards remaining`}>
+                            {Array.from({ length: DAILY_TRIAL_CARD_LIMIT }).map((_, idx) => {
+                              const available = idx < dailyTrialState.remainingCards;
+                              return (
+                                <span
+                                  key={idx}
+                                  className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold border ${
+                                    available
+                                      ? "bg-primary/15 text-primary border-primary/30"
+                                      : "bg-muted text-muted-foreground border-border line-through opacity-60"
+                                  }`}
+                                >
+                                  <Ticket size={10} />
+                                  <span>Card {idx + 1}</span>
+                                </span>
+                              );
+                            })}
+                          </div>
+                        </div>
+                        <p className="text-xs text-muted-foreground flex items-center gap-1.5">
+                          <Clock size={12} className="shrink-0" />
+                          <span>
+                            Every day you receive {DAILY_TRIAL_CARD_LIMIT} fresh trial cards (resets daily at midnight IST, zero rollover). Re-entering any lab unlocked today is free until midnight.
+                          </span>
+                        </p>
+                      </div>
+
+                      <Link
+                        href="/pricing"
+                        className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-primary text-primary-foreground font-bold text-xs shadow-xs hover:bg-primary/90 transition-all shrink-0"
+                      >
+                        <Crown size={13} />
+                        <span>Unlock All Labs with Scholar Pass</span>
+                      </Link>
+                    </div>
+
+                    {dailyTrialState.usedLabIds.length > 0 ? (
+                      <div className="pt-3 border-t border-border/70 flex flex-wrap items-center gap-2">
+                        <span className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider mr-1">
+                          Unlocked Today (Free Re-entry):
+                        </span>
+                        {dailyTrialState.usedLabIds.map((labId) => {
+                          const lab = getLabById(labId);
+                          return (
+                            <Link
+                              key={labId}
+                              href={`/labs/${labId}`}
+                              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25 text-[11px] font-bold transition-colors"
+                            >
+                              <CheckCircle2 size={11} />
+                              <span>{lab?.name || labId}</span>
+                            </Link>
+                          );
+                        })}
+                      </div>
+                    ) : (
+                      <div className="pt-3 border-t border-border/70 flex flex-wrap items-center gap-2">
+                        <span className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider mr-1">
+                          Always-Free Starters:
+                        </span>
+                        {FREE_STARTER_LAB_IDS.slice(0, 4).map((labId) => {
+                          const lab = getLabById(labId);
+                          return (
+                            <Link
+                              key={labId}
+                              href={`/labs/${labId}`}
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-muted hover:bg-accent border border-border text-[11px] font-bold text-foreground transition-colors"
+                            >
+                              <span>{lab?.name || labId}</span>
+                              <ArrowRight size={11} className="text-primary" />
+                            </Link>
+                          );
+                        })}
+                        <Link
+                          href="/#labs"
+                          className="text-[11px] font-bold text-primary hover:underline ml-1"
+                        >
+                          +{FREE_STARTER_LAB_IDS.length - 4} more starters
+                        </Link>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </section>
+
               {/* 5-Discipline Subject Mastery Matrix */}
               <section className="rounded-3xl border border-border bg-card p-5 sm:p-6 shadow-xs space-y-4">
                 <div className="flex items-center justify-between">
@@ -609,7 +775,7 @@ export default function ProfileViewClient() {
                     href="/tracks"
                     className="text-xs font-bold text-primary hover:underline flex items-center gap-1 shrink-0"
                   >
-                    <span>View All 13 Tracks</span>
+                    <span>View All {CURRICULUM_TRACKS.length} Tracks</span>
                     <ArrowRight size={12} />
                   </Link>
                 </div>
@@ -628,7 +794,7 @@ export default function ProfileViewClient() {
                     href="/tracks"
                     className="inline-flex items-center justify-center gap-1.5 w-full py-2.5 rounded-xl bg-muted hover:bg-accent text-xs font-bold text-foreground border border-border transition-all"
                   >
-                    <span>Explore All 13 Science & Math Tracks</span>
+                    <span>Explore All {CURRICULUM_TRACKS.length} Science &amp; Math Tracks</span>
                     <ArrowRight size={13} />
                   </Link>
                 </div>
@@ -701,13 +867,19 @@ export default function ProfileViewClient() {
 
           {/* ═════════ TAB 2: CURRICULUM TRACKS ═════════ */}
           {activeTab === "tracks" && (
-            <div className="rounded-3xl border border-border bg-card p-5 sm:p-7 shadow-xs space-y-6 animate-in fade-in duration-300">
-              <CurriculumTracksExplorer
+            <div className="space-y-6 animate-in fade-in duration-300">
+              <GradeMasteryAndProgress
                 completedLabIds={(user.completedExperiments || []).map((e: any) => e.experimentId)}
-                title="All Curriculum Tracks"
-                subtitle="Complete structured tracks across Physics, Chemistry, Biology, Computer Science, and Mathematics to earn master badges."
-                showFilters={true}
+                streak={(user as any).dailyStreak ?? (user as any).streak ?? 0}
               />
+              <div className="rounded-3xl border border-border bg-card p-5 sm:p-7 shadow-xs space-y-6">
+                <CurriculumTracksExplorer
+                  completedLabIds={(user.completedExperiments || []).map((e: any) => e.experimentId)}
+                  title="All Curriculum Tracks"
+                  subtitle="Complete structured tracks across Physics, Chemistry, Biology, Computer Science, and Mathematics to earn master badges."
+                  showFilters={true}
+                />
+              </div>
             </div>
           )}
 
@@ -925,6 +1097,14 @@ export default function ProfileViewClient() {
                         <div className="flex items-center justify-between">
                           <span>Total Experiments:</span>
                           <span className="font-semibold text-foreground">{totalCompleted} runs</span>
+                        </div>
+                        <div className="flex items-center justify-between">
+                          <span>Plan &amp; Daily Cards:</span>
+                          <Link href="/pricing" className="font-semibold text-primary hover:underline">
+                            {isScholarPassActive
+                              ? `${user.subscription?.planName || "Scholar Pass"} Active`
+                              : `Free (${dailyTrialState.remainingCards}/${DAILY_TRIAL_CARD_LIMIT} cards left)`}
+                          </Link>
                         </div>
                       </div>
                     </div>

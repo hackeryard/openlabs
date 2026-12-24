@@ -9,6 +9,8 @@ import {
   AdBannerSize,
 } from "@/app/lib/ads";
 import { useAdSettings } from "./AdController";
+import { useAuth } from "@/components/AuthProvider";
+import { hasActiveSubscription } from "@/app/lib/subscriptionPlans";
 
 interface AdsterraBannerProps {
   format: AdBannerFormat;
@@ -36,6 +38,7 @@ export default function AdsterraBanner({
 }: AdsterraBannerProps) {
   const pathname = usePathname();
   const adSettings = useAdSettings();
+  const { user, authState } = useAuth();
   const containerRef = useRef<HTMLDivElement>(null);
   const [resolvedSize, setResolvedSize] = useState<AdBannerSize>(() => {
     if (format !== "responsive-leaderboard") return format;
@@ -49,6 +52,8 @@ export default function AdsterraBanner({
   const shouldExclude =
     isAdExcludedRoute(pathname) ||
     isAdminHost() ||
+    authState === "LOADING" ||
+    hasActiveSubscription(user) ||
     !adSettings.allowed ||
     !adSettings.networks.adsterraBanners;
 

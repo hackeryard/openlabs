@@ -461,6 +461,203 @@ async function runTests() {
     assert.strictEqual(summaryApiContent.includes("integrations:"), true);
   });
 
+  console.log("\nSuite 8: Razorpay Scholar Pass Order & Payment Verification Integrity");
+
+  it("Requires valid planId on /api/create-order and rejects unmapped arbitrary amounts", () => {
+    const createOrderContent = fs.readFileSync("app/api/create-order/route.ts", "utf8");
+    assert.strictEqual(createOrderContent.includes("A valid subscription planId is required"), true);
+    assert.strictEqual(createOrderContent.includes("getEffectivePlanPricing(plan, session.user)"), true);
+    assert.strictEqual(createOrderContent.includes("Number(amount)"), false);
+  });
+
+  it("Resolves plan strictly from server orderRecord.planId and validates order amount on /api/verify-payment", () => {
+    const verifyPaymentContent = fs.readFileSync("app/api/verify-payment/route.ts", "utf8");
+    assert.strictEqual(verifyPaymentContent.includes("getPlanById(orderRecord.planId)"), true);
+    assert.strictEqual(verifyPaymentContent.includes("orderRecord.planId || planId"), false);
+    assert.strictEqual(verifyPaymentContent.includes("Payment order amount does not match plan pricing"), true);
+  });
+
+  it("Verifies Razorpay HMAC-SHA256 payment & webhook signatures accurately and rejects tampering", () => {
+    const prevKeyId = process.env.RAZORPAY_KEY_ID;
+    const prevKeySecret = process.env.RAZORPAY_KEY_SECRET;
+    const prevWebhookSecret = process.env.RAZORPAY_WEBHOOK_SECRET;
+
+    try {
+      process.env.RAZORPAY_KEY_ID = "rzp_test_regression_key";
+      process.env.RAZORPAY_KEY_SECRET = "regression_secret_1234567890";
+      process.env.RAZORPAY_WEBHOOK_SECRET = "webhook_secret_1234567890";
+
+      const {
+        verifyRazorpaySignature,
+        verifyRazorpayWebhookSignature,
+        RazorpayConfigError,
+      } = require("../app/lib/razorpay.ts");
+
+      const orderId = "order_Test123456";
+      const paymentId = "pay_Test987654";
+      const validSig = crypto
+        .createHmac("sha256", process.env.RAZORPAY_KEY_SECRET)
+        .update(`${orderId}|${paymentId}`)
+        .digest("hex");
+
+      assert.strictEqual(verifyRazorpaySignature(orderId, paymentId, validSig), true);
+      assert.strictEqual(verifyRazorpaySignature(orderId, paymentId, "deadbeef".repeat(8)), false);
+      assert.strictEqual(verifyRazorpaySignature("order_Tampered", paymentId, validSig), false);
+      assert.strictEqual(verifyRazorpaySignature("", paymentId, validSig), false);
+
+      const webhookBody = JSON.stringify({ event: "payment.captured", payload: { payment: { entity: { id: paymentId, order_id: orderId } } } });
+      const validWebhookSig = crypto
+        .createHmac("sha256", process.env.RAZORPAY_WEBHOOK_SECRET)
+        .update(webhookBody)
+        .digest("hex");
+      assert.strictEqual(verifyRazorpayWebhookSignature(webhookBody, validWebhookSig), true);
+      assert.strictEqual(verifyRazorpayWebhookSignature(webhookBody, "0".repeat(64)), false);
+
+      delete process.env.RAZORPAY_KEY_SECRET;
+      let missingSecretThrew401 = false;
+      try {
+        verifyRazorpaySignature(orderId, paymentId, validSig);
+      } catch (err) {
+        missingSecretThrew401 = err instanceof RazorpayConfigError && err.statusCode === 401;
+      }
+      assert.strictEqual(missingSecretThrew401, true);
+    } finally {
+      if (prevKeyId !== undefined) process.env.RAZORPAY_KEY_ID = prevKeyId;
+      else delete process.env.RAZORPAY_KEY_ID;
+      if (prevKeySecret !== undefined) process.env.RAZORPAY_KEY_SECRET = prevKeySecret;
+      else delete process.env.RAZORPAY_KEY_SECRET;
+      if (prevWebhookSecret !== undefined) process.env.RAZORPAY_WEBHOOK_SECRET = prevWebhookSecret;
+      else delete process.env.RAZORPAY_WEBHOOK_SECRET;
+    }
+  });
+
+  it("Enforces zero hardcoded credentials and zero KEY_SECRET exposure in client checkout code", () => {
+    const razorpayLib = fs.readFileSync("app/lib/razorpay.ts", "utf8");
+    const checkoutGrid = fs.readFileSync("app/components/SubscriptionCheckoutGrid.tsx", "utf8");
+    const historyPanel = fs.readFileSync("app/components/PaymentHistoryPanel.tsx", "utf8");
+
+    assert.strictEqual(razorpayLib.includes("rzp_test_"), false);
+    assert.strictEqual(razorpayLib.includes("rzp_live_"), false);
+    assert.strictEqual(checkoutGrid.includes("rzp_test_"), false);
+    assert.strictEqual(checkoutGrid.includes("RAZORPAY_KEY_SECRET"), false);
+    assert.strictEqual(checkoutGrid.includes("NEXT_PUBLIC_RAZORPAY_KEY_ID"), true);
+    assert.strictEqual(historyPanel.includes("RAZORPAY_KEY_SECRET"), false);
+  });
+
+  it("Enforces immutable audit logging, double-charge prevention, reconciliation, and webhook RBAC", () => {
+    const createOrderContent = fs.readFileSync("app/api/create-order/route.ts", "utf8");
+    const paymentService = fs.readFileSync("app/lib/paymentService.ts", "utf8");
+    const reconcileApi = fs.readFileSync("app/api/payments/reconcile/route.ts", "utf8");
+    const logEventApi = fs.readFileSync("app/api/payments/log-event/route.ts", "utf8");
+    const historyApi = fs.readFileSync("app/api/payments/history/route.ts", "utf8");
+    const webhookApi = fs.readFileSync("app/api/webhooks/razorpay/route.ts", "utf8");
+    const adminPaymentsApi = fs.readFileSync("app/api/admin/payments/route.ts", "utf8");
+    const middlewareContent = fs.readFileSync("middleware.ts", "utf8");
+    const checkoutGrid = fs.readFileSync("app/components/SubscriptionCheckoutGrid.tsx", "utf8");
+
+    assert.strictEqual(createOrderContent.indexOf("await connectDB()") < createOrderContent.indexOf("razorpay.orders.create"), true);
+    assert.strictEqual(createOrderContent.includes("reconcileOrderWithRazorpay"), true);
+    assert.strictEqual(paymentService.includes("findOneAndUpdate"), true);
+    assert.strictEqual(paymentService.includes("fetchPayments"), true);
+    assert.strictEqual(paymentService.includes("AnalyticsEvent"), true);
+    assert.strictEqual(paymentService.includes("ErrorLog"), true);
+
+    assert.strictEqual(reconcileApi.includes("verifySession"), true);
+    assert.strictEqual(logEventApi.includes("verifySession"), true);
+    assert.strictEqual(historyApi.includes("verifySession"), true);
+    assert.strictEqual(webhookApi.includes("verifyRazorpayWebhookSignature"), true);
+    assert.strictEqual(adminPaymentsApi.includes("verifyAdminAccess"), true);
+    assert.strictEqual(middlewareContent.includes("'/api/webhooks/razorpay'"), true);
+
+    assert.strictEqual(checkoutGrid.includes("checkout.razorpay.com/v1/checkout.js"), true);
+    assert.strictEqual(checkoutGrid.includes("ondismiss"), true);
+    assert.strictEqual(checkoutGrid.includes("payment.failed"), true);
+    assert.strictEqual(checkoutGrid.includes("verifyWithRetry"), true);
+    assert.strictEqual(checkoutGrid.includes("openlabs_pending_payment"), true);
+  });
+
+  console.log("\nSuite 9: Hybrid Free Starter Labs & 2 Daily Trial Cards (Zero Rollover)");
+
+  it("Enforces 2 cards/day with no rollover, free same-day revisit, next-day card requirement, and Free Starters", () => {
+    const {
+      DAILY_TRIAL_CARD_LIMIT,
+      FREE_STARTER_LAB_IDS,
+      canAccessLab,
+      getDailyTrialCardState,
+      getTrialDayKey,
+      isFreeStarterLab,
+    } = require("../app/lib/subscriptionPlans.ts");
+
+    assert.strictEqual(DAILY_TRIAL_CARD_LIMIT, 2);
+    assert.strictEqual(FREE_STARTER_LAB_IDS.length, 10);
+    assert.strictEqual(isFreeStarterLab("chemistry/titration"), true);
+    assert.strictEqual(isFreeStarterLab("chemistry/periodictable/atom/6"), true);
+
+    const day1 = new Date("2026-12-21T10:00:00.000Z");
+    const day2 = new Date("2026-12-22T10:00:00.000Z");
+    const day1Key = getTrialDayKey(day1);
+    const day2Key = getTrialDayKey(day2);
+
+    // Unused cards from previous day do NOT roll over (still flat max 2)
+    const userUnusedYesterday = {
+      role: "user",
+      dailyTrialPasses: { date: day1Key, labIds: [] },
+    };
+    const day2State = getDailyTrialCardState(userUnusedYesterday, day2);
+    assert.strictEqual(day2State.remainingCards, 2);
+    assert.strictEqual(day2State.limit, 2);
+
+    // Free starter lab is always allowed without burning cards
+    const starterAccess = canAccessLab(userUnusedYesterday, "physics/ohmslaw", day2);
+    assert.strictEqual(starterAccess.allowed, true);
+    assert.strictEqual(starterAccess.reason, "free_starter");
+    assert.strictEqual(starterAccess.dailyCardsRemaining, 2);
+
+    // Same-day revisit to unlocked lab is allowed; 2/2 cards used blocks 3rd non-starter lab
+    const userUsedTwoToday = {
+      role: "user",
+      dailyTrialPasses: {
+        date: day1Key,
+        labIds: ["physics/faradays-law", "chemistry/water-quality"],
+      },
+    };
+    const revisitToday = canAccessLab(userUsedTwoToday, "physics/faradays-law", day1);
+    assert.strictEqual(revisitToday.allowed, true);
+    assert.strictEqual(revisitToday.reason, "daily_card_active");
+    assert.strictEqual(revisitToday.dailyCardsRemaining, 0);
+
+    const thirdLabToday = canAccessLab(userUsedTwoToday, "biology/photosynthesis", day1);
+    assert.strictEqual(thirdLabToday.allowed, false);
+    assert.strictEqual(thirdLabToday.reason, "subscription_required");
+
+    // Next day resets date: revisiting yesterday's lab requires 1 of today's 2 cards
+    const revisitNextDay = canAccessLab(userUsedTwoToday, "physics/faradays-law", day2);
+    assert.strictEqual(revisitNextDay.allowed, false);
+    assert.strictEqual(revisitNextDay.reason, "daily_card_available");
+    assert.strictEqual(revisitNextDay.dailyCardsRemaining, 2);
+
+    // Active Scholar Pass bypasses daily card limits
+    const proUser = {
+      role: "user",
+      dailyTrialPasses: userUsedTwoToday.dailyTrialPasses,
+      subscription: {
+        status: "active",
+        expiresAt: new Date(Date.now() + 86400000).toISOString(),
+      },
+    };
+    const proAccess = canAccessLab(proUser, "biology/photosynthesis", day1);
+    assert.strictEqual(proAccess.allowed, true);
+    assert.strictEqual(proAccess.reason, "subscription");
+  });
+
+  it("Enforces atomic 2-card/day limit and date reset inside /api/subscription/claim-trial", () => {
+    const claimTrialContent = fs.readFileSync("app/api/subscription/claim-trial/route.ts", "utf8");
+    assert.strictEqual(claimTrialContent.includes("DAILY_TRIAL_CARD_LIMIT"), true);
+    assert.strictEqual(claimTrialContent.includes("isFreeStarterLab"), true);
+    assert.strictEqual(claimTrialContent.includes('"dailyTrialPasses.date": { $ne: todayKey }'), true);
+    assert.strictEqual(claimTrialContent.includes("$addToSet"), true);
+  });
+
   console.log("\n======================================================");
   console.log(`  Security Regression Test Results: ${passed}/${total} Passed`);
   if (passed === total) {

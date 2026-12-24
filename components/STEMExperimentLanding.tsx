@@ -39,6 +39,14 @@ export type STEMExperimentLandingProps = {
   visualDetail: string;
   heroImageUrl?: string;
   kickerBadges?: string[];
+  /** Optional AEO direct-answer summary */
+  quickAnswer?: string;
+  /** Optional grade numbers (6–12) linking directly to /classes/class-N/<subject> */
+  classLevels?: number[];
+  /** Optional AEO 4-step experimental protocol (rendered visually + emitted as HowTo JSON-LD) */
+  howToSteps?: { title: string; text: string }[];
+  /** Optional GEO variable/parameter reference matrix */
+  keyVariables?: { symbol: string; meaning: string; unit: string }[];
   relatedExperiments?: {
     title: string;
     href: string;
@@ -65,6 +73,10 @@ export default function STEMExperimentLanding({
   visualDetail,
   heroImageUrl,
   kickerBadges,
+  quickAnswer,
+  classLevels,
+  howToSteps,
+  keyVariables,
   relatedExperiments,
 }: STEMExperimentLandingProps) {
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
@@ -80,6 +92,29 @@ export default function STEMExperimentLanding({
 
   const displaySubject = subjectLabel || defaultSubjectLabels[subject] || "STEM";
   const subjectPath = `/${subject}`;
+  const canonicalUrl = `https://www.openlabs.org.in${subjectPath}/${slug}`;
+
+  const resolvedSteps =
+    howToSteps && howToSteps.length > 0
+      ? howToSteps
+      : [
+          {
+            title: "Select Grade & Simulation Mode",
+            text: `Open ${title} in the interactive workspace and select your class level or investigation preset.`,
+          },
+          {
+            title: "Configure Experimental Parameters",
+            text: `Adjust initial inputs in the ${visualLabel} and predict the outcome using ${formulaLabel}.`,
+          },
+          {
+            title: "Observe Live Curves & Telemetry",
+            text: "Run real-time plots and inspect how changing independent variables impacts equilibrium and outputs.",
+          },
+          {
+            title: "Verify Knowledge & Quiz Mastery",
+            text: "Cross-check measured readings against governing formulas and complete the grade assessment check.",
+          },
+        ];
 
   const learningSchema = createLearningResourceSchema({
     name: `${title} Interactive Simulator`,
@@ -87,7 +122,25 @@ export default function STEMExperimentLanding({
     pathname: `${subjectPath}/${slug}`,
     subject,
     learningResourceType: "Simulation",
+    educationalLevel:
+      classLevels && classLevels.length > 0
+        ? `Classes ${Math.min(...classLevels)}–${Math.max(...classLevels)}`
+        : "Middle & High School",
   });
+
+  const howToSchema = {
+    "@context": "https://schema.org",
+    "@type": "HowTo",
+    name: `How to Perform ${title} on OpenLabs`,
+    description: quickAnswer || description,
+    url: canonicalUrl,
+    step: resolvedSteps.map((s, idx) => ({
+      "@type": "HowToStep",
+      position: idx + 1,
+      name: s.title,
+      text: s.text,
+    })),
+  };
 
   const faqSchema = faqs && faqs.length > 0 ? createFAQSchema(faqs) : null;
 
@@ -95,12 +148,12 @@ export default function STEMExperimentLanding({
     displaySubject,
     "Interactive Simulator",
     "Zero Install",
-    "100% Free",
+    "Curriculum Aligned",
   ];
 
   return (
     <>
-      <StructuredData data={[learningSchema, faqSchema].filter(Boolean)} />
+      <StructuredData data={[learningSchema, howToSchema, faqSchema].filter(Boolean)} />
 
       <main
         className="px-page"
@@ -210,6 +263,14 @@ export default function STEMExperimentLanding({
                   <div>
                     <p className="px-eyebrow">Scientific Foundation</p>
                     <h2>What is {title.toLowerCase()}?</h2>
+                    {quickAnswer && (
+                      <div className="px-formula-panel" style={{ marginTop: 0, marginBottom: 14 }}>
+                        <span>Direct Answer</span>
+                        <p style={{ margin: 0, fontSize: 14, color: "hsl(var(--foreground))", lineHeight: 1.6 }}>
+                          {quickAnswer}
+                        </p>
+                      </div>
+                    )}
                     <p className="px-theory-body">{theory}</p>
                   </div>
                 </article>
@@ -227,10 +288,107 @@ export default function STEMExperimentLanding({
                       <span>{formulaLabel}</span>
                       <strong className="notranslate" translate="no">{formula}</strong>
                     </div>
+
+                    {keyVariables && keyVariables.length > 0 && (
+                      <div style={{ marginTop: 18, overflowX: "auto" }}>
+                        <table
+                          style={{
+                            width: "100%",
+                            borderCollapse: "collapse",
+                            fontSize: 13,
+                            border: "1px solid hsl(var(--border))",
+                          }}
+                        >
+                          <thead>
+                            <tr style={{ background: "hsl(var(--muted) / 0.5)", borderBottom: "1px solid hsl(var(--border))" }}>
+                              <th style={{ padding: "8px 12px", textAlign: "left" }}>Symbol / Quantity</th>
+                              <th style={{ padding: "8px 12px", textAlign: "left" }}>Physical Meaning</th>
+                              <th style={{ padding: "8px 12px", textAlign: "left" }}>SI / Common Unit</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {keyVariables.map((kv) => (
+                              <tr key={kv.symbol} style={{ borderBottom: "1px solid hsl(var(--border) / 0.6)" }}>
+                                <td style={{ padding: "8px 12px", fontWeight: 700, fontFamily: "IBM Plex Mono, monospace" }}>
+                                  {kv.symbol}
+                                </td>
+                                <td style={{ padding: "8px 12px", color: "hsl(var(--muted-foreground))" }}>
+                                  {kv.meaning}
+                                </td>
+                                <td style={{ padding: "8px 12px", fontWeight: 600 }}>{kv.unit}</td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    )}
                   </div>
                 </article>
 
-                {/* 03 Single-Open Structured FAQs */}
+                {/* 03 Practical Protocol (AEO HowTo) */}
+                <article className="px-card px-card-feature">
+                  <div className="px-card-index">03</div>
+                  <div>
+                    <p className="px-eyebrow">Step-by-Step Procedure</p>
+                    <h2>How to Perform {title}</h2>
+                    <div
+                      style={{
+                        display: "grid",
+                        gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))",
+                        gap: 12,
+                        marginTop: 14,
+                      }}
+                    >
+                      {resolvedSteps.map((step, i) => (
+                        <div
+                          key={step.title}
+                          style={{
+                            border: "1px solid hsl(var(--border))",
+                            borderRadius: 12,
+                            padding: 12,
+                            background: "hsl(var(--background) / 0.6)",
+                          }}
+                        >
+                          <div style={{ fontSize: 11, fontWeight: 850, color: "var(--px-primary)", marginBottom: 4 }}>
+                            STEP 0{i + 1}
+                          </div>
+                          <strong style={{ display: "block", fontSize: 13, marginBottom: 4 }}>{step.title}</strong>
+                          <p style={{ margin: 0, fontSize: 12, color: "hsl(var(--muted-foreground))", lineHeight: 1.5 }}>
+                            {step.text}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+
+                    {classLevels && classLevels.length > 0 && subject !== "computer-science" && (
+                      <div style={{ marginTop: 16, display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
+                        <span style={{ fontSize: 12, fontWeight: 800, color: "hsl(var(--muted-foreground))" }}>
+                          Syllabus Hubs:
+                        </span>
+                        {classLevels.map((clsNum) => (
+                          <Link
+                            key={clsNum}
+                            href={`/classes/class-${clsNum}/${subject}`}
+                            style={{
+                              fontSize: 12,
+                              fontWeight: 700,
+                              padding: "4px 10px",
+                              borderRadius: 999,
+                              border: "1px solid hsl(var(--border))",
+                              background: "hsl(var(--muted) / 0.45)",
+                              color: "hsl(var(--foreground))",
+                              textDecoration: "none",
+                            }}
+                          >
+                            Class {clsNum} {displaySubject}
+                          </Link>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </article>
+
+                {/* 04 Single-Open Structured FAQs */}
                 <article className="px-card px-faq-card">
                   <div className="px-section-title">
                     <div>

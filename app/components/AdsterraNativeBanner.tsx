@@ -4,6 +4,8 @@ import React, { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import { isAdExcludedRoute, ADSTERRA_BANNERS } from "@/app/lib/ads";
 import { useAdSettings } from "./AdController";
+import { useAuth } from "@/components/AuthProvider";
+import { hasActiveSubscription } from "@/app/lib/subscriptionPlans";
 
 interface AdsterraNativeBannerProps {
   className?: string;
@@ -29,10 +31,13 @@ export default function AdsterraNativeBanner({
 }: AdsterraNativeBannerProps) {
   const pathname = usePathname();
   const adSettings = useAdSettings();
+  const { user, authState } = useAuth();
   const wrapperRef = useRef<HTMLDivElement>(null);
   const shouldExclude =
     isAdExcludedRoute(pathname) ||
     isAdminHost() ||
+    authState === "LOADING" ||
+    hasActiveSubscription(user) ||
     !adSettings.allowed ||
     !adSettings.networks.adsterraBanners;
 

@@ -224,6 +224,8 @@ const PageViewSchema = new mongoose.Schema(
 
 // Compound indexes for time-series aggregation and lookup performance
 PageViewSchema.index({ createdAt: -1 })
+// Auto-purge page view telemetry older than 90 days to protect database storage costs
+PageViewSchema.index({ createdAt: 1 }, { expireAfterSeconds: 90 * 24 * 60 * 60 })
 PageViewSchema.index({ pathname: 1, createdAt: -1 })
 PageViewSchema.index({ sessionId: 1, createdAt: -1 })
 PageViewSchema.index({ visitorId: 1, createdAt: -1 })
