@@ -12,8 +12,6 @@ import {
   Compass,
   ArrowRight,
   Layers,
-  CreditCard,
-  Zap,
   HelpCircle,
 } from "lucide-react";
 import Breadcrumbs from "@/app/components/seo/Breadcrumbs";
@@ -312,40 +310,22 @@ export default function PricingPage() {
           <Breadcrumbs items={[{ name: "Scholar Pass & Pricing", url: "/pricing" }]} />
 
           {/* Hero Section */}
-          <header className="text-center max-w-4xl mx-auto space-y-5">
-            <div className="inline-flex items-center gap-2 rounded-full bg-primary/10 px-4 py-1.5 text-xs font-black uppercase tracking-wider text-primary border border-primary/20 shadow-xs">
+          <header className="text-center max-w-3xl mx-auto space-y-4">
+            <div className="inline-flex items-center gap-2 rounded-full bg-primary/10 px-3.5 py-1 text-[11px] font-black uppercase tracking-wider text-primary border border-primary/20 shadow-xs">
               <Sparkles className="w-3.5 h-3.5" />
-              <span>10 Free Starter Labs + 2 Daily Cards &bull; Scholar Pass ₹19 Intro</span>
+              <span>Transparent Student Pricing &bull; Instant Access</span>
             </div>
 
             <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight text-foreground leading-[1.08]">
-              Try Labs Free Every Day.{" "}
-              <span className="text-primary">Unlock Unlimited With Scholar Pass</span>.
+              Start Free.{" "}
+              <span className="bg-gradient-to-r from-indigo-500 via-primary to-cyan-500 bg-clip-text text-transparent">
+                Unlock Unlimited Science.
+              </span>
             </h1>
 
-            <p className="text-sm sm:text-base lg:text-lg text-muted-foreground leading-relaxed max-w-3xl mx-auto font-medium">
-              Start free with <strong className="text-foreground">10 always-free Starter Labs + 2 Daily Lab Cards every day</strong> across all 116+ STEM simulations (cards reset daily with no rollover). Ready for unlimited daily labs, zero ads, 50 AI questions/day, and clean Practical PDFs? Start Monthly Scholar Pass for <strong className="text-foreground">₹19</strong> (standard ₹49/mo), or save with Semester (₹199) and Annual (₹349).
+            <p className="text-sm sm:text-base text-muted-foreground leading-relaxed max-w-2xl mx-auto font-medium">
+              Every student gets <strong className="text-foreground">10 always-free Starter Labs + 2 Daily Lab Cards every day</strong> at ₹0. Upgrade to Scholar Pass anytime for unlimited access to all 116+ simulations, 0 ads, 50 AI Tutor questions/day, and clean Practical PDFs.
             </p>
-
-            {/* Quick Trust & Value Pills */}
-            <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1 text-xs font-bold">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-3.5 py-1.5 text-emerald-600 dark:text-emerald-400">
-                <CheckCircle2 className="w-3.5 h-3.5" />
-                10 Free Starters + 2 Cards/Day
-              </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card/80 px-3.5 py-1.5 text-foreground">
-                <Layers className="w-3.5 h-3.5 text-primary" />
-                50 AI Questions/Day on Scholar Pass
-              </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card/80 px-3.5 py-1.5 text-foreground">
-                <CreditCard className="w-3.5 h-3.5 text-primary" />
-                UPI, Cards &amp; Netbanking via Razorpay
-              </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card/80 px-3.5 py-1.5 text-foreground">
-                <Zap className="w-3.5 h-3.5 text-amber-500" />
-                0 Ads + Clean Practical PDFs
-              </span>
-            </div>
           </header>
 
           {/* Interactive Membership & Razorpay Checkout Section */}
@@ -372,26 +352,28 @@ export default function PricingPage() {
               </p>
             </div>
 
-            <div className="overflow-x-auto no-scrollbar">
+            <div className="overflow-x-auto no-scrollbar rounded-2xl border border-border/70">
               <table className="w-full text-left border-collapse text-xs sm:text-sm">
                 <thead>
                   <tr className="border-b border-border bg-muted/60 text-foreground font-black uppercase tracking-wider text-[10px] sm:text-[11px]">
-                    <th className="py-3.5 px-4 rounded-l-xl">Feature</th>
-                    <th className="py-3.5 px-4">Free Student</th>
-                    <th className="py-3.5 px-4 text-primary">Monthly Scholar</th>
-                    <th className="py-3.5 px-4">Semester Scholar</th>
-                    <th className="py-3.5 px-4 rounded-r-xl">Annual Scholar</th>
+                    <th className="py-4 px-4">Feature</th>
+                    <th className="py-4 px-4 text-emerald-600 dark:text-emerald-400">Free Student (₹0)</th>
+                    <th className="py-4 px-4">Monthly (₹19 intro)</th>
+                    <th className="py-4 px-4 text-primary bg-primary/5">Semester (Popular)</th>
+                    <th className="py-4 px-4">Annual (Best Value)</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border/60 font-medium text-muted-foreground">
                   {comparisonRows.map((row) => (
-                    <tr key={row.feature} className="hover:bg-muted/30 transition-colors">
+                    <tr key={row.feature} className="hover:bg-muted/25 transition-colors">
                       <td className="py-3.5 px-4 font-bold text-foreground whitespace-nowrap">
                         {row.feature}
                       </td>
                       <td className="py-3.5 px-4">{row.trial}</td>
-                      <td className="py-3.5 px-4 font-semibold text-foreground">{row.monthly}</td>
-                      <td className="py-3.5 px-4">{row.semester}</td>
+                      <td className="py-3.5 px-4">{row.monthly}</td>
+                      <td className="py-3.5 px-4 font-semibold text-foreground bg-primary/[0.03]">
+                        {row.semester}
+                      </td>
                       <td className="py-3.5 px-4">{row.annual}</td>
                     </tr>
                   ))}
@@ -469,7 +451,7 @@ export default function PricingPage() {
                 href="/tracks"
                 className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-primary hover:underline shrink-0"
               >
-                <span>Explore all 18 Curriculum Tracks</span>
+                <span>Explore all 17 Curriculum Tracks</span>
                 <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
@@ -526,6 +508,15 @@ export default function PricingPage() {
                 <p className="text-sm text-muted-foreground leading-relaxed">
                   Everything you need to know about Free Starter Labs, 2 Daily Lab Trial Cards, the ₹19 first-month Scholar Pass offer, and Razorpay security.
                 </p>
+                <div className="flex flex-wrap gap-3 text-xs font-bold">
+                  <Link href="/refund-policy" className="text-primary hover:underline">
+                    Refund &amp; Delivery Policy
+                  </Link>
+                  <span className="text-muted-foreground">&bull;</span>
+                  <Link href="/terms" className="text-primary hover:underline">
+                    Terms of Service
+                  </Link>
+                </div>
                 <div>
                   <Link
                     href="/contact"

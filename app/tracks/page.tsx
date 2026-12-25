@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import CurriculumTracksExplorer from "@/app/components/CurriculumTracksExplorer";
+import { CURRICULUM_TRACKS } from "@/app/lib/tracks";
 import { Compass, ArrowRight, Sparkles, BookOpen, GraduationCap, CheckCircle2 } from "lucide-react";
 
 export const revalidate = 86400; // 24 hours ISR Edge CDN cache
 
 export const metadata: Metadata = {
   title: "Guided Curriculum Tracks & Structured Science Pathways | OpenLabs",
-  description: "Master science and mathematics step-by-step with 13 guided curriculum tracks spanning Physics, Chemistry, Biology, Computer Science, and Mathematics.",
+  description: "Master science and mathematics step-by-step with 17 guided curriculum tracks spanning Physics, Chemistry, Biology, Computer Science, and Mathematics.",
   keywords: [
     "science curriculum tracks",
     "physics learning path",
@@ -45,7 +46,7 @@ export default function TracksPage() {
         <header className="space-y-4 max-w-3xl">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-black bg-primary/10 text-primary border border-primary/20">
             <Compass size={14} className="animate-spin [animation-duration:10s]" />
-            <span>18 Structured Science & Math Tracks</span>
+            <span>{CURRICULUM_TRACKS.length} Structured Science &amp; Math Tracks</span>
           </div>
 
           <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-foreground tracking-tight">

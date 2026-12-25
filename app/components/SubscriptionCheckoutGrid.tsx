@@ -12,11 +12,17 @@ import {
   AlertCircle,
   Crown,
   RefreshCw,
+  Ticket,
+  FlaskConical,
+  ArrowRight,
 } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
 import {
+  DAILY_TRIAL_CARD_LIMIT,
+  FREE_STARTER_LAB_IDS,
   SUBSCRIPTION_PLANS,
   SubscriptionPlan,
+  getDailyTrialCardState,
   getEffectivePlanPricing,
   hasActiveSubscription,
   hasUsedIntroOffer,
@@ -42,6 +48,7 @@ const PENDING_STORAGE_KEY = "openlabs_pending_payment";
 interface SubscriptionCheckoutGridProps {
   onSuccess?: () => void;
   compact?: boolean;
+  showFreeCard?: boolean;
 }
 
 function notifyHistoryRefresh() {
@@ -78,6 +85,7 @@ async function logClientPaymentEvent(payload: {
 export default function SubscriptionCheckoutGrid({
   onSuccess,
   compact = false,
+  showFreeCard = false,
 }: SubscriptionCheckoutGridProps) {
   const { user, checkAuth } = useAuth();
   const router = useRouter();
@@ -97,6 +105,7 @@ export default function SubscriptionCheckoutGrid({
   const isSubscribed = hasActiveSubscription(user);
   const activePlanId = user?.subscription?.planId;
   const introOfferUsed = hasUsedIntroOffer(user);
+  const dailyState = getDailyTrialCardState(user);
 
   const verifyWithRetry = useCallback(
     async (payload: {
@@ -131,7 +140,6 @@ export default function SubscriptionCheckoutGrid({
             return verifyData;
           }
 
-          // Do not retry deterministic 4xx validation / signature rejection
           if (verifyRes.status >= 400 && verifyRes.status < 500) {
             throw new Error(verifyData.error || "Payment verification failed.");
           }
@@ -150,7 +158,6 @@ export default function SubscriptionCheckoutGrid({
         }
       }
 
-      // Final server-side reconciliation fallback if verify requests timed out
       const reconcileRes = await fetch("/api/payments/reconcile", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -317,7 +324,6 @@ export default function SubscriptionCheckoutGrid({
 
       const orderData = await orderRes.json().catch(() => ({}));
 
-      // Auto-recovery if an unverified order from minutes ago actually captured already
       if (orderRes.ok && orderData.already_paid && orderData.verified) {
         if (typeof window !== "undefined") {
           localStorage.removeItem(PENDING_STORAGE_KEY);
@@ -497,7 +503,7 @@ export default function SubscriptionCheckoutGrid({
   };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       <Script
         src="https://checkout.razorpay.com/v1/checkout.js"
         strategy="afterInteractive"
@@ -507,7 +513,7 @@ export default function SubscriptionCheckoutGrid({
       {errorMsg && (
         <div
           role="alert"
-          className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-xs sm:text-sm text-rose-600 dark:text-rose-400 space-y-2"
+          className="rounded-2xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-xs sm:text-sm text-rose-600 dark:text-rose-400 space-y-2"
         >
           <div className="flex items-start gap-2.5">
             <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
@@ -546,34 +552,98 @@ export default function SubscriptionCheckoutGrid({
       {statusMsg && (
         <div
           role="status"
-          className="flex items-start gap-2.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-xs sm:text-sm text-emerald-600 dark:text-emerald-400"
+          className="flex items-start gap-2.5 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-xs sm:text-sm text-emerald-600 dark:text-emerald-400"
         >
           <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
           <span>{statusMsg}</span>
         </div>
       )}
 
+      {/* Intro offer status ribbon */}
       {!introOfferUsed ? (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-xs text-foreground">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-amber-500/30 bg-gradient-to-r from-amber-500/10 via-amber-500/5 to-primary/10 px-4 py-3 text-xs text-foreground">
           <span className="flex items-center gap-2 font-bold">
             <Sparkles className="w-4 h-4 text-amber-500 shrink-0" />
             <span>
-              One-Time Monthly Offer: Start your 1st month for just <strong>₹19</strong> (regular ₹49/month). Valid once per account on the Monthly plan.
+              Student Welcome Offer: Unlock your 1st month of Scholar Pass for just <strong>₹19</strong> (then ₹49/mo — one-time pass, no auto-debit).
             </span>
           </span>
           <span className="rounded-full bg-amber-500/20 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-amber-600 dark:text-amber-400">
-            Valid Once
+            Save 61% First Month
           </span>
         </div>
       ) : (
-        <div className="rounded-xl border border-border bg-muted/40 px-4 py-2.5 text-xs text-muted-foreground">
-          Your ₹19 first-month introductory offer has already been redeemed. Standard pricing is shown below.
+        <div className="rounded-2xl border border-border bg-muted/40 px-4 py-2.5 text-xs text-muted-foreground">
+          Your ₹19 first-month introductory offer has already been redeemed. Standard one-time pass pricing is shown below.
         </div>
       )}
 
-      <div className={`grid grid-cols-1 md:grid-cols-3 gap-4 ${compact ? "" : "lg:gap-6"}`}>
+      {/* Unified Responsive Pricing Cards Grid */}
+      <div
+        className={`grid grid-cols-1 md:grid-cols-2 ${
+          showFreeCard ? "xl:grid-cols-4" : "lg:grid-cols-3"
+        } gap-4 ${compact ? "" : "lg:gap-5"}`}
+      >
+        {/* Optional Integrated Free Student Tier Card */}
+        {showFreeCard && (
+          <div className="relative flex flex-col justify-between rounded-3xl border border-emerald-500/25 bg-card/95 p-6 shadow-xs transition-all hover:border-emerald-500/50">
+            <div>
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-emerald-600 dark:text-emerald-400 border border-emerald-500/25">
+                  <FlaskConical className="w-3 h-3" />
+                  Free Student Tier
+                </span>
+                {user && !isSubscribed && (
+                  <span className="inline-flex items-center gap-1 text-[10px] font-bold text-primary">
+                    <Ticket className="w-3 h-3" />
+                    {dailyState.remainingCards}/{DAILY_TRIAL_CARD_LIMIT} left
+                  </span>
+                )}
+              </div>
+
+              <h3 className="mt-3 text-lg font-black text-foreground">Starter &amp; Daily Cards</h3>
+              <p className="mt-1 text-xs text-muted-foreground leading-relaxed">
+                Explore interactive STEM labs every day without a credit card.
+              </p>
+
+              <div className="mt-5 flex items-baseline gap-1.5">
+                <span className="text-4xl font-black tracking-tight text-foreground">₹0</span>
+                <span className="text-xs font-semibold text-muted-foreground">/forever</span>
+              </div>
+              <p className="mt-1 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
+                Resets daily at midnight IST (no rollover)
+              </p>
+
+              <ul className="mt-5 space-y-2.5 text-xs text-foreground/90">
+                {[
+                  `${FREE_STARTER_LAB_IDS.length} flagship Starter Labs always free`,
+                  `${DAILY_TRIAL_CARD_LIMIT} Daily Lab Trial Cards every day`,
+                  "All syllabus pages, Classes 6–12 & Tracks",
+                  "5 AI Lab Tutor queries/day + MCQs + XP",
+                  "Ad-supported public discovery pages",
+                ].map((feat) => (
+                  <li key={feat} className="flex items-start gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
+                    <span>{feat}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <Link
+              href={user ? "/#labs" : "/signup"}
+              className="mt-6 w-full inline-flex items-center justify-center gap-2 rounded-xl border border-emerald-500/35 bg-emerald-500/10 hover:bg-emerald-500/20 px-4 py-2.5 text-xs sm:text-sm font-bold text-emerald-700 dark:text-emerald-300 transition-all"
+            >
+              <span>{user ? "Browse Starter Labs" : "Create Free Account"}</span>
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
+        )}
+
+        {/* Paid Scholar Pass Cards */}
         {SUBSCRIPTION_PLANS.map((plan) => {
           const isPopular = plan.id === "semester";
+          const isAnnual = plan.id === "annual";
           const isCurrentActive = isSubscribed && activePlanId === plan.id;
           const isBusy = loadingPlanId === plan.id;
           const pricing = getEffectivePlanPricing(plan, user);
@@ -581,22 +651,32 @@ export default function SubscriptionCheckoutGrid({
           return (
             <div
               key={plan.id}
-              className={`relative flex flex-col justify-between rounded-2xl border p-5 sm:p-6 transition-all ${
+              className={`relative flex flex-col justify-between rounded-3xl border p-6 transition-all ${
                 isPopular
-                  ? "border-primary bg-card shadow-lg ring-1 ring-primary/20"
+                  ? "border-primary bg-gradient-to-b from-primary/[0.06] via-card to-card shadow-xl ring-2 ring-primary/25"
+                  : isAnnual
+                  ? "border-amber-500/35 bg-card hover:border-amber-500/60 shadow-xs"
                   : "border-border bg-card hover:border-primary/40 shadow-xs"
               }`}
             >
               {plan.badge && (plan.id !== "monthly" || pricing.isOfferApplied) && (
-                <div className="absolute -top-3 left-5 inline-flex items-center gap-1 rounded-full bg-primary px-3 py-0.5 text-[10px] font-black uppercase tracking-wider text-primary-foreground shadow-xs">
+                <div
+                  className={`absolute -top-3 left-6 inline-flex items-center gap-1 rounded-full px-3 py-0.5 text-[10px] font-black uppercase tracking-wider shadow-xs ${
+                    isPopular
+                      ? "bg-primary text-primary-foreground"
+                      : isAnnual
+                      ? "bg-amber-500 text-slate-950"
+                      : "bg-emerald-600 text-white"
+                  }`}
+                >
                   <Sparkles className="w-3 h-3" />
                   <span>{plan.badge}</span>
                 </div>
               )}
 
               <div>
-                <div className="flex items-center justify-between gap-2">
-                  <h3 className="text-base sm:text-lg font-black text-foreground">{plan.name}</h3>
+                <div className="flex items-center justify-between gap-2 pt-1">
+                  <h3 className="text-lg font-black text-foreground">{plan.name}</h3>
                   {isCurrentActive && (
                     <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-bold text-emerald-600 dark:text-emerald-400 border border-emerald-500/25">
                       <Crown className="w-3 h-3" />
@@ -607,13 +687,13 @@ export default function SubscriptionCheckoutGrid({
 
                 <p className="mt-1 text-xs text-muted-foreground leading-relaxed">{plan.tagline}</p>
 
-                <div className="mt-4 flex flex-wrap items-baseline gap-2">
+                <div className="mt-5 flex flex-wrap items-baseline gap-2">
                   {pricing.isOfferApplied && (
-                    <span className="text-base sm:text-lg font-bold text-muted-foreground line-through">
+                    <span className="text-lg font-bold text-muted-foreground line-through">
                       ₹{pricing.regularPriceInr}
                     </span>
                   )}
-                  <span className="text-3xl sm:text-4xl font-black tracking-tight text-foreground">
+                  <span className="text-4xl font-black tracking-tight text-foreground">
                     ₹{pricing.priceInr}
                   </span>
                   <span className="text-xs font-semibold text-muted-foreground">
@@ -622,15 +702,15 @@ export default function SubscriptionCheckoutGrid({
                 </div>
                 {pricing.isOfferApplied ? (
                   <p className="mt-1 text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
-                    One-time offer price &bull; Standard ₹{pricing.regularPriceInr}{plan.billingLabel} after
+                    One-time 1st month intro &bull; Standard ₹{pricing.regularPriceInr}/mo after
                   </p>
                 ) : (
                   <p className="mt-1 text-[11px] font-semibold text-muted-foreground">
                     {plan.id === "semester"
-                      ? "~₹33/mo • Unlimited Daily Labs + 0 Ads + 50 AI/day"
+                      ? "~₹33/mo • Save 32% vs monthly"
                       : plan.id === "annual"
-                      ? "~₹29/mo • Unlimited Daily Labs + Best Value"
-                      : "Unlimited Daily Labs • 0 Ads • 50 AI/day • Clean PDFs"}
+                      ? "~₹29/mo • Save 41% vs monthly"
+                      : "One-time 30-day pass • No auto-debit"}
                   </p>
                 )}
 
@@ -650,7 +730,7 @@ export default function SubscriptionCheckoutGrid({
                 onClick={() => handleCheckout(plan)}
                 className={`mt-6 w-full inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs sm:text-sm font-bold transition-all cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed ${
                   isPopular
-                    ? "bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm"
+                    ? "bg-primary text-primary-foreground hover:bg-primary/90 shadow-md"
                     : "bg-accent text-foreground hover:bg-primary hover:text-primary-foreground border border-border"
                 }`}
               >
@@ -674,9 +754,19 @@ export default function SubscriptionCheckoutGrid({
         })}
       </div>
 
-      <div className="flex items-center justify-center gap-2 text-[11px] text-muted-foreground pt-1">
-        <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
-        <span>Secured by Razorpay Standard Checkout &bull; Automatic payment verification &amp; recovery protection</span>
+      <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-[11px] text-muted-foreground pt-1">
+        <span className="inline-flex items-center gap-1.5">
+          <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
+          <span>Secured by Razorpay Standard Checkout</span>
+        </span>
+        <span>&bull;</span>
+        <span>UPI, Cards, Netbanking</span>
+        <span>&bull;</span>
+        <span>No Recurring Auto-Debit</span>
+        <span>&bull;</span>
+        <Link href="/refund-policy" className="text-primary hover:underline font-semibold">
+          7-Day Refund &amp; Delivery Policy
+        </Link>
       </div>
     </div>
   );
