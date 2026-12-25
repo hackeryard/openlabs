@@ -1,21 +1,75 @@
 "use client";
 
-import React, { useState } from "react";
-import { CheckCircle2, Send, User, Mail, HelpCircle, MessageSquare, AlertCircle } from "lucide-react";
+import React, { useEffect, useState } from "react";
+import Link from "next/link";
+import {
+  CheckCircle2,
+  Send,
+  User,
+  Mail,
+  MessageSquare,
+  AlertCircle,
+  Bug,
+  CreditCard,
+  Lightbulb,
+  GraduationCap,
+  HelpCircle,
+} from "lucide-react";
+import { useAuth } from "@/components/AuthProvider";
+
+const TOPICS = [
+  { id: "general", label: "General Help", icon: HelpCircle },
+  { id: "billing", label: "Payment / Order", icon: CreditCard },
+  { id: "bug", label: "Bug Report", icon: Bug },
+  { id: "feature", label: "Lab Request", icon: Lightbulb },
+  { id: "partnership", label: "Schools / LMS", icon: GraduationCap },
+] as const;
 
 export default function ContactForm() {
+  const { user } = useAuth();
   const [formData, setFormData] = useState({
     name: "",
     email: "",
-    subject: "",
+    subject: "general",
+    orderRef: "",
     message: "",
   });
+  const [submittedId, setSubmittedId] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
 
+  useEffect(() => {
+    if (!user) return;
+    setFormData((prev) => ({
+      ...prev,
+      name: prev.name || user.name || "",
+      email: prev.email || user.email || "",
+    }));
+  }, [user]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    const topicParam = params.get("topic");
+    const orderParam = params.get("orderId");
+    if (topicParam && TOPICS.some((t) => t.id === topicParam)) {
+      setFormData((prev) => ({
+        ...prev,
+        subject: topicParam,
+        orderRef: orderParam || prev.orderRef,
+      }));
+    } else if (orderParam) {
+      setFormData((prev) => ({
+        ...prev,
+        subject: "billing",
+        orderRef: orderParam,
+      }));
+    }
+  }, []);
+
   const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
   ) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
     setError("");
@@ -26,19 +80,31 @@ export default function ContactForm() {
     setSending(true);
     setError("");
 
+    const finalMessage =
+      formData.subject === "billing" && formData.orderRef.trim()
+        ? `[Razorpay Order/Payment Ref: ${formData.orderRef.trim()}]\n\n${formData.message}`
+        : formData.message;
+
     try {
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify(formData),
+        body: JSON.stringify({
+          name: formData.name,
+          email: formData.email,
+          subject: formData.subject,
+          message: finalMessage,
+        }),
       });
 
+      const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        throw new Error("Failed to send message");
+        throw new Error(data.error || "Failed to send message");
       }
 
+      setSubmittedId(data.contactId || null);
       setSubmitted(true);
     } catch {
       setError(
@@ -60,29 +126,46 @@ export default function ContactForm() {
           <CheckCircle2 className="h-8 w-8 text-emerald-500" aria-hidden="true" />
         </div>
         <div className="space-y-1.5">
-          <h3 className="text-xl font-bold text-foreground">Message Sent Successfully</h3>
+          <h3 className="text-xl font-black text-foreground">Message Received</h3>
+          {submittedId && (
+            <p className="text-[11px] font-mono font-bold text-primary">
+              Reference ID: {submittedId}
+            </p>
+          )}
           <p className="text-xs sm:text-sm text-muted-foreground max-w-md mx-auto leading-relaxed">
-            Thank you for reaching out. We have received your submission and our team will review and reply within 24 hours.
+            Thank you for reaching out. Our engineering &amp; support desk will review your submission and reply within 24 business hours.
           </p>
         </div>
-        <div className="pt-2">
+        <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
           <button
+            type="button"
             onClick={() => {
               setSubmitted(false);
-              setFormData({ name: "", email: "", subject: "", message: "" });
+              setSubmittedId(null);
+              setFormData((prev) => ({
+                ...prev,
+                orderRef: "",
+                message: "",
+              }));
             }}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-border bg-card hover:bg-accent text-foreground font-bold text-xs shadow-xs transition-all hover:scale-105"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-border bg-card hover:bg-accent text-foreground font-bold text-xs shadow-xs transition-all cursor-pointer"
           >
             <span>Send Another Message</span>
           </button>
+          <Link
+            href="/pricing#payment-history"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary/10 hover:bg-primary/20 border border-primary/25 text-primary font-bold text-xs transition-all"
+          >
+            <span>View Order Receipts</span>
+          </Link>
         </div>
       </div>
     );
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-5">
-      {error ? (
+    <form onSubmit={handleSubmit} className="space-y-5">
+      {error && (
         <div
           className="flex items-center gap-2 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-xs text-red-600 dark:text-red-400"
           role="alert"
@@ -90,7 +173,35 @@ export default function ContactForm() {
           <AlertCircle size={14} className="shrink-0" />
           <span>{error}</span>
         </div>
-      ) : null}
+      )}
+
+      {/* Visual Topic Pills */}
+      <div className="space-y-2">
+        <span className="text-xs font-black uppercase tracking-wider text-muted-foreground block">
+          1. Select Topic
+        </span>
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
+          {TOPICS.map((t) => {
+            const Icon = t.icon;
+            const active = formData.subject === t.id;
+            return (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => setFormData((prev) => ({ ...prev, subject: t.id }))}
+                className={`flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl text-[11px] font-bold border transition cursor-pointer ${
+                  active
+                    ? "bg-primary text-primary-foreground border-primary shadow-xs"
+                    : "bg-muted/35 text-muted-foreground border-border hover:text-foreground hover:bg-muted/60"
+                }`}
+              >
+                <Icon className="w-3.5 h-3.5 shrink-0" />
+                <span className="truncate">{t.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="space-y-1.5">
@@ -135,30 +246,32 @@ export default function ContactForm() {
         </div>
       </div>
 
-      <div className="space-y-1.5">
-        <label
-          htmlFor="contact-subject"
-          className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-muted-foreground"
-        >
-          <HelpCircle size={12} className="text-primary" />
-          <span>Topic / Classification</span>
-        </label>
-        <select
-          id="contact-subject"
-          name="subject"
-          value={formData.subject}
-          onChange={handleChange}
-          required
-          className="w-full appearance-none rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground shadow-xs transition-all focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
-        >
-          <option value="">Select Topic...</option>
-          <option value="general">General Inquiry & Questions</option>
-          <option value="bug">Bug Report / Simulation Glitch</option>
-          <option value="feature">New Virtual Lab Idea / Feature Request</option>
-          <option value="partnership">School / Educator Partnership</option>
-          <option value="feedback">User Feedback & Testimonial</option>
-        </select>
-      </div>
+      {formData.subject === "billing" && (
+        <div className="space-y-1.5 rounded-xl border border-primary/25 bg-primary/5 p-3.5">
+          <label
+            htmlFor="contact-order"
+            className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-primary"
+          >
+            <CreditCard size={12} />
+            <span>Razorpay Order ID (Optional)</span>
+          </label>
+          <input
+            id="contact-order"
+            name="orderRef"
+            value={formData.orderRef}
+            onChange={handleChange}
+            placeholder="e.g. order_UFW..."
+            className="w-full rounded-xl border border-border bg-background px-3.5 py-2 text-xs font-mono text-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+          />
+          <p className="text-[11px] text-muted-foreground">
+            Tip: You can also try{" "}
+            <Link href="/pricing#payment-history" className="text-primary font-bold hover:underline">
+              Verify &amp; Restore
+            </Link>{" "}
+            under Pricing first for instant automated activation.
+          </p>
+        </div>
+      )}
 
       <div className="space-y-1.5">
         <label
@@ -175,7 +288,13 @@ export default function ContactForm() {
           onChange={handleChange}
           required
           rows={5}
-          placeholder="Describe your inquiry, bug details, or feature idea..."
+          placeholder={
+            formData.subject === "bug"
+              ? "Please include the lab URL, browser/device, and exact steps to reproduce..."
+              : formData.subject === "billing"
+              ? "Describe your payment or refund question (include Order ID / UPI date if available)..."
+              : "Describe your inquiry, school partnership, or new lab request..."
+          }
           className="w-full resize-none rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground shadow-xs transition-all placeholder:text-muted-foreground/60 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 leading-relaxed"
         />
       </div>
@@ -183,7 +302,7 @@ export default function ContactForm() {
       <button
         type="submit"
         disabled={sending}
-        className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-primary px-6 py-3 font-bold text-xs sm:text-sm text-primary-foreground shadow-sm transition-all hover:bg-primary/90 hover:scale-[1.02] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:opacity-60"
+        className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-primary px-6 py-3 font-bold text-xs sm:text-sm text-primary-foreground shadow-sm transition-all hover:bg-primary/90 hover:scale-[1.01] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:opacity-60 cursor-pointer"
       >
         {sending ? (
           <>
