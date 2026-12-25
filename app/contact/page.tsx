@@ -13,10 +13,9 @@ import {
   Radio,
   CreditCard,
   ArrowRight,
-  ChevronDown,
-  HelpCircle,
 } from "lucide-react";
 import Breadcrumbs from "@/app/components/seo/Breadcrumbs";
+import FaqSection from "@/app/components/FaqSection";
 import ContactForm from "./ContactForm";
 
 export const revalidate = 86400; // 24 hours ISR Edge CDN cache
@@ -359,48 +358,13 @@ export default function ContactPage() {
           </aside>
         </section>
 
-        {/* ─── STICKY ACCORDION FAQ SECTION ─── */}
-        <section
-          className="rounded-3xl border border-border bg-card/95 backdrop-blur-sm p-6 sm:p-8 lg:p-10 shadow-sm"
-          aria-label="Support and Partnership FAQs"
-        >
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-12 items-start">
-            <div className="md:col-span-1 space-y-3">
-              <div className="inline-flex items-center gap-2 text-primary font-black uppercase tracking-wider text-xs">
-                <HelpCircle className="w-4 h-4" />
-                <span>Quick Answers</span>
-              </div>
-              <h2 className="text-2xl sm:text-3xl font-black text-foreground tracking-tight">
-                Frequently Asked Questions
-              </h2>
-              <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-                Answers on Free Starter Labs, Daily Cards, Razorpay order recovery, and institutional school access.
-              </p>
-            </div>
-
-            <div className="md:col-span-2 space-y-3">
-              {contactFaqs.map((faq) => (
-                <details
-                  key={faq.q}
-                  name="contact-faq"
-                  className="group rounded-2xl bg-muted/25 border border-border/80 overflow-hidden open:bg-card open:border-primary/40 open:shadow-sm transition-all"
-                >
-                  <summary className="flex items-center justify-between px-5 py-4 cursor-pointer list-none select-none outline-none">
-                    <span className="font-bold text-foreground text-xs sm:text-sm group-hover:text-primary transition-colors pr-4">
-                      {faq.q}
-                    </span>
-                    <span className="flex-shrink-0 w-7 h-7 rounded-full bg-background border border-border flex items-center justify-center group-open:bg-primary/10 group-open:border-primary/25 transition-colors">
-                      <ChevronDown className="w-4 h-4 text-muted-foreground group-open:text-primary group-open:rotate-180 transition-transform" />
-                    </span>
-                  </summary>
-                  <div className="px-5 pb-4 pt-2 text-xs sm:text-sm text-muted-foreground leading-relaxed border-t border-border/60">
-                    <p>{faq.a}</p>
-                  </div>
-                </details>
-              ))}
-            </div>
-          </div>
-        </section>
+        <FaqSection
+          items={contactFaqs}
+          eyebrow="Quick Answers"
+          description="Answers on Free Starter Labs, Daily Cards, Razorpay order recovery, and institutional school access."
+          accordionName="contact-faq"
+          className="rounded-3xl border border-border/80"
+        />
       </div>
     </main>
   );

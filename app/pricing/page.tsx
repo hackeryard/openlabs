@@ -12,9 +12,9 @@ import {
   Compass,
   ArrowRight,
   Layers,
-  HelpCircle,
 } from "lucide-react";
 import Breadcrumbs from "@/app/components/seo/Breadcrumbs";
+import FaqSection from "@/app/components/FaqSection";
 import StructuredData from "@/app/components/seo/StructuredData";
 import { createFAQSchema } from "@/app/lib/seo/schema";
 import { SUBSCRIPTION_PLANS } from "@/app/lib/subscriptionPlans";
@@ -492,22 +492,15 @@ export default function PricingPage() {
           </section>
 
           {/* AEO FAQ Section */}
-          <section aria-labelledby="pricing-faq-heading">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-10 md:gap-14 items-start">
-              <div className="md:col-span-1 md:sticky md:top-24 space-y-4">
-                <div className="inline-flex items-center gap-2 text-primary font-black uppercase tracking-wider text-xs">
-                  <HelpCircle className="w-4 h-4" />
-                  <span>Answers &amp; Billing Policy</span>
-                </div>
-                <h2
-                  id="pricing-faq-heading"
-                  className="text-2xl sm:text-3xl font-black text-foreground tracking-tight"
-                >
-                  Frequently Asked Questions
-                </h2>
-                <p className="text-sm text-muted-foreground leading-relaxed">
-                  Everything you need to know about Free Starter Labs, 2 Daily Lab Trial Cards, the ₹19 first-month Scholar Pass offer, and Razorpay security.
-                </p>
+          <FaqSection
+            items={pricingFaqs}
+            headingId="pricing-faq-heading"
+            eyebrow="Answers & Billing Policy"
+            description="Everything you need to know about Free Starter Labs, 2 Daily Lab Trial Cards, the ₹19 first-month Scholar Pass offer, and Razorpay security."
+            accordionName="pricing-faq"
+            className="rounded-3xl border border-border/80"
+            cta={
+              <div className="space-y-3">
                 <div className="flex flex-wrap gap-3 text-xs font-bold">
                   <Link href="/refund-policy" className="text-primary hover:underline">
                     Refund &amp; Delivery Policy
@@ -527,38 +520,8 @@ export default function PricingPage() {
                   </Link>
                 </div>
               </div>
-
-              <div className="md:col-span-2 space-y-3.5">
-                {pricingFaqs.map((faq) => (
-                  <details
-                    key={faq.question}
-                    name="pricing-faq"
-                    className="group rounded-2xl bg-card border border-border/80 shadow-xs overflow-hidden open:border-primary/40 open:shadow-md transition-all duration-300"
-                  >
-                    <summary className="flex items-center justify-between px-5 sm:px-6 py-4 sm:py-5 cursor-pointer list-none select-none outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-2xl">
-                      <span className="font-bold text-foreground text-sm sm:text-base group-hover:text-primary transition-colors pr-5">
-                        {faq.question}
-                      </span>
-                      <span className="flex-shrink-0 w-8 h-8 rounded-full bg-muted border border-border flex items-center justify-center group-open:bg-primary/10 group-open:border-primary/25 transition-colors">
-                        <svg
-                          className="w-4 h-4 text-muted-foreground group-open:text-primary group-open:rotate-180 transition-transform duration-300"
-                          fill="none"
-                          viewBox="0 0 24 24"
-                          stroke="currentColor"
-                          strokeWidth={2}
-                        >
-                          <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
-                        </svg>
-                      </span>
-                    </summary>
-                    <div className="px-5 sm:px-6 pb-5 pt-2 text-xs sm:text-sm text-muted-foreground leading-relaxed border-t border-border/60">
-                      <p>{faq.answer}</p>
-                    </div>
-                  </details>
-                ))}
-              </div>
-            </div>
-          </section>
+            }
+          />
         </div>
       </main>
     </>

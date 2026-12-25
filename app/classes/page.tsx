@@ -6,10 +6,10 @@ import {
   CheckCircle2,
   Layers,
   ArrowRight,
-  HelpCircle,
   BookOpen,
 } from "lucide-react";
 import Breadcrumbs from "@/app/components/seo/Breadcrumbs";
+import FaqSection from "@/app/components/FaqSection";
 import StructuredData from "@/app/components/seo/StructuredData";
 import { createFAQSchema } from "@/app/lib/seo/schema";
 import {
@@ -311,13 +311,13 @@ export default function SchoolClassesHubPage() {
             </div>
           </section>
 
-          {/* AEO Accordion FAQ Section */}
-          <section aria-labelledby="classes-faq-heading" className="space-y-4">
-            <div className="flex items-center justify-between gap-3">
-              <h2 id="classes-faq-heading" className="text-2xl font-black text-foreground flex items-center gap-2">
-                <HelpCircle className="w-5 h-5 text-primary" />
-                <span>Frequently Asked Questions</span>
-              </h2>
+          <FaqSection
+            items={schoolFaqs}
+            headingId="classes-faq-heading"
+            description="Answers on NCERT/CBSE alignment, Class 6–12 access, Daily Lab Cards, and classroom sharing."
+            accordionName="classes-faq"
+            className="rounded-3xl border border-border/80"
+            cta={
               <Link
                 href="/tracks"
                 className="inline-flex items-center gap-1.5 text-xs font-bold text-primary hover:underline"
@@ -325,29 +325,8 @@ export default function SchoolClassesHubPage() {
                 <BookOpen className="w-3.5 h-3.5" />
                 <span>Browse Guided Tracks</span>
               </Link>
-            </div>
-
-            <div className="space-y-2.5">
-              {schoolFaqs.map((faq, idx) => (
-                <details
-                  key={faq.question}
-                  name="classes-faq"
-                  open={idx === 0}
-                  className="group rounded-2xl border border-border bg-card p-4 sm:p-5 open:border-primary/40 transition"
-                >
-                  <summary className="cursor-pointer list-none flex items-center justify-between gap-4 font-black text-sm sm:text-base text-foreground">
-                    <span>{faq.question}</span>
-                    <span className="text-xs font-bold text-primary group-open:rotate-180 transition-transform">
-                      ▼
-                    </span>
-                  </summary>
-                  <p className="mt-3 text-xs sm:text-sm text-muted-foreground leading-relaxed">
-                    {faq.answer}
-                  </p>
-                </details>
-              ))}
-            </div>
-          </section>
+            }
+          />
         </div>
       </main>
     </>

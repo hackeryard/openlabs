@@ -13,9 +13,9 @@ import {
   CheckCircle2,
   ArrowLeft,
   ArrowRight,
-  HelpCircle,
 } from "lucide-react";
 import Breadcrumbs from "@/app/components/seo/Breadcrumbs";
+import FaqSection from "@/app/components/FaqSection";
 import StructuredData from "@/app/components/seo/StructuredData";
 import { createFAQSchema } from "@/app/lib/seo/schema";
 import {
@@ -468,32 +468,14 @@ export default function ClassSubjectPage({
           </section>
 
           {/* AEO Single-Open FAQs */}
-          <section aria-labelledby="class-subject-faq-heading" className="space-y-4">
-            <h2 id="class-subject-faq-heading" className="text-2xl font-black text-foreground flex items-center gap-2">
-              <HelpCircle className="w-5 h-5 text-primary" />
-              <span>{cls.label} {subjectData.subjectLabel} FAQ</span>
-            </h2>
-            <div className="space-y-2.5">
-              {subjectFaqs.map((faq, idx) => (
-                <details
-                  key={faq.question}
-                  name="class-subject-faq"
-                  open={idx === 0}
-                  className="group rounded-2xl border border-border bg-card p-4 sm:p-5 open:border-primary/40 transition"
-                >
-                  <summary className="cursor-pointer list-none flex items-center justify-between gap-4 font-black text-sm sm:text-base text-foreground">
-                    <span>{faq.question}</span>
-                    <span className="text-xs font-bold text-primary group-open:rotate-180 transition-transform">
-                      ▼
-                    </span>
-                  </summary>
-                  <p className="mt-3 text-xs sm:text-sm text-muted-foreground leading-relaxed">
-                    {faq.answer}
-                  </p>
-                </details>
-              ))}
-            </div>
-          </section>
+          <FaqSection
+            items={subjectFaqs}
+            headingId="class-subject-faq-heading"
+            title={`${cls.label} ${subjectData.subjectLabel} FAQ`}
+            description={`Answers on ${cls.label} ${subjectData.subjectLabel} interactive experiments and classroom compatibility.`}
+            accordionName="class-subject-faq"
+            className="rounded-3xl border border-border/80"
+          />
 
           {/* Same-Subject Class Progression Links */}
           <nav

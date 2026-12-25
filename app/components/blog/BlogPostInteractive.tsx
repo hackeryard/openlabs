@@ -14,12 +14,10 @@ import {
   MessageCircle,
   Link2,
   Bookmark,
-  ChevronDown,
   Sparkles,
   BookOpen,
   ArrowRight,
   ArrowLeft,
-  HelpCircle,
   Beaker,
   ChevronRight,
   Copy,
@@ -39,6 +37,7 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import AdBanner from "@/app/components/AdsterraBanner";
 import AdsterraNativeBanner from "@/app/components/AdsterraNativeBanner";
+import FaqSection from "@/app/components/FaqSection";
 
 interface FAQ {
   question: string;
@@ -518,46 +517,13 @@ export default function BlogPostInteractive({
 
             {/* ─── FREQUENTLY ASKED QUESTIONS (FAQ) ─── */}
             {post.faqs && post.faqs.length > 0 && (
-              <section aria-label="Frequently Asked Questions" className="pt-8 border-t border-border space-y-5">
-                <div className="space-y-1">
-                  <div className="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-widest text-primary">
-                    <HelpCircle size={13} />
-                    <span>Deep Dive Q&A</span>
-                  </div>
-                  <h2 className="text-xl sm:text-2xl font-black tracking-tight text-foreground">
-                    Frequently Asked Questions
-                  </h2>
-                  <p className="text-xs sm:text-sm text-muted-foreground">
-                    Direct answers to core concepts discussed in this publication.
-                  </p>
-                </div>
-
-                <div className="space-y-3">
-                  {post.faqs.map((faq, index) => (
-                    <details
-                      key={index}
-                      name="blog-faq"
-                      className="group rounded-2xl border border-border bg-card transition-all duration-200 open:border-primary/40 open:shadow-sm"
-                    >
-                      <summary className="flex items-center justify-between px-5 py-4 cursor-pointer font-bold text-sm text-foreground list-none select-none">
-                        <span className="pr-4 group-hover:text-primary transition-colors">
-                          {faq.question}
-                        </span>
-                        <span className="flex-shrink-0 w-6 h-6 rounded-full bg-muted text-muted-foreground group-hover:text-primary group-hover:bg-primary/10 flex items-center justify-center transition-colors">
-                          <ChevronDown
-                            size={14}
-                            className="transform group-open:rotate-180 transition-transform duration-200"
-                            aria-hidden="true"
-                          />
-                        </span>
-                      </summary>
-                      <div className="px-5 pb-4 text-xs sm:text-sm text-muted-foreground leading-relaxed border-t border-border/60 pt-3">
-                        {faq.answer}
-                      </div>
-                    </details>
-                  ))}
-                </div>
-              </section>
+              <FaqSection
+                items={post.faqs}
+                eyebrow="Deep Dive Q&A"
+                description="Direct answers to core concepts discussed in this publication."
+                accordionName="blog-faq"
+                className="rounded-3xl border border-border/80"
+              />
             )}
 
             {/* ─── INTERACTIVE EXPERIMENT CTA BANNER ─── */}

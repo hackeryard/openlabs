@@ -12,9 +12,9 @@ import {
   Play,
   BookOpen,
   GraduationCap,
-  HelpCircle,
 } from "lucide-react";
 import Breadcrumbs from "@/app/components/seo/Breadcrumbs";
+import FaqSection from "@/app/components/FaqSection";
 import StructuredData from "@/app/components/seo/StructuredData";
 import { createFAQSchema } from "@/app/lib/seo/schema";
 import {
@@ -435,32 +435,14 @@ export default function ClassDetailPage({ params }: { params: { classId: string 
           </section>
 
           {/* AEO FAQs */}
-          <section aria-labelledby="class-faq-heading" className="space-y-4">
-            <h2 id="class-faq-heading" className="text-2xl font-black text-foreground flex items-center gap-2">
-              <HelpCircle className="w-5 h-5 text-primary" />
-              <span>{cls.label} Virtual Labs FAQ</span>
-            </h2>
-            <div className="space-y-2.5">
-              {classFaqs.map((faq, idx) => (
-                <details
-                  key={faq.question}
-                  name="class-detail-faq"
-                  open={idx === 0}
-                  className="group rounded-2xl border border-border bg-card p-4 sm:p-5 open:border-primary/40 transition"
-                >
-                  <summary className="cursor-pointer list-none flex items-center justify-between gap-4 font-black text-sm sm:text-base text-foreground">
-                    <span>{faq.question}</span>
-                    <span className="text-xs font-bold text-primary group-open:rotate-180 transition-transform">
-                      ▼
-                    </span>
-                  </summary>
-                  <p className="mt-3 text-xs sm:text-sm text-muted-foreground leading-relaxed">
-                    {faq.answer}
-                  </p>
-                </details>
-              ))}
-            </div>
-          </section>
+          <FaqSection
+            items={classFaqs}
+            headingId="class-faq-heading"
+            title={`${cls.label} Virtual Labs FAQ`}
+            description={`Answers on ${cls.label} curriculum labs, browser usage, and Free Starter + Daily Lab Cards.`}
+            accordionName="class-detail-faq"
+            className="rounded-3xl border border-border/80"
+          />
 
           {/* Grade Navigation */}
           <nav

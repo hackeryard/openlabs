@@ -1,13 +1,14 @@
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
 import Link from "next/link";
 import { createLearningResourceSchema, createFAQSchema } from "@/app/lib/seo/schema";
 import StructuredData from "@/app/components/seo/StructuredData";
 import Breadcrumbs from "@/app/components/seo/Breadcrumbs";
 import EducationalGraphSection from "@/app/components/seo/EducationalGraphSection";
 import FormulaSection from "@/app/components/seo/FormulaSection";
-import { ChevronDown, Play, BookOpen, CheckCircle2, Sparkles, ArrowRight } from "lucide-react";
+import FaqSection from "@/app/components/FaqSection";
+import { Play, BookOpen, CheckCircle2, Sparkles, ArrowRight } from "lucide-react";
 
 export type STEMSubject = "physics" | "chemistry" | "biology" | "mathematics" | "computer-science";
 
@@ -79,7 +80,6 @@ export default function STEMExperimentLanding({
   keyVariables,
   relatedExperiments,
 }: STEMExperimentLandingProps) {
-  const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
   const words = title.split(" ");
 
   const defaultSubjectLabels: Record<STEMSubject, string> = {
@@ -388,49 +388,6 @@ export default function STEMExperimentLanding({
                   </div>
                 </article>
 
-                {/* 04 Single-Open Structured FAQs */}
-                <article className="px-card px-faq-card">
-                  <div className="px-section-title">
-                    <div>
-                      <p className="px-eyebrow">Frequently Asked Questions</p>
-                      <h2>{title} FAQ</h2>
-                    </div>
-                    <span className="px-faq-count">{faqs.length} Answers</span>
-                  </div>
-                  <div className="px-faqs">
-                    {faqs.map((faq, index) => {
-                      const isOpen = openFaqIndex === index;
-                      return (
-                        <div
-                          className={`px-faq-item ${isOpen ? "px-faq-open" : ""}`}
-                          key={faq.question}
-                        >
-                          <button
-                            type="button"
-                            onClick={() => setOpenFaqIndex(isOpen ? null : index)}
-                            className="px-faq-trigger"
-                            aria-expanded={isOpen}
-                          >
-                            <div className="px-faq-question-wrap">
-                              <span className="px-faq-number">{String(index + 1).padStart(2, "0")}</span>
-                              <h3>{faq.question}</h3>
-                            </div>
-                            <ChevronDown
-                              size={18}
-                              className={`px-faq-icon ${isOpen ? "px-icon-rotated" : ""}`}
-                            />
-                          </button>
-                          {isOpen && (
-                            <div className="px-faq-answer">
-                              <p>{faq.answer}</p>
-                            </div>
-                          )}
-                        </div>
-                      );
-                    })}
-                  </div>
-                </article>
-
                 {/* Dynamic Formula Explorer and Knowledge Graph */}
                 <FormulaSection conceptId={slug} />
                 <EducationalGraphSection
@@ -498,6 +455,12 @@ export default function STEMExperimentLanding({
             </div>
           </div>
         </section>
+
+        <FaqSection
+          items={faqs}
+          description={`Technical and conceptual clarifications for ${title}.`}
+          accordionName={`stem-faq-${slug}`}
+        />
       </main>
 
       <style>{`
@@ -713,32 +676,6 @@ export default function STEMExperimentLanding({
         }
         .px-formula-panel span { color: hsl(var(--muted-foreground)); font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; }
         .px-formula-panel strong { color: var(--px-primary); font-family: "IBM Plex Mono", monospace; font-size: 15px; word-break: break-all; }
-        
-        /* FAQs */
-        .px-faq-card { padding: 28px; }
-        .px-section-title { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 18px; border-bottom: 1px solid hsl(var(--border)); padding-bottom: 12px; }
-        .px-section-title h2 { margin: 0; font-size: 22px; font-weight: 850; color: hsl(var(--foreground)); }
-        .px-faq-count { font-size: 12px; font-weight: 800; color: var(--px-warm); background: color-mix(in srgb, var(--px-warm) 16%, transparent); padding: 4px 10px; border-radius: 999px; }
-        .px-faqs { display: flex; flex-direction: column; gap: 10px; }
-        .px-faq-item { border: 1px solid hsl(var(--border)); border-radius: 12px; overflow: hidden; background: hsl(var(--card)); transition: all 180ms ease; }
-        .px-faq-open { border-color: var(--px-primary); box-shadow: 0 8px 20px color-mix(in srgb, var(--px-primary) 12%, transparent); }
-        .px-faq-trigger {
-          width: 100%;
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          padding: 14px 16px;
-          background: none;
-          border: none;
-          cursor: pointer;
-          text-align: left;
-        }
-        .px-faq-question-wrap { display: flex; align-items: center; gap: 12px; }
-        .px-faq-number { font-family: monospace; font-size: 13px; font-weight: 800; color: var(--px-warm); }
-        .px-faq-question-wrap h3 { margin: 0; font-size: 15px; font-weight: 750; color: hsl(var(--foreground)); }
-        .px-faq-icon { color: hsl(var(--muted-foreground)); transition: transform 200ms ease; shrink: 0; }
-        .px-icon-rotated { transform: rotate(180deg); color: var(--px-primary); }
-        .px-faq-answer { padding: 0 16px 16px 42px; color: hsl(var(--muted-foreground)); font-size: 14px; line-height: 1.65; }
         
         /* Aside */
         .px-launch-card {
