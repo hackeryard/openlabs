@@ -29,7 +29,7 @@ export async function GET(req: NextRequest) {
       users = await (User as any).find(query)
         .sort(sortQuery)
         .limit(limit)
-        .select("username name avatar level xp subjectProgress");
+        .select("username name avatar level xp streak subjectProgress");
     } else {
       // Aggregation for accurate subject sorting
       users = await (User as any).aggregate([
@@ -45,6 +45,7 @@ export async function GET(req: NextRequest) {
             avatar: 1,
             level: 1,
             xp: 1,
+            streak: 1,
             subjectProgress: {
               subject: "$subjectProgress.subject",
               xp: "$subjectProgress.xp",

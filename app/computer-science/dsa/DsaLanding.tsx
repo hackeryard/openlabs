@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import type { DsaContent } from "./dsaContent";
 import { dsaContent } from "./dsaContent";
+import FaqSection from "@/app/components/FaqSection";
 
 type Props = {
   content: DsaContent;
@@ -400,31 +401,16 @@ export default function DsaLanding({ content }: Props) {
         </div>
       </section>
 
+      <FaqSection
+        items={content.faqs}
+        title={`${content.name} FAQs`}
+        description={`Time complexity, edge cases, and step-by-step tracing details for ${content.name}.`}
+        accordionName={`dsa-faq-${content.route}`}
+      />
+
       <section className="border-t border-border bg-card">
-        <div className="mx-auto max-w-6xl px-6 py-14 lg:px-8">
-          <h2 className="text-3xl font-black tracking-tight text-foreground">
-            {content.name} FAQs
-          </h2>
-          <div className="mt-8 grid gap-4 md:grid-cols-1">
-            {content.faqs.map((faq) => (
-              <details
-                key={faq.question}
-                name="dsa-faq"
-                className="group overflow-hidden rounded-xl border border-border bg-background shadow-sm transition-all duration-300 open:border-indigo-200 open:bg-card open:shadow-md open:shadow-indigo-950/5"
-              >
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-base font-bold text-foreground transition hover:text-indigo-700">
-                  <span>{faq.question}</span>
-                  <span className="flex h-8 w-8 flex-none items-center justify-center rounded-full border border-border bg-card text-muted-foreground transition group-open:border-indigo-100 group-open:bg-indigo-50 group-open:text-indigo-600">
-                    <ChevronRight className="h-4 w-4 transition-transform duration-300 group-open:rotate-90" />
-                  </span>
-                </summary>
-                <div className="border-t border-border px-5 pb-5 pt-1">
-                  <p className="text-sm leading-6 text-muted-foreground">{faq.answer}</p>
-                </div>
-              </details>
-            ))}
-          </div>
-          <div className="mt-10 rounded-xl bg-slate-950 px-6 py-7 text-white md:flex md:items-center md:justify-between">
+        <div className="mx-auto max-w-6xl px-6 py-10 lg:px-8">
+          <div className="rounded-xl bg-slate-950 px-6 py-7 text-white md:flex md:items-center md:justify-between">
             <div>
               <h2 className="text-2xl font-black">
                 Ready to practice {content.name}?

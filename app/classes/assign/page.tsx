@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { GraduationCap, ArrowLeft, HelpCircle } from "lucide-react";
+import { GraduationCap, ArrowLeft } from "lucide-react";
 import Breadcrumbs from "@/app/components/seo/Breadcrumbs";
+import FaqSection from "@/app/components/FaqSection";
 import StructuredData from "@/app/components/seo/StructuredData";
 import { createFAQSchema } from "@/app/lib/seo/schema";
 import TeacherAssignmentBuilder from "./TeacherAssignmentBuilder";
@@ -149,28 +150,13 @@ export default function TeacherAssignPage() {
           </section>
 
           {/* FAQs */}
-          <section className="space-y-4">
-            <h2 className="text-xl font-black text-foreground flex items-center gap-2">
-              <HelpCircle className="w-5 h-5 text-primary" />
-              <span>Educator Assignment FAQ</span>
-            </h2>
-            <div className="space-y-2.5">
-              {assignFaqs.map((faq, idx) => (
-                <details
-                  key={faq.question}
-                  name="assign-faq"
-                  open={idx === 0}
-                  className="group rounded-2xl border border-border bg-card p-4 sm:p-5 open:border-primary/40 transition"
-                >
-                  <summary className="cursor-pointer list-none flex items-center justify-between gap-4 font-black text-sm text-foreground">
-                    <span>{faq.question}</span>
-                    <span className="text-xs font-bold text-primary group-open:rotate-180 transition-transform">▼</span>
-                  </summary>
-                  <p className="mt-3 text-xs sm:text-sm text-muted-foreground leading-relaxed">{faq.answer}</p>
-                </details>
-              ))}
-            </div>
-          </section>
+          <FaqSection
+            items={assignFaqs}
+            title="Educator Assignment FAQ"
+            description="Quick answers on sharing Class 6–12 practical links, LMS embeds, and student tracking."
+            accordionName="assign-faq"
+            className="rounded-3xl border border-border/80"
+          />
         </div>
       </main>
     </>

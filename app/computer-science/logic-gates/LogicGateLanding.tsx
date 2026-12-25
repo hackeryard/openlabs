@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import FormulaSection from "@/app/components/seo/FormulaSection";
 import EducationalGraphSection from "@/app/components/seo/EducationalGraphSection";
+import FaqSection from "@/app/components/FaqSection";
 import type { LogicGateContent } from "./gateContent";
 import { gateContent } from "./gateContent";
 
@@ -431,33 +432,22 @@ export default function LogicGateLanding({ gate }: Props) {
       </section>
 
       <section className="border-t border-border bg-card">
-        <div className="mx-auto max-w-6xl px-6 py-14 lg:px-8 space-y-8">
+        <div className="mx-auto max-w-6xl px-6 pt-14 pb-6 lg:px-8 space-y-8">
           <FormulaSection conceptId={gate.slug} />
           <EducationalGraphSection conceptId={gate.slug} subject="computerScience" />
+        </div>
+      </section>
 
-          <h2 className="text-3xl font-black tracking-tight text-foreground">
-            {gate.name} FAQs
-          </h2>
-          <div className="mt-8 grid gap-4 md:grid-cols-1">
-            {gate.faqs.map((faq) => (
-              <details
-                key={faq.question}
-                name="gate-faq"
-                className="group overflow-hidden rounded-xl border border-border bg-background shadow-sm transition-all duration-300 open:border-indigo-200 open:bg-card open:shadow-md open:shadow-indigo-950/5"
-              >
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-base font-bold text-foreground transition hover:text-indigo-700">
-                  <span>{faq.question}</span>
-                  <span className="flex h-8 w-8 flex-none items-center justify-center rounded-full border border-border bg-card text-muted-foreground transition group-open:border-indigo-100 group-open:bg-indigo-50 group-open:text-indigo-600">
-                    <ChevronRight className="h-4 w-4 transition-transform duration-300 group-open:rotate-90" />
-                  </span>
-                </summary>
-                <div className="border-t border-border px-5 pb-5 pt-1">
-                  <p className="text-sm leading-6 text-muted-foreground">{faq.answer}</p>
-                </div>
-              </details>
-            ))}
-          </div>
-          <div className="mt-10 rounded-xl bg-slate-950 px-6 py-7 text-white md:flex md:items-center md:justify-between">
+      <FaqSection
+        items={gate.faqs}
+        title={`${gate.name} FAQs`}
+        description={`Boolean algebra, truth tables, and digital circuit behavior for ${gate.name}.`}
+        accordionName={`gate-faq-${gate.slug}`}
+      />
+
+      <section className="border-t border-border bg-card">
+        <div className="mx-auto max-w-6xl px-6 py-10 lg:px-8">
+          <div className="rounded-xl bg-slate-950 px-6 py-7 text-white md:flex md:items-center md:justify-between">
             <div>
               <h2 className="text-2xl font-black">
                 Ready to test the {gate.shortName} gate?

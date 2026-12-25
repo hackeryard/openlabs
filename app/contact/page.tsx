@@ -1,5 +1,6 @@
 import React from "react";
 import type { Metadata } from "next";
+import Link from "next/link";
 import {
   Clock,
   Mail,
@@ -9,25 +10,27 @@ import {
   ShieldCheck,
   GraduationCap,
   Beaker,
-  CheckCircle2,
-  Globe,
   Radio,
+  CreditCard,
+  ArrowRight,
 } from "lucide-react";
+import Breadcrumbs from "@/app/components/seo/Breadcrumbs";
+import FaqSection from "@/app/components/FaqSection";
 import ContactForm from "./ContactForm";
 
 export const revalidate = 86400; // 24 hours ISR Edge CDN cache
 
 export const metadata: Metadata = {
-  title: "Contact OpenLabs - Support & Feedback",
+  title: "Contact OpenLabs - Support, Billing & Partnerships",
   description:
-    "Contact the OpenLabs team for support, bug reports, simulation feature requests, school partnerships, and virtual STEM lab assistance.",
+    "Contact the OpenLabs team for student support, Scholar Pass billing help, bug reports, simulation requests, and school partnerships.",
   alternates: {
     canonical: "https://www.openlabs.org.in/contact",
   },
   openGraph: {
-    title: "Contact OpenLabs - Support, Bug Reports, and Partnerships",
+    title: "Contact OpenLabs - Support, Billing & Partnerships",
     description:
-      "Reach the OpenLabs engineering and education team for questions, feedback, and collaborations on free interactive STEM simulations.",
+      "Reach the OpenLabs engineering and education team for questions, Razorpay order help, bug reports, and institutional partnerships.",
     url: "/contact",
     type: "website",
     images: [
@@ -41,9 +44,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Contact OpenLabs - Support, Bug Reports, and Partnerships",
+    title: "Contact OpenLabs - Support, Billing & Partnerships",
     description:
-      "Reach the OpenLabs engineering and education team for questions, feedback, and collaborations on free interactive STEM simulations.",
+      "Reach the OpenLabs engineering and education team for questions, feedback, and collaborations on 116+ interactive STEM simulations.",
     images: ["/images/twitter-image.svg"],
   },
   robots: {
@@ -52,33 +55,30 @@ export const metadata: Metadata = {
   },
 };
 
-const contactInfo = [
+const contactChannels = [
   {
     icon: Mail,
-    title: "Direct Email & Billing Support",
+    title: "Email & Billing Desk",
     detail: "support@openlabs.org.in",
-    subtitle: "24h response SLA — include Order ID from /pricing for payment help",
-    gradient: "from-blue-500/10 via-cyan-500/5 to-transparent",
+    subtitle: "24h response SLA (Mon–Sat) — include Razorpay Order ID for billing help",
     iconColor: "text-blue-600 dark:text-blue-400",
     bg: "bg-blue-500/10 border-blue-500/20",
     href: "mailto:support@openlabs.org.in",
   },
   {
     icon: Beaker,
-    title: "Lab Feedback & Requests",
-    detail: "116+ Virtual Labs",
-    subtitle: "Suggest new Physics, Chem, Bio, Math & CS labs",
-    gradient: "from-purple-500/10 via-pink-500/5 to-transparent",
+    title: "Simulation Feedback & Bugs",
+    detail: "116+ Interactive Labs",
+    subtitle: "Report simulation issues or request new Physics, Chem, Bio, Math & CS labs",
     iconColor: "text-purple-600 dark:text-purple-400",
     bg: "bg-purple-500/10 border-purple-500/20",
     href: "#contact-form",
   },
   {
     icon: GraduationCap,
-    title: "Educators & Institutions",
-    detail: "Classroom Integrations",
-    subtitle: "Curriculum alignment & institutional access",
-    gradient: "from-emerald-500/10 via-teal-500/5 to-transparent",
+    title: "Schools & Institutions",
+    detail: "Classes 6–12 & Colleges",
+    subtitle: "Classroom curriculum assignments, LMS embeds & campus licensing",
     iconColor: "text-emerald-600 dark:text-emerald-400",
     bg: "bg-emerald-500/10 border-emerald-500/20",
     href: "#contact-form",
@@ -131,56 +131,45 @@ const breadcrumbSchema = {
   ],
 };
 
+const contactFaqs = [
+  {
+    q: "Are OpenLabs virtual science laboratories free for students and schools?",
+    a: "All theory guides, syllabus pages, and 10 flagship Starter Labs are always free, and every signed-in student receives 2 Daily Lab Trial Cards every day (resetting daily with no rollover) for all other simulations. For unlimited daily access across all 116+ labs, zero ads, and 50 AI queries/day, students can upgrade to Scholar Pass starting at ₹19 for their first month.",
+  },
+  {
+    q: "What if money was debited during Razorpay checkout before Scholar Pass activated?",
+    a: "Visit /pricing#payment-history and click Verify & Restore next to your order ID — OpenLabs checks Razorpay directly and activates your pass immediately. If anything remains unresolved, message us via Payment / Order support with your Order ID or check our 7-day refund policy at /refund-policy.",
+  },
+  {
+    q: "How can educators and academic institutions integrate OpenLabs into their curricula?",
+    a: "Teachers can assign grade-specific simulations across Classes 6–12 via /classes/assign, share direct track links from /tracks, or contact us for institutional LMS iframe embed API keys.",
+  },
+  {
+    q: "How should I format a technical bug report or simulation feedback?",
+    a: "Please specify the exact experiment URL, your browser and operating system, and what steps reproduced the issue so our engineering team can resolve it quickly.",
+  },
+  {
+    q: "What is the typical response time for support and partnership requests?",
+    a: "Our support and engineering desk monitors inquiries Monday through Saturday and typically responds within 24 business hours. Active classroom blockers and payment inquiries receive prioritized triage.",
+  },
+];
+
 const faqSchema = {
   "@context": "https://schema.org",
   "@type": "FAQPage",
-  mainEntity: [
-    {
-      "@type": "Question",
-      name: "Are OpenLabs virtual science laboratories free for students and schools?",
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: "All theory guides, syllabus pages, and 10 flagship Starter Labs are always free, and every signed-in student receives 2 Daily Lab Trial Cards every day (resetting daily with no rollover) for all other simulations. For unlimited daily access across all 116+ labs, zero ads, and 50 AI queries/day, students can upgrade to Scholar Pass starting at ₹19 for their first month.",
-      },
+  mainEntity: contactFaqs.map((item) => ({
+    "@type": "Question",
+    name: item.q,
+    acceptedAnswer: {
+      "@type": "Answer",
+      text: item.a,
     },
-    {
-      "@type": "Question",
-      name: "How can educators and academic institutions integrate OpenLabs into their curricula?",
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: "Teachers can link directly to specific simulation launch routes or assign step-by-step learning tracks via our Guided Curriculum Tracks (/tracks). Simulations feature built-in telemetry, daily challenge parameter goals, and Socratic AI tutor guidance aligned with CBSE, NCERT, AP Physics, and undergraduate STEM coursework.",
-      },
-    },
-    {
-      "@type": "Question",
-      name: "How should I format a technical bug report or simulation feedback?",
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: "To help our engineering team reproduce and resolve simulation issues swiftly, please specify the exact experiment URL, your operating system and web browser version, whether hardware acceleration is enabled, and any relevant console diagnostics or screenshots.",
-      },
-    },
-    {
-      "@type": "Question",
-      name: "Can universities or schools collaborate on custom laboratory modules?",
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: "We actively collaborate with department heads, curriculum directors, and scientific researchers to build domain-specific simulations. Contact our institutional outreach team via the message form with your syllabus specifications and target learning objectives.",
-      },
-    },
-    {
-      "@type": "Question",
-      name: "What is the typical response time for support and partnership requests?",
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: "Our support engineering desk monitors transmissions Monday through Saturday and typically responds to inquiries within 24 business hours. Critical simulation bugs affecting live classroom sessions receive prioritized triage.",
-      },
-    },
-  ],
+  })),
 };
 
 export default function ContactPage() {
   return (
-    <main className="min-h-screen bg-background text-foreground selection:bg-primary/20 selection:text-primary">
+    <main className="min-h-screen bg-background text-foreground selection:bg-primary/20 selection:text-primary pb-20 pt-6 sm:pt-8 relative overflow-hidden bg-[radial-gradient(hsl(var(--border))_1.5px,transparent_1.5px)] bg-[size:24px_24px]">
       {/* Schema.org Structured Data */}
       <script
         type="application/ld+json"
@@ -195,222 +184,188 @@ export default function ContactPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
       />
 
-      {/* ─── HERO SECTION ─── */}
-      <section className="relative overflow-hidden border-b border-border bg-gradient-to-b from-card via-background to-background px-6 pt-12 pb-16 sm:pt-16 sm:pb-20 sm:px-8">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,_var(--tw-gradient-stops))] from-primary/15 via-transparent to-transparent pointer-events-none" />
-        <div className="absolute left-1/2 top-1/4 h-[350px] w-[700px] -translate-x-1/2 rounded-[100%] bg-primary/10 blur-[120px] pointer-events-none" />
+      {/* Ambient Glows */}
+      <div className="absolute top-0 left-1/4 h-[360px] w-[360px] rounded-full bg-primary/10 blur-[120px] pointer-events-none" />
+      <div className="absolute top-1/3 right-1/5 h-[320px] w-[320px] rounded-full bg-cyan-500/10 blur-[120px] pointer-events-none" />
 
-        <div className="relative z-10 mx-auto max-w-5xl text-center space-y-4">
-          {/* Badge */}
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-primary/30 bg-primary/10 text-primary text-xs font-black uppercase tracking-widest shadow-sm">
-            <Radio size={13} className="text-primary animate-pulse" />
-            <span>Direct Communication Channel</span>
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10 sm:space-y-14 relative z-10">
+        <Breadcrumbs items={[{ name: "Contact & Support", url: "/contact" }]} />
+
+        {/* ─── HERO HEADER ─── */}
+        <header className="text-center max-w-4xl mx-auto space-y-4">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full border border-primary/25 bg-primary/10 text-primary text-[11px] font-black uppercase tracking-widest shadow-xs">
+            <Radio size={13} className="animate-pulse" />
+            <span>Direct Engineering &amp; Student Support</span>
           </div>
 
-          {/* Main Title */}
-          <h1 className="text-3xl sm:text-5xl md:text-6xl font-black tracking-tight text-foreground leading-[1.15]">
-            Get In Touch With The <br className="hidden sm:inline" />
-            <span className="bg-gradient-to-r from-indigo-500 via-blue-500 to-cyan-400 bg-clip-text text-transparent">
-              OpenLabs Team
+          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight text-foreground leading-[1.1]">
+            How Can We{" "}
+            <span className="bg-gradient-to-r from-indigo-500 via-primary to-cyan-500 bg-clip-text text-transparent">
+              Help You Today?
             </span>
           </h1>
 
-          {/* Subtitle */}
-          <p className="mx-auto max-w-2xl text-sm sm:text-base md:text-lg text-muted-foreground leading-relaxed font-normal">
-            Have questions about our 116+ STEM simulations, bug reports, feature requests, or collaboration opportunities? Send us a transmission.
+          <p className="mx-auto max-w-2xl text-sm sm:text-base text-muted-foreground leading-relaxed font-medium">
+            Questions about our 116+ interactive labs, Scholar Pass billing, bug reports, or institutional school partnerships? Reach our team directly.
           </p>
-        </div>
-      </section>
+        </header>
 
-      {/* ─── CONTACT INFO CARDS ─── */}
-      <section aria-label="Contact channels" className="relative z-20 mx-auto -mt-8 sm:-mt-10 max-w-6xl px-6 sm:px-8">
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-          {contactInfo.map((ci) => (
+        {/* ─── 3 SUPPORT CHANNEL CARDS ─── */}
+        <section aria-label="Contact channels" className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {contactChannels.map((ci) => (
             <a
               key={ci.title}
               href={ci.href}
-              className="group relative overflow-hidden rounded-2xl border border-border bg-card/95 backdrop-blur-xl p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:border-primary/40"
+              className="group rounded-2xl border border-border bg-card/95 backdrop-blur-sm p-5 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:border-primary/40 flex flex-col justify-between space-y-3"
             >
-              <div className={`absolute inset-0 bg-gradient-to-br ${ci.gradient} opacity-0 transition-opacity duration-200 group-hover:opacity-100 pointer-events-none`} />
-              <div className="relative z-10 space-y-3">
-                <div className={`flex h-11 w-11 items-center justify-center rounded-xl border ${ci.bg} shadow-xs transition-transform duration-200 group-hover:scale-105`}>
+              <div className="space-y-3">
+                <div className={`flex h-10 w-10 items-center justify-center rounded-xl border ${ci.bg}`}>
                   <ci.icon className={`h-5 w-5 ${ci.iconColor}`} aria-hidden="true" />
                 </div>
                 <div>
-                  <h2 className="text-sm font-bold text-foreground group-hover:text-primary transition-colors">
+                  <h2 className="text-sm font-black text-foreground group-hover:text-primary transition-colors">
                     {ci.title}
                   </h2>
                   <p className="text-xs font-mono font-bold text-primary mt-0.5">{ci.detail}</p>
-                  <p className="text-xs text-muted-foreground mt-1 leading-snug">{ci.subtitle}</p>
+                  <p className="text-xs text-muted-foreground mt-1 leading-relaxed">{ci.subtitle}</p>
                 </div>
               </div>
+              <span className="inline-flex items-center gap-1 text-[11px] font-bold text-primary">
+                <span>Open channel</span>
+                <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
+              </span>
             </a>
           ))}
-        </div>
-      </section>
+        </section>
 
-      {/* ─── FORM & SIDEBAR SECTION ─── */}
-      <section id="contact-form" className="mx-auto max-w-6xl px-6 py-12 sm:py-16 sm:px-8">
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12">
-          {/* Main Form */}
-          <div className="lg:col-span-7 space-y-6">
-            <div className="space-y-1.5">
-              <div className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-widest text-primary">
+        {/* ─── FORM & SIDEBAR ─── */}
+        <section id="contact-form" className="grid grid-cols-1 gap-8 lg:grid-cols-12 items-start">
+          {/* Main Interactive Form */}
+          <div className="lg:col-span-7 rounded-3xl border border-border bg-card/95 backdrop-blur-sm p-6 sm:p-8 shadow-sm space-y-5">
+            <div className="space-y-1 border-b border-border/70 pb-4">
+              <div className="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-widest text-primary">
                 <MessageSquare size={13} />
-                <span>Transmission Console</span>
+                <span>Support &amp; Inquiry Form</span>
               </div>
-              <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-foreground">
+              <h2 className="text-xl sm:text-2xl font-black tracking-tight text-foreground">
                 Send a Message
               </h2>
-              <p className="text-xs sm:text-sm text-muted-foreground">
-                All communications are routed directly to our active development and support inbox.
+              <p className="text-xs text-muted-foreground">
+                Saved immediately to our support queue and dispatched to support@openlabs.org.in.
               </p>
             </div>
 
-            <div className="rounded-2xl border border-border bg-card p-6 sm:p-8 shadow-sm">
-              <ContactForm />
-            </div>
+            <ContactForm />
           </div>
 
-          {/* Sidebar Info */}
-          <aside className="space-y-5 lg:col-span-5" aria-label="Contact details & status">
-            {/* System Status Card */}
-            <div className="relative overflow-hidden rounded-2xl border border-border bg-card p-6 shadow-sm space-y-5">
-              <div className="flex items-center justify-between border-b border-border pb-4">
+          {/* Right Sidebar */}
+          <aside className="lg:col-span-5 space-y-5" aria-label="Contact details and quick self-service">
+            {/* Operational Status & Contact Details */}
+            <div className="rounded-3xl border border-border bg-card/95 backdrop-blur-sm p-6 shadow-sm space-y-5">
+              <div className="flex items-center justify-between border-b border-border/70 pb-4">
                 <div className="flex items-center gap-2">
                   <span className="relative flex h-2.5 w-2.5">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                    <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                    <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500" />
                   </span>
                   <h3 className="text-xs font-black uppercase tracking-wider text-foreground">
-                    Simulation Network Status
+                    Platform Status
                   </h3>
                 </div>
-                <span className="text-[11px] font-mono font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
-                  Operational
+                <span className="text-[11px] font-mono font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-2.5 py-0.5 rounded-full border border-emerald-500/20">
+                  All Systems Live
                 </span>
               </div>
 
               <div className="space-y-4">
-                <div className="flex items-start gap-3.5">
+                <div className="flex items-start gap-3">
                   <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-500/10 border border-blue-500/20 text-blue-600 dark:text-blue-400">
                     <Mail size={16} />
                   </div>
                   <div>
-                    <p className="text-xs font-bold text-foreground">Central Support Desk</p>
+                    <p className="text-xs font-bold text-foreground">Direct Support Email</p>
                     <a
                       href="mailto:support@openlabs.org.in"
-                      className="text-xs text-primary font-mono hover:underline block mt-0.5"
+                      className="text-xs text-primary font-mono font-semibold hover:underline block mt-0.5"
                     >
                       support@openlabs.org.in
                     </a>
                   </div>
                 </div>
 
-                <div className="flex items-start gap-3.5">
+                <div className="flex items-start gap-3">
                   <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400">
                     <Clock size={16} />
                   </div>
                   <div>
-                    <p className="text-xs font-bold text-foreground">Response Turnaround</p>
+                    <p className="text-xs font-bold text-foreground">Response SLA</p>
                     <p className="text-xs text-muted-foreground mt-0.5">
-                      Standard reply within 24 hours (Mon–Sat)
+                      Within 24 business hours (Monday–Saturday, IST)
                     </p>
                   </div>
                 </div>
 
-                <div className="flex items-start gap-3.5">
+                <div className="flex items-start gap-3">
                   <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400">
                     <MapPin size={16} />
                   </div>
                   <div>
-                    <p className="text-xs font-bold text-foreground">Global Edge & Servers</p>
+                    <p className="text-xs font-bold text-foreground">Service Region</p>
                     <p className="text-xs text-muted-foreground mt-0.5">
-                      Distributed cloud nodes worldwide (India primary)
+                      India primary · Global in-browser access
                     </p>
                   </div>
                 </div>
               </div>
             </div>
 
-            {/* Bug Reporting Tip Card */}
-            <div className="rounded-2xl border border-primary/20 bg-gradient-to-br from-primary/10 via-primary/5 to-transparent p-6 space-y-2.5">
+            {/* Quick Self-Service Payment & Billing Help */}
+            <div className="rounded-3xl border border-primary/25 bg-gradient-to-br from-primary/10 via-card to-card p-6 space-y-3 shadow-xs">
               <div className="flex items-center gap-2 text-primary text-xs font-black uppercase tracking-wider">
-                <ShieldCheck size={15} />
-                <span>Bug Triage Guideline</span>
+                <CreditCard size={15} />
+                <span>Need Instant Payment Help?</span>
               </div>
               <p className="text-xs text-muted-foreground leading-relaxed">
-                When reporting simulation glitches, please include the specific lab name, your browser (e.g. Chrome, Firefox, Safari), and the exact steps to reproduce the anomaly.
+                Before waiting for an email reply, you can auto-verify any pending Razorpay order or read our refund timeline directly:
+              </p>
+              <div className="flex flex-wrap gap-2 pt-1">
+                <Link
+                  href="/pricing#payment-history"
+                  className="inline-flex items-center gap-1 rounded-xl bg-primary text-primary-foreground px-3.5 py-2 text-xs font-bold hover:bg-primary/90 transition"
+                >
+                  <span>Verify &amp; Restore Order</span>
+                  <ArrowRight size={12} />
+                </Link>
+                <Link
+                  href="/refund-policy"
+                  className="inline-flex items-center gap-1 rounded-xl border border-border bg-card hover:bg-accent px-3.5 py-2 text-xs font-bold text-foreground transition"
+                >
+                  <span>Refund Policy</span>
+                </Link>
+              </div>
+            </div>
+
+            {/* Bug Triage Tip */}
+            <div className="rounded-3xl border border-border bg-card/90 p-6 space-y-2 shadow-xs">
+              <div className="flex items-center gap-2 text-foreground text-xs font-black uppercase tracking-wider">
+                <ShieldCheck size={15} className="text-emerald-500" />
+                <span>Faster Bug Resolution Tip</span>
+              </div>
+              <p className="text-xs text-muted-foreground leading-relaxed">
+                Include the lab URL (e.g. <span className="font-mono text-foreground">/labs/physics/...</span>), your browser, and steps to reproduce so we can fix it faster.
               </p>
             </div>
           </aside>
-        </div>
-      </section>
+        </section>
 
-      {/* ─── FREQUENTLY ASKED QUESTIONS SECTION ─── */}
-      <section className="border-t border-border bg-card/40 px-6 py-16 sm:py-20 sm:px-8" aria-label="Support and Partnership FAQs">
-        <div className="mx-auto max-w-4xl space-y-10">
-          <div className="text-center space-y-3">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-primary/30 bg-primary/10 text-primary text-xs font-black uppercase tracking-widest">
-              <Sparkles size={13} />
-              <span>Common Inquiries</span>
-            </div>
-            <h2 className="text-2xl sm:text-4xl font-black tracking-tight text-foreground">
-              Frequently Asked Questions
-            </h2>
-            <p className="text-sm sm:text-base text-muted-foreground max-w-2xl mx-auto">
-              Clear answers regarding student access, institutional classroom deployments, technical support, and simulation partnerships.
-            </p>
-          </div>
-
-          <div className="space-y-4">
-            <div className="rounded-2xl border border-border bg-card p-6 space-y-2">
-              <h3 className="text-base font-bold text-foreground">
-                Are OpenLabs virtual science laboratories free for students and schools?
-              </h3>
-              <p className="text-sm text-muted-foreground leading-relaxed">
-                All theory guides, syllabus pages, and 10 flagship Starter Labs are always free, and every signed-in student receives 2 Daily Lab Trial Cards every day (resetting daily with no rollover) for all other simulations. For unlimited daily access across all 116+ labs, zero ads, and 50 AI queries/day, students can upgrade to Scholar Pass starting at ₹19 for their first month.
-              </p>
-            </div>
-
-            <div className="rounded-2xl border border-border bg-card p-6 space-y-2">
-              <h3 className="text-base font-bold text-foreground">
-                How can educators and academic institutions integrate OpenLabs into their curricula?
-              </h3>
-              <p className="text-sm text-muted-foreground leading-relaxed">
-                Teachers can link directly to specific simulation launch routes or assign step-by-step learning tracks via our Guided Curriculum Tracks (/tracks). Simulations feature built-in telemetry, daily challenge parameter goals, and Socratic AI tutor guidance aligned with CBSE, NCERT, AP Physics, and undergraduate STEM coursework.
-              </p>
-            </div>
-
-            <div className="rounded-2xl border border-border bg-card p-6 space-y-2">
-              <h3 className="text-base font-bold text-foreground">
-                How should I format a technical bug report or simulation feedback?
-              </h3>
-              <p className="text-sm text-muted-foreground leading-relaxed">
-                To help our engineering team reproduce and resolve simulation issues swiftly, please specify the exact experiment URL, your operating system and web browser version, whether hardware acceleration is enabled, and any relevant console diagnostics or screenshots.
-              </p>
-            </div>
-
-            <div className="rounded-2xl border border-border bg-card p-6 space-y-2">
-              <h3 className="text-base font-bold text-foreground">
-                Can universities or schools collaborate on custom laboratory modules?
-              </h3>
-              <p className="text-sm text-muted-foreground leading-relaxed">
-                We actively collaborate with department heads, curriculum directors, and scientific researchers to build domain-specific simulations. Contact our institutional outreach team via the message form above with your syllabus specifications and target learning objectives.
-              </p>
-            </div>
-
-            <div className="rounded-2xl border border-border bg-card p-6 space-y-2">
-              <h3 className="text-base font-bold text-foreground">
-                What is the typical response time for support and partnership requests?
-              </h3>
-              <p className="text-sm text-muted-foreground leading-relaxed">
-                Our support engineering desk monitors transmissions Monday through Saturday and typically responds to inquiries within 24 business hours. Critical simulation bugs affecting live classroom sessions receive prioritized triage.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
+        <FaqSection
+          items={contactFaqs}
+          eyebrow="Quick Answers"
+          description="Answers on Free Starter Labs, Daily Cards, Razorpay order recovery, and institutional school access."
+          accordionName="contact-faq"
+          className="rounded-3xl border border-border/80"
+        />
+      </div>
     </main>
   );
 }

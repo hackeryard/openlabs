@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { elements } from "@/app/src/data/elements";
+import FaqSection from "@/app/components/FaqSection";
 import {
   Award,
   ShieldAlert,
@@ -846,25 +847,17 @@ export default function Page({ params }: PageProps) {
         </section>
 
         {/* ─── Frequently Asked Questions Accordion ─── */}
-        <section className="mt-10 border-t border-border pt-10 pb-6">
-          <h2 className="text-2xl font-black text-foreground tracking-tight mb-6 text-center">
-            Frequently Asked Questions about <span className={categoryStyle.text}>{el.name}</span>
-          </h2>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {faqs.map((faq, idx) => (
-              <div key={idx} className="bg-card border border-border rounded-2xl p-4 shadow-sm flex gap-3">
-                <div className="shrink-0 flex h-8 w-8 items-center justify-center rounded-xl bg-primary/10 text-primary font-bold text-sm">
-                  Q
-                </div>
-                <div className="space-y-1">
-                  <h4 className="font-bold text-foreground text-sm">{faq.question}</h4>
-                  <p className="text-xs text-muted-foreground leading-relaxed">{faq.answer}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
+        <FaqSection
+          items={faqs}
+          title={
+            <>
+              Frequently Asked Questions about <span className={categoryStyle.text}>{el.name}</span>
+            </>
+          }
+          description={`Atomic properties, reactivity, and periodic classification details for ${el.name} (${el.symbol}).`}
+          accordionName={`atom-faq-${el.number}`}
+          className="mt-10 rounded-3xl border border-border/80"
+        />
       </div>
     </main>
   );

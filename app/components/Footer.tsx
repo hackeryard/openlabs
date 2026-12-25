@@ -5,21 +5,17 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import {
-  Beaker,
   Atom,
-  Flame,
   Dna,
   Calculator,
   Binary,
-  Sparkles,
   Mail,
   ShieldCheck,
-  Award,
-  BookOpen,
   ArrowRight,
-  Heart,
-  Globe,
   FlaskConical,
+  CreditCard,
+  Compass,
+  FileText,
 } from "lucide-react";
 
 import AdminFooter from "./AdminFooter";
@@ -29,48 +25,53 @@ import { isAdminContext } from "@/app/lib/ads";
 import { hasActiveSubscription } from "@/app/lib/subscriptionPlans";
 
 const disciplineLinks = [
-  { label: "Physics Suite (23)", url: "/physics", icon: Atom, color: "text-indigo-500" },
-  { label: "Chemistry Studio (14)", url: "/chemistry", icon: FlaskConical, color: "text-emerald-500" },
-  { label: "Biology Explorer (19)", url: "/biology", icon: Dna, color: "text-rose-500" },
-  { label: "Mathematics Lab (16)", url: "/mathematics", icon: Calculator, color: "text-amber-500" },
-  { label: "Computer Science (44)", url: "/computer-science", icon: Binary, color: "text-purple-500" },
+  { label: "Physics Suite", count: "23", url: "/physics", icon: Atom, color: "text-blue-500", bg: "bg-blue-500/10" },
+  { label: "Chemistry Studio", count: "14", url: "/chemistry", icon: FlaskConical, color: "text-emerald-500", bg: "bg-emerald-500/10" },
+  { label: "Biology Explorer", count: "19", url: "/biology", icon: Dna, color: "text-rose-500", bg: "bg-rose-500/10" },
+  { label: "Mathematics Lab", count: "16", url: "/mathematics", icon: Calculator, color: "text-amber-500", bg: "bg-amber-500/10" },
+  { label: "Computer Science", count: "44", url: "/computer-science", icon: Binary, color: "text-purple-500", bg: "bg-purple-500/10" },
 ];
 
-const platformLinks = [
+const learningLinks = [
+  { label: "Explore All 116 Labs", url: "/#labs" },
   { label: "School Labs (Classes 6–12)", url: "/classes" },
+  { label: "Teacher Assign Builder", url: "/classes/assign" },
   { label: "17 Guided Tracks", url: "/tracks" },
-  { label: "Scholar Pass & Plans", url: "/pricing" },
-  { label: "116+ Virtual Labs", url: "/#labs" },
   { label: "Global XP Leaderboard", url: "/leaderboard" },
+  { label: "Scholar Pass & Pricing", url: "/pricing" },
   { label: "Research & Blog", url: "/blog" },
+];
+
+const companyPolicyLinks = [
   { label: "About OpenLabs", url: "/about" },
+  { label: "Contact & Billing Help", url: "/contact" },
+  { label: "Refund & Delivery Policy", url: "/refund-policy" },
   { label: "Privacy Policy", url: "/privacy" },
   { label: "Terms of Service", url: "/terms" },
-  { label: "Refund & Cancellation Policy", url: "/refund-policy" },
-  { label: "Contact & Bug Report", url: "/contact" },
 ];
 
 export default function Footer() {
-  const pathname = usePathname();
+  const pathname = usePathname() || "";
   const { user } = useAuth();
-  const [mounted, setMounted] = useState(false);
+  const [isAdminHost, setIsAdminHost] = useState(false);
 
   useEffect(() => {
-    setMounted(true);
+    if (typeof window !== "undefined") {
+      setIsAdminHost(window.location.hostname.startsWith("admin."));
+    }
   }, []);
 
   const inAdmin = isAdminContext(pathname);
-  const isSubdomain = typeof window !== "undefined" && window.location.hostname.startsWith("admin.");
   const hasAdminOrModRole = user?.role === "admin" || user?.role === "moderator";
 
-  if (inAdmin || isSubdomain) {
+  if (inAdmin || isAdminHost) {
     if (pathname === "/403" || !hasAdminOrModRole) {
       return null;
     }
     return <AdminFooter />;
   }
 
-  // Hide footer on focused auth screens
+  // Hide footer on focused auth & partner embed screens
   if (pathname === "/login" || pathname === "/signup" || pathname.startsWith("/embed")) {
     return null;
   }
@@ -80,146 +81,175 @@ export default function Footer() {
 
   return (
     <footer className="border-t border-border bg-card/95 backdrop-blur-md text-foreground transition-colors">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-8 sm:pt-10 sm:pb-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-8 sm:pt-12 sm:pb-10">
         {!isPlanUser && (
-          <AdBanner format="responsive-leaderboard" showBadge className="mb-8" />
+          <AdBanner format="responsive-leaderboard" showBadge className="mb-10" />
         )}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-10 pb-12 border-b border-border/70">
-          {/* ─── COL 1: BRAND & MISSION (5 COLS) ─── */}
-          <div className="lg:col-span-5 space-y-4">
+
+        {/* Main 4-Column Directory */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-10 pb-10 border-b border-border/70">
+          {/* COL 1: BRAND & ACCESS SUMMARY (4 COLS) */}
+          <div className="sm:col-span-2 lg:col-span-4 space-y-4">
             <Link href="/" className="inline-flex items-center gap-3 group">
               <Image
                 src="/images/logo.png"
                 alt="OpenLabs logo"
-                width={36}
-                height={36}
+                width={38}
+                height={38}
                 className="w-9 h-9 rounded-xl object-contain shadow-xs group-hover:scale-105 transition-transform"
               />
-              <span className="text-xl font-black tracking-tight text-foreground">
-                OpenLabs
-              </span>
+              <div>
+                <span className="text-xl font-black tracking-tight text-foreground block leading-none">
+                  OpenLabs
+                </span>
+                <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                  Interactive STEM Cloud
+                </span>
+              </div>
             </Link>
 
             <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed max-w-sm">
-              Interactive virtual STEM laboratories for students and educators worldwide. Start with 10 free Starter Labs + 2 Daily Lab Cards every day — upgrade to Scholar Pass for unlimited labs, 0 ads, and 50 AI Tutor questions/day.
+              116+ browser-based virtual science and math laboratories. Start with 10 always-free Starter Labs + 2 Daily Lab Cards every day, or unlock unlimited access with Scholar Pass.
             </p>
 
-            <div className="pt-1 flex flex-wrap items-center gap-2.5">
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+            {/* Status & Plan Pills */}
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                <span>Simulation Cloud Active</span>
-              </div>
+                <span>116 Labs Operational</span>
+              </span>
               <Link
                 href="/pricing"
                 className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-primary/10 text-primary border border-primary/20 hover:bg-primary/15 transition-colors"
               >
                 <ShieldCheck size={12} />
                 <span>
-                  {isPlanUser ? "Scholar Pass • Ad-Free Active" : "2 Daily Free Cards • ₹19 Scholar Pass"}
+                  {isPlanUser ? "Scholar Pass • Ad-Free" : "2 Daily Cards • From ₹19"}
                 </span>
               </Link>
             </div>
 
-            {!isPlanUser && (
-              <div className="pt-1">
-                <Link
-                  href="/pricing"
-                  className="inline-flex items-center gap-1.5 text-xs font-bold text-primary hover:underline group"
-                >
-                  <span>View Scholar Pass &amp; go ad-free</span>
-                  <ArrowRight size={13} className="group-hover:translate-x-0.5 transition-transform" />
-                </Link>
-              </div>
-            )}
+            {/* Direct Support & Payment Notice */}
+            <div className="pt-1 flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
+              <a
+                href="mailto:support@openlabs.org.in"
+                className="inline-flex items-center gap-1.5 font-semibold hover:text-primary transition-colors"
+              >
+                <Mail size={13} className="text-primary" />
+                <span>support@openlabs.org.in</span>
+              </a>
+              <span className="inline-flex items-center gap-1.5 text-[11px]">
+                <CreditCard size={12} className="text-emerald-500" />
+                <span>Razorpay Verified</span>
+              </span>
+            </div>
           </div>
 
-          {/* ─── COL 2: STEM DISCIPLINES (4 COLS) ─── */}
-          <div className="lg:col-span-4 space-y-3.5">
+          {/* COL 2: STEM DISCIPLINES (3 COLS) */}
+          <div className="lg:col-span-3 space-y-3.5">
             <h3 className="text-xs font-black uppercase tracking-wider text-foreground flex items-center gap-1.5">
-              <Sparkles size={13} className="text-primary" />
-              <span>STEM Disciplines</span>
+              <Atom size={13} className="text-primary" />
+              <span>STEM Laboratories</span>
             </h3>
-            <ul className="space-y-2 text-xs">
+            <ul className="space-y-2">
               {disciplineLinks.map((item) => (
-                <li key={item.label}>
+                <li key={item.url}>
                   <Link
                     href={item.url}
-                    className="group inline-flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors font-medium"
+                    className="group flex items-center justify-between rounded-xl px-2.5 py-1.5 -mx-2.5 hover:bg-muted/60 transition-colors text-xs font-semibold text-muted-foreground hover:text-foreground"
                   >
-                    <item.icon size={13} className={`${item.color} group-hover:scale-110 transition-transform`} />
-                    <span className="group-hover:translate-x-0.5 transition-transform">{item.label}</span>
+                    <span className="inline-flex items-center gap-2.5">
+                      <span
+                        className={`w-6 h-6 rounded-lg ${item.bg} ${item.color} flex items-center justify-center group-hover:scale-105 transition-transform`}
+                      >
+                        <item.icon size={13} />
+                      </span>
+                      <span>{item.label}</span>
+                    </span>
+                    <span className="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded bg-muted text-muted-foreground group-hover:text-foreground">
+                      {item.count}
+                    </span>
                   </Link>
                 </li>
               ))}
             </ul>
           </div>
 
-          {/* ─── COL 3: PLATFORM & EXPLORE (3 COLS) ─── */}
+          {/* COL 3: LEARNING & PLATFORM (3 COLS) */}
           <div className="lg:col-span-3 space-y-3.5">
             <h3 className="text-xs font-black uppercase tracking-wider text-foreground flex items-center gap-1.5">
-              <Globe size={13} className="text-primary" />
-              <span>Platform & Hub</span>
+              <Compass size={13} className="text-primary" />
+              <span>Explore &amp; Curriculum</span>
             </h3>
             <ul className="space-y-2 text-xs">
-              {platformLinks.map((item) => (
-                <li key={item.label}>
+              {learningLinks.map((item) => (
+                <li key={item.url}>
                   <Link
                     href={item.url}
-                    className="inline-flex items-center gap-1.5 text-muted-foreground hover:text-primary transition-colors font-medium hover:translate-x-0.5 transition-transform"
+                    className="inline-flex items-center gap-1.5 text-muted-foreground hover:text-primary transition-colors font-medium group"
                   >
+                    <ArrowRight
+                      size={11}
+                      className="opacity-0 -ml-3 group-hover:opacity-100 group-hover:ml-0 transition-all text-primary"
+                    />
                     <span>{item.label}</span>
                   </Link>
                 </li>
               ))}
             </ul>
+          </div>
 
-            <div className="pt-2">
-              <a
-                href="mailto:support@openlabs.org.in"
-                className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-primary transition-colors font-semibold"
-              >
-                <Mail size={12} className="text-primary" />
-                <span>support@openlabs.org.in</span>
-              </a>
-            </div>
+          {/* COL 4: POLICIES & SUPPORT (2 COLS) */}
+          <div className="lg:col-span-2 space-y-3.5">
+            <h3 className="text-xs font-black uppercase tracking-wider text-foreground flex items-center gap-1.5">
+              <FileText size={13} className="text-primary" />
+              <span>Legal &amp; Support</span>
+            </h3>
+            <ul className="space-y-2 text-xs">
+              {companyPolicyLinks.map((item) => (
+                <li key={item.url}>
+                  <Link
+                    href={item.url}
+                    className="inline-flex items-center gap-1.5 text-muted-foreground hover:text-primary transition-colors font-medium group"
+                  >
+                    <ArrowRight
+                      size={11}
+                      className="opacity-0 -ml-3 group-hover:opacity-100 group-hover:ml-0 transition-all text-primary"
+                    />
+                    <span>{item.label}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
 
-        {/* ─── BOTTOM LEGAL & COPYRIGHT BAR ─── */}
+        {/* Bottom Copyright & Policy Bar */}
         <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-muted-foreground">
-          <p className="flex items-center gap-1">
-            <span>&copy; {currentYear} OpenLabs. Built for interactive science education.</span>
+          <p className="text-center sm:text-left">
+            &copy; {currentYear} OpenLabs (openlabs.org.in). Built for hands-on STEM education.
           </p>
 
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px] font-medium">
+          <nav aria-label="Footer legal links" className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-[11px] font-semibold">
             <Link href="/pricing" className="hover:text-foreground transition-colors">
               Pricing
             </Link>
-            <span>&bull;</span>
             <Link href="/about" className="hover:text-foreground transition-colors">
               About
             </Link>
-            <span>&bull;</span>
-            <Link href="/blog" className="hover:text-foreground transition-colors">
-              Publications
-            </Link>
-            <span>&bull;</span>
             <Link href="/privacy" className="hover:text-foreground transition-colors">
-              Privacy Policy
+              Privacy
             </Link>
-            <span>&bull;</span>
             <Link href="/terms" className="hover:text-foreground transition-colors">
-              Terms of Service
+              Terms
             </Link>
-            <span>&bull;</span>
             <Link href="/refund-policy" className="hover:text-foreground transition-colors">
               Refund Policy
             </Link>
-            <span>&bull;</span>
             <Link href="/contact" className="hover:text-foreground transition-colors">
               Support
             </Link>
-          </div>
+          </nav>
         </div>
       </div>
     </footer>

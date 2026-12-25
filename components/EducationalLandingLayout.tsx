@@ -1,23 +1,21 @@
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
 import Link from "next/link";
 import { EducationalContent } from "@/types/education";
 import SchemaMarkup from "./SchemaMarkup";
 import Breadcrumbs from "@/app/components/seo/Breadcrumbs";
 import EducationalGraphSection from "@/app/components/seo/EducationalGraphSection";
 import FormulaSection from "@/app/components/seo/FormulaSection";
-import { 
-  ChevronDown, 
-  ArrowRight, 
-  FlaskConical, 
-  Activity, 
-  Gauge, 
-  BookOpen, 
-  CheckCircle2, 
-  Info
+import FaqSection from "@/app/components/FaqSection";
+import {
+  ArrowRight,
+  FlaskConical,
+  Activity,
+  Gauge,
+  BookOpen,
+  CheckCircle2,
 } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
 
 interface Props {
   content: EducationalContent;
@@ -25,7 +23,6 @@ interface Props {
 }
 
 export default function EducationalLandingLayout({ content, launchUrl }: Props) {
-  const [openFaq, setOpenFaq] = useState<number | null>(null);
 
   const subjectSlug = content.subject.toLowerCase().replace(/\s+/g, "-");
 
@@ -57,10 +54,6 @@ export default function EducationalLandingLayout({ content, launchUrl }: Props) 
     "Observe system behavior under different conditions.",
     "Build intuition through guided experimentation."
   ];
-
-  const toggleFaq = (index: number) => {
-    setOpenFaq(openFaq === index ? null : index);
-  };
 
   return (
     <main className="min-h-screen text-foreground pb-20 pt-4 font-sans relative overflow-hidden bg-[radial-gradient(hsl(var(--border))_1.5px,transparent_1.5px)] bg-[size:24px_24px]">
@@ -190,42 +183,6 @@ export default function EducationalLandingLayout({ content, launchUrl }: Props) 
             <FormulaSection conceptId={content.slug} />
             <EducationalGraphSection conceptId={content.slug} subject={(subjectSlug === "computer-science" ? "computerScience" : subjectSlug) as any} />
 
-            {/* FAQs Accordion section */}
-            <div className="bg-card border border-border rounded-3xl p-6 md:p-8 shadow-md space-y-6">
-              <h2 className="text-xl md:text-2xl font-black text-foreground border-b border-border pb-2.5 flex items-center gap-2.5">
-                <Info className="h-5 w-5 text-indigo-500" /> Frequently Asked Questions
-              </h2>
-              <div className="space-y-4">
-                {content.faqs.map((faq, idx) => (
-                  <div key={idx} className="border border-border rounded-2xl bg-card overflow-hidden shadow-sm hover:shadow transition duration-200">
-                    <button
-                      onClick={() => toggleFaq(idx)}
-                      className="w-full px-6 py-4 text-left flex justify-between items-center hover:bg-muted/50 focus:outline-none"
-                    >
-                      <span className="font-extrabold text-foreground text-sm md:text-base">{faq.question}</span>
-                      <ChevronDown
-                        className={`w-5 h-5 text-muted-foreground transition-transform duration-300 ${openFaq === idx ? "rotate-180 text-indigo-600" : ""}`}
-                      />
-                    </button>
-                    <AnimatePresence>
-                      {openFaq === idx && (
-                        <motion.div
-                          initial={{ height: 0 }}
-                          animate={{ height: "auto" }}
-                          exit={{ height: 0 }}
-                          className="overflow-hidden"
-                        >
-                          <div className="px-6 pb-5 pt-1 text-muted-foreground text-xs md:text-sm font-medium border-t border-border leading-relaxed">
-                            {faq.answer}
-                          </div>
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
-                  </div>
-                ))}
-              </div>
-            </div>
-
           </div>
 
           {/* Right Sidebar details (Right side - lg:col-span-4) */}
@@ -289,6 +246,12 @@ export default function EducationalLandingLayout({ content, launchUrl }: Props) 
 
         </section>
 
+        <FaqSection
+          items={content.faqs}
+          description={`Technical and conceptual questions about ${content.title}.`}
+          accordionName={`edu-faq-${content.slug}`}
+          className="rounded-3xl border border-border/80"
+        />
       </div>
     </main>
   );

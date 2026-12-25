@@ -4,7 +4,6 @@ import Link from "next/link";
 import Image from "next/image";
 import {
   CheckCircle2,
-  ChevronDown,
   Sparkles,
   Beaker,
   GraduationCap,
@@ -14,12 +13,12 @@ import {
   ArrowRight,
   ShieldCheck,
   Zap,
-  HelpCircle,
   BookOpen,
   Calendar,
   Clock,
 } from "lucide-react";
 import Hero from "./components/Hero";
+import FaqSection from "./components/FaqSection";
 import ProfileSetupBannerClient from "../components/ProfileSetupBannerClient";
 import AnimatedCard from "../components/ui/AnimatedCard";
 import AdBanner from "./components/AdsterraBanner";
@@ -427,44 +426,7 @@ export default async function Home() {
       </div>
 
       {/* Frequently Asked Questions */}
-      <section id="faqs" className="py-12 sm:py-16 px-4 sm:px-6 lg:px-8 border-t border-border bg-card/30">
-        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-start">
-          <div className="lg:col-span-4 lg:sticky lg:top-24 space-y-2">
-            <div className="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-widest text-primary">
-              <HelpCircle size={13} />
-              <span>Everything Answered</span>
-            </div>
-            <h2 className="text-2xl sm:text-4xl font-black text-foreground tracking-tight">
-              Frequently Asked Questions
-            </h2>
-            <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-              Find answers to common questions about simulations, classroom usage, and browser compatibility.
-            </p>
-          </div>
-
-          <div className="lg:col-span-8 space-y-3">
-            {faqsData.map((faq, index) => (
-              <details
-                key={index}
-                name="home-faq"
-                className="group rounded-2xl bg-card border border-border/80 shadow-xs overflow-hidden open:border-primary/40 open:shadow-sm transition-all duration-200"
-              >
-                <summary className="flex items-center justify-between px-5 py-4 cursor-pointer list-none select-none outline-none">
-                  <span className="font-bold text-foreground text-xs sm:text-sm group-hover:text-primary transition-colors pr-4">
-                    {faq.q}
-                  </span>
-                  <span className="flex-shrink-0 w-7 h-7 rounded-full bg-muted border border-border flex items-center justify-center group-open:bg-primary/10 group-open:border-primary/20 transition-colors">
-                    <ChevronDown className="w-3.5 h-3.5 text-muted-foreground group-open:text-primary group-open:rotate-180 transition-transform duration-200" />
-                  </span>
-                </summary>
-                <div className="px-5 pb-4 text-xs sm:text-sm text-muted-foreground leading-relaxed border-t border-border/60 pt-3">
-                  <p>{faq.a}</p>
-                </div>
-              </details>
-            ))}
-          </div>
-        </div>
-      </section>
+      <FaqSection items={faqsData} id="faqs" accordionName="home-faq" />
 
       {/* Adsterra Native Recommendations Banner */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 border-t border-border/50">
