@@ -310,7 +310,7 @@ export default function PricingPage() {
           <Breadcrumbs items={[{ name: "Scholar Pass & Pricing", url: "/pricing" }]} />
 
           {/* Hero Section */}
-          <header className="text-center max-w-3xl mx-auto space-y-4">
+          <header className="text-center max-w-6xl mx-auto space-y-4">
             <div className="inline-flex items-center gap-2 rounded-full bg-primary/10 px-3.5 py-1 text-[11px] font-black uppercase tracking-wider text-primary border border-primary/20 shadow-xs">
               <Sparkles className="w-3.5 h-3.5" />
               <span>Transparent Student Pricing &bull; Instant Access</span>
