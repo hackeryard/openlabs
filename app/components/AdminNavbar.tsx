@@ -23,6 +23,7 @@ import {
   Megaphone,
   Building2,
   Crown,
+  CreditCard,
   PlusCircle,
   SlidersHorizontal,
 } from "lucide-react";
@@ -49,6 +50,12 @@ const primaryNavItems: AdminNavItem[] = [
 ];
 
 const manageNavItems: AdminNavItem[] = [
+  {
+    label: "Payment Ledger",
+    href: "/admin/payments",
+    icon: CreditCard,
+    description: "Razorpay orders, failures & recovery",
+  },
   {
     label: "Contact Inquiries",
     href: "/admin/contacts",

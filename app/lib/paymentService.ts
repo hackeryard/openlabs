@@ -152,6 +152,42 @@ export async function recordOrderCreated(params: {
 }
 
 /**
+ * Logs pre-order Razorpay gateway errors (e.g. Access Denied / Auth failure / upstream 5xx)
+ * to both ErrorLog and AnalyticsEvent before a razorpayOrderId exists.
+ */
+export async function recordCreateOrderFailure(params: {
+  userId?: string | null;
+  planId?: string;
+  amountPaise?: number;
+  statusCode?: number;
+  message: string;
+  detail?: any;
+}) {
+  const {
+    userId = null,
+    planId = "unknown",
+    amountPaise = 0,
+    statusCode = 500,
+    message,
+    detail = null,
+  } = params;
+
+  await safeRecordAnalytics(
+    "payment_create_order_failed",
+    userId || "unknown",
+    "pre_order",
+    { planId, amountPaise, statusCode, message },
+    amountPaise ? Math.round(amountPaise / 100) : null
+  );
+
+  await safeRecordError(
+    `[Razorpay create-order HTTP ${statusCode}] plan=${planId}: ${message}`,
+    userId,
+    detail ? JSON.stringify(detail) : undefined
+  );
+}
+
+/**
  * Appends a payment lifecycle event (modal opened, dismissed, failure, verify error, webhook)
  * without ever downgrading an already "paid" or "refunded" transaction.
  */
