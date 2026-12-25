@@ -469,7 +469,7 @@ export default function PricingPage() {
                 href="/tracks"
                 className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-primary hover:underline shrink-0"
               >
-                <span>Explore all 18 Curriculum Tracks</span>
+                <span>Explore all 17 Curriculum Tracks</span>
                 <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
@@ -526,6 +526,15 @@ export default function PricingPage() {
                 <p className="text-sm text-muted-foreground leading-relaxed">
                   Everything you need to know about Free Starter Labs, 2 Daily Lab Trial Cards, the ₹19 first-month Scholar Pass offer, and Razorpay security.
                 </p>
+                <div className="flex flex-wrap gap-3 text-xs font-bold">
+                  <Link href="/refund-policy" className="text-primary hover:underline">
+                    Refund &amp; Delivery Policy
+                  </Link>
+                  <span className="text-muted-foreground">&bull;</span>
+                  <Link href="/terms" className="text-primary hover:underline">
+                    Terms of Service
+                  </Link>
+                </div>
                 <div>
                   <Link
                     href="/contact"

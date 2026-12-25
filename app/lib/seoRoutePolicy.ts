@@ -46,6 +46,7 @@ export const CORE_PUBLIC_PAGES: string[] = [
   "/contact",
   "/privacy",
   "/terms",
+  "/refund-policy",
 ];
 
 export const CORE_PUBLIC_ROUTES = CORE_PUBLIC_PAGES;

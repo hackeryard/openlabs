@@ -39,7 +39,7 @@ export const metadata: Metadata = {
 };
 
 export default function PrivacyPolicyPage() {
-  const lastUpdated = "October 20, 2026";
+  const lastUpdated = "December 25, 2026";
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -199,6 +199,15 @@ export default function PrivacyPolicyPage() {
               </h3>
               <p className="text-muted-foreground text-xs leading-relaxed">
                 When you contact support, submit lab feedback, or request new simulation topics, we record your message, star rating, and provided contact information to troubleshoot and improve our curriculums.
+              </p>
+            </div>
+            <div className="p-4 rounded-xl border border-border/70 bg-muted/30 space-y-2 md:col-span-2">
+              <h3 className="font-bold text-foreground flex items-center gap-2">
+                <ShieldCheck size={16} className="text-primary" />
+                Payment &amp; Billing Records (Razorpay Standard Checkout)
+              </h3>
+              <p className="text-muted-foreground text-xs leading-relaxed">
+                Scholar Pass payments are processed securely by Razorpay under PCI-DSS compliance. OpenLabs never collects or stores your debit/credit card numbers, CVVs, or UPI PINs; we store only Razorpay order/payment IDs, selected plan identifiers, timestamps, and verification statuses for receipts, troubleshooting, and automated payment recovery.
               </p>
             </div>
           </div>

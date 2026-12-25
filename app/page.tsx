@@ -48,13 +48,13 @@ export const metadata: Metadata = {
     title: "OpenLabs - 116+ Interactive Virtual STEM Labs & Simulations",
     description:
       "Explore 116+ interactive virtual labs across Physics, Chemistry, Biology, Mathematics, and Computer Science — 10 Free Starter Labs + 2 Daily Trial Cards every day.",
-    url: "https://openlabs.co.in",
+    url: "https://www.openlabs.org.in",
     siteName: "OpenLabs",
     locale: "en_US",
     type: "website",
     images: [
       {
-        url: "https://openlabs.co.in/og-home.png",
+        url: "https://www.openlabs.org.in/images/og-image.svg",
         width: 1200,
         height: 630,
         alt: "OpenLabs - Interactive Science & STEM Simulations",

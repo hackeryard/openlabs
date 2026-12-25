@@ -38,7 +38,7 @@ const disciplineLinks = [
 
 const platformLinks = [
   { label: "School Labs (Classes 6–12)", url: "/classes" },
-  { label: "18 Guided Tracks", url: "/tracks" },
+  { label: "17 Guided Tracks", url: "/tracks" },
   { label: "Scholar Pass & Plans", url: "/pricing" },
   { label: "116+ Virtual Labs", url: "/#labs" },
   { label: "Global XP Leaderboard", url: "/leaderboard" },
@@ -46,6 +46,7 @@ const platformLinks = [
   { label: "About OpenLabs", url: "/about" },
   { label: "Privacy Policy", url: "/privacy" },
   { label: "Terms of Service", url: "/terms" },
+  { label: "Refund & Cancellation Policy", url: "/refund-policy" },
   { label: "Contact & Bug Report", url: "/contact" },
 ];
 
@@ -209,6 +210,10 @@ export default function Footer() {
             <span>&bull;</span>
             <Link href="/terms" className="hover:text-foreground transition-colors">
               Terms of Service
+            </Link>
+            <span>&bull;</span>
+            <Link href="/refund-policy" className="hover:text-foreground transition-colors">
+              Refund Policy
             </Link>
             <span>&bull;</span>
             <Link href="/contact" className="hover:text-foreground transition-colors">

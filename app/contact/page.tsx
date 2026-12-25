@@ -55,9 +55,9 @@ export const metadata: Metadata = {
 const contactInfo = [
   {
     icon: Mail,
-    title: "Direct Email Support",
+    title: "Direct Email & Billing Support",
     detail: "support@openlabs.org.in",
-    subtitle: "We respond within 24 business hours",
+    subtitle: "24h response SLA — include Order ID from /pricing for payment help",
     gradient: "from-blue-500/10 via-cyan-500/5 to-transparent",
     iconColor: "text-blue-600 dark:text-blue-400",
     bg: "bg-blue-500/10 border-blue-500/20",

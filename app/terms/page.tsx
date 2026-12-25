@@ -36,7 +36,7 @@ export const metadata: Metadata = {
 };
 
 export default function TermsOfServicePage() {
-  const lastUpdated = "October 20, 2026";
+  const lastUpdated = "December 25, 2026";
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -157,22 +157,41 @@ export default function TermsOfServicePage() {
           </p>
         </section>
 
-        {/* Section 5: Limitation of Liability */}
+        {/* Section 5: Scholar Pass Subscriptions, Digital Delivery & Refunds */}
+        <section className="rounded-2xl border border-border bg-card p-6 sm:p-8 space-y-3 shadow-xs">
+          <div className="flex items-center gap-2.5 text-foreground font-black text-lg">
+            <FileText className="text-primary h-5 w-5" />
+            <h2>5. Scholar Pass Subscriptions, Digital Delivery &amp; Refunds</h2>
+          </div>
+          <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
+            OpenLabs offers optional paid <strong>Scholar Pass</strong> plans (Monthly ₹19 introductory / ₹49 standard, Semester ₹199, Annual ₹349) processed securely via Razorpay Standard Checkout alongside our Free Tier (10 always-free Starter Labs + 2 Daily Trial Cards/day). Scholar Pass access activates digitally within seconds upon server-side payment verification (no physical goods shipped). One-time passes do not auto-renew. Full cancellation rules and 7-day refund eligibility are detailed in our{" "}
+            <Link href="/refund-policy" className="text-primary hover:underline font-semibold">
+              Refund, Cancellation &amp; Digital Delivery Policy
+            </Link>{" "}
+            and{" "}
+            <Link href="/pricing" className="text-primary hover:underline font-semibold">
+              Scholar Pass Pricing
+            </Link>
+            .
+          </p>
+        </section>
+
+        {/* Section 6: Limitation of Liability */}
         <section className="rounded-2xl border border-border bg-card p-6 sm:p-8 space-y-3 shadow-xs">
           <div className="flex items-center gap-2.5 text-foreground font-black text-lg">
             <Scale className="text-primary h-5 w-5" />
-            <h2>5. Disclaimer of Warranties & Limitation of Liability</h2>
+            <h2>6. Disclaimer of Warranties & Limitation of Liability</h2>
           </div>
           <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
             OpenLabs is provided on an &quot;AS IS&quot; and &quot;AS AVAILABLE&quot; basis without warranties of any kind, whether express or implied. In no event shall OpenLabs or its contributors be liable for any direct, indirect, incidental, or consequential damages resulting from your use of or inability to access the platform.
           </p>
         </section>
 
-        {/* Section 6: Contact Information */}
+        {/* Section 7: Contact Information */}
         <section className="rounded-2xl border border-border bg-card p-6 sm:p-8 space-y-4 shadow-xs">
           <div className="flex items-center gap-2.5 text-foreground font-black text-lg">
             <Mail className="text-primary h-5 w-5" />
-            <h2>6. Legal Inquiries & Contact</h2>
+            <h2>7. Legal Inquiries & Contact</h2>
           </div>
           <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
             For questions regarding these Terms of Service, institutional partnerships, or licensing inquiries, please contact our team:
