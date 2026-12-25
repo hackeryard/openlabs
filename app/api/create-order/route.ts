@@ -7,10 +7,15 @@ import { getEffectivePlanPricing, getPlanById } from "@/app/lib/subscriptionPlan
 import { getRazorpayClient, RazorpayConfigError } from "@/app/lib/razorpay";
 import {
   reconcileOrderWithRazorpay,
+  recordCreateOrderFailure,
   recordOrderCreated,
 } from "@/app/lib/paymentService";
 
 export async function POST(req: Request) {
+  let logUserId: string | null = null;
+  let logPlanId: string | undefined;
+  let logAmountPaise = 0;
+
   try {
     const session = await verifySession(req, { checkDb: true });
     if (!session.authorized || !session.userId) {
@@ -19,6 +24,7 @@ export async function POST(req: Request) {
         { status: session.status || 401 }
       );
     }
+    logUserId = session.userId;
 
     let body: any = {};
     try {
@@ -48,6 +54,8 @@ export async function POST(req: Request) {
     const finalAmountPaise = effectivePricing.amountPaise;
     const finalCurrency = plan.currency;
     const resolvedPlanId = plan.id;
+    logPlanId = resolvedPlanId;
+    logAmountPaise = finalAmountPaise;
 
     if (finalAmountPaise < 100) {
       return NextResponse.json(
@@ -151,7 +159,24 @@ export async function POST(req: Request) {
       planId: resolvedPlanId,
     });
   } catch (err: any) {
-    if (err instanceof RazorpayConfigError || err?.statusCode === 401) {
+    const errMsg =
+      err?.error?.description || err?.message || "Failed to create payment order";
+    const statusCode =
+      err instanceof RazorpayConfigError || err?.statusCode === 401 ? 401 : 500;
+
+    try {
+      await connectDB();
+      await recordCreateOrderFailure({
+        userId: logUserId,
+        planId: logPlanId,
+        amountPaise: logAmountPaise,
+        statusCode: err?.statusCode || statusCode,
+        message: errMsg,
+        detail: err?.error || null,
+      });
+    } catch {}
+
+    if (statusCode === 401) {
       return NextResponse.json(
         { error: err?.error?.description || err?.message || "Razorpay authentication failed" },
         { status: 401 }

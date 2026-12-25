@@ -557,6 +557,8 @@ async function runTests() {
 
     assert.strictEqual(createOrderContent.indexOf("await connectDB()") < createOrderContent.indexOf("razorpay.orders.create"), true);
     assert.strictEqual(createOrderContent.includes("reconcileOrderWithRazorpay"), true);
+    assert.strictEqual(createOrderContent.includes("recordCreateOrderFailure"), true);
+    assert.strictEqual(fs.existsSync("app/admin/payments/page.tsx"), true);
     assert.strictEqual(paymentService.includes("findOneAndUpdate"), true);
     assert.strictEqual(paymentService.includes("fetchPayments"), true);
     assert.strictEqual(paymentService.includes("AnalyticsEvent"), true);

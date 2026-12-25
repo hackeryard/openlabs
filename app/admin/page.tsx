@@ -874,13 +874,22 @@ export default function AdminPortalHomePage() {
               </div>
             </div>
 
-            <Link
-              href={getRoute("/admin/users?sub=active")}
-              className="inline-flex items-center justify-between w-full py-2.5 px-3 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 text-xs font-bold text-amber-600 dark:text-amber-400 transition group"
-            >
-              <span>Manage Paid Scholars</span>
-              <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
-            </Link>
+            <div className="grid grid-cols-2 gap-2">
+              <Link
+                href={getRoute("/admin/users?sub=active")}
+                className="inline-flex items-center justify-between py-2.5 px-3 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 text-xs font-bold text-amber-600 dark:text-amber-400 transition group"
+              >
+                <span>Paid Scholars</span>
+                <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+              </Link>
+              <Link
+                href={getRoute("/admin/payments")}
+                className="inline-flex items-center justify-between py-2.5 px-3 rounded-xl bg-muted/60 hover:bg-accent border border-border/70 text-xs font-bold text-foreground transition group"
+              >
+                <span>Order Ledger</span>
+                <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+              </Link>
+            </div>
           </div>
         </div>
 
