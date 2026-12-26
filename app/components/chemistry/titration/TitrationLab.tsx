@@ -9,9 +9,11 @@ import type { TitrationParams, IndicatorType } from "./engine";
 import { calculatePH, calculatePotential, getIndicatorColor } from "./engine";
 import { useLab } from "@/app/hooks/useXP";
 import { useDailyChallenge } from "@/app/hooks/useDailyChallenge";
+import { useChat } from "@/app/components/ChatContext";
 import { Beaker } from "lucide-react";
 
 export default function TitrationLab() {
+  const { setExperimentData, updateTelemetry } = useChat();
   const { completeExperiment, xpResult } = useLab("chemistry/titration", "chemistry", "simulation");
   const { challenge, validateChallenge, result: challengeResult } = useDailyChallenge("chemistry/titration");
 
@@ -138,6 +140,56 @@ export default function TitrationLab() {
       : calculatePH(params, volumeAdded);
     return getIndicatorColor(indicator, value, params.type, volumeAdded, eqVolume);
   }, [indicator, params, volumeAdded, eqVolume]);
+
+  useEffect(() => {
+    setExperimentData({
+      title: "Virtual Acid-Base & Redox Titration Lab",
+      theory:
+        "Volumetric equivalence occurs when equivalents of titrant added match equivalents of analyte (M₁V₁n₁ = M₂V₂n₂), marked by a steep inflection in pH or electrode potential.",
+    });
+  }, [setExperimentData]);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      const isRedox = params.type === "redox";
+      const currentReading = isRedox
+        ? calculatePotential(params, volumeAdded)
+        : calculatePH(params, volumeAdded);
+
+      updateTelemetry({
+        titrationType: params.type,
+        indicator,
+        titrantMolarityM: params.titrantConcentration,
+        analyteVolumeMl: params.analyteVolume,
+        volumeAddedMl: Number(volumeAdded.toFixed(2)),
+        currentReading: Number(currentReading.toFixed(2)),
+        readingUnit: isRedox ? "V" : "pH",
+        flaskColor: currentColor,
+        dataPointsRecorded: data.length,
+        equivalenceReached: hasDetectedEqRef.current,
+        practiceModeUnknownMolarity: practiceMode,
+        ...(practiceMode
+          ? {
+              note: "Practice mode active: analyte concentration is hidden — coach using curve steepness and burette volume only.",
+            }
+          : {
+              analyteMolarityM: params.analyteConcentration,
+              theoreticalEquivalenceMl: Number(eqVolume.toFixed(2)),
+              overshotEquivalence: volumeAdded > eqVolume + 0.5,
+            }),
+      });
+    }, 350);
+    return () => window.clearTimeout(timer);
+  }, [
+    currentColor,
+    data.length,
+    eqVolume,
+    indicator,
+    params,
+    practiceMode,
+    updateTelemetry,
+    volumeAdded,
+  ]);
 
   return (
     <div className="flex flex-col min-h-full lg:h-full w-full overflow-y-auto lg:overflow-hidden bg-background">

@@ -22,6 +22,7 @@ function requireTs(relativePath) {
     compilerOptions: {
       module: ts.ModuleKind.CommonJS,
       target: ts.ScriptTarget.ES2020,
+      jsx: ts.JsxEmit.ReactJSX,
       esModuleInterop: true,
     },
     fileName: absPath,
@@ -667,6 +668,19 @@ async function runTests() {
     assert.strictEqual(createOrderContent.includes("normalizeCurrencyCode"), true);
     assert.strictEqual(verifyPaymentContent.includes("getValidPlanSubunitAmounts"), true);
     assert.strictEqual(paymentServiceContent.includes("getValidPlanSubunitAmounts"), true);
+  });
+
+  it("Forwards live simulation telemetry from ChatContext -> OpenLabsAI -> /api/chat with Socratic coaching guardrails", () => {
+    const { serializeContextField } = requireTs("../app/components/ChatContext.tsx");
+    assert.strictEqual(serializeContextField({ voltage: 12, fuseBlown: false }), '{"voltage":12,"fuseBlown":false}');
+    assert.strictEqual(serializeContextField("x".repeat(2000), 100).length, 100);
+
+    const aiClientContent = fs.readFileSync("app/components/OpenLabsAI.tsx", "utf8");
+    const chatApiContent = fs.readFileSync("app/api/chat/route.ts", "utf8");
+    assert.strictEqual(aiClientContent.includes("liveTelemetry"), true);
+    assert.strictEqual(aiClientContent.includes("experimentData?.extraContext"), true);
+    assert.strictEqual(chatApiContent.includes("LIVE SIMULATION TELEMETRY"), true);
+    assert.strictEqual(chatApiContent.includes("SOCRATIC COACHING"), true);
   });
 
   console.log("\nSuite 9: Hybrid Free Starter Labs & 2 Daily Trial Cards (Zero Rollover)");

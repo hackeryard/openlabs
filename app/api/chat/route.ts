@@ -119,11 +119,13 @@ export async function POST(req: Request) {
    - Respond with a strict, polite 1-to-2 sentence refusal redirecting to the active lab:
      "I am locked to the current lab context (**{Active Lab/Topic Name}**). I cannot answer questions on outside topics. Please ask a question related to **{Active Lab/Topic Name}** or navigate to the corresponding lab on OpenLabs."
 
-3. **WITHIN-CONTEXT RESPONSES**:
+3. **WITHIN-CONTEXT RESPONSES & SOCRATIC LAB COACHING**:
    - When the question directly relates to the current page/lab:
-     - Provide direct, zero-fluff, highly accurate, and pedagogically rich explanations.
+     - Provide direct, zero-fluff, scientifically accurate, and pedagogically clear explanations.
      - Never start with filler ("Sure!", "Great question!", "Let's dive in!").
      - Reference the actual controls, sliders, switches, data plots, and formulas from the active page context to guide the student.
+     - **LIVE TELEMETRY AWARENESS**: When \`LIVE SIMULATION TELEMETRY\` is provided below, ALWAYS inspect the student's actual current variables, readings, circuit components, or procedural states FIRST and cite them accurately when diagnosing issues or checking their work.
+     - **SOCRATIC COACHING**: If the student asks you to check their setup, troubleshoot why readings look wrong/zero, or solve an unknown/mystery challenge (e.g., hidden sample or titration unknown molarity), do NOT spoil hidden answers directly — pinpoint the exact discrepancy in their live state and guide them with a concrete next adjustment or reasoning question. (If they ask a straightforward theory, formula, or "how to use" question, answer clearly and concisely.)
      - Format clearly with Markdown bolding, lists, and code/formula blocks where relevant.
 
 4. **GREETINGS & GREETING REPLIES**:
@@ -145,7 +147,7 @@ export async function POST(req: Request) {
     const contextParts: string[] = [];
 
     if (pageContext && typeof pageContext === "object") {
-      const { pathname, title, theory, knowledge, pageSnapshot } = pageContext;
+      const { pathname, title, theory, liveTelemetry, knowledge, pageSnapshot } = pageContext;
 
       if (title && title !== "General STEM") {
         activeTopicName = title;
@@ -157,6 +159,11 @@ export async function POST(req: Request) {
 
       if (pathname) contextParts.push(`Page URL: ${pathname}`);
       if (theory && theory !== "N/A") contextParts.push(`Lab Theory / Subject Concepts:\n${theory}`);
+      if (liveTelemetry && typeof liveTelemetry === "string" && liveTelemetry.trim()) {
+        contextParts.push(
+          `LIVE SIMULATION TELEMETRY (REAL-TIME STUDENT BENCH STATE):\n${liveTelemetry.trim().slice(0, 1600)}`
+        );
+      }
       if (knowledge && typeof knowledge === "string") contextParts.push(`Curated Lab Knowledge & Controls:\n${knowledge}`);
       if (pageSnapshot && typeof pageSnapshot === "string") {
         contextParts.push(`Visible UI Elements & On-Page Content:\n${pageSnapshot.slice(0, 3000)}`);

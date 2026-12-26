@@ -239,12 +239,33 @@ export default function SchoolLabShell({
   };
 
   useEffect(() => {
+    const paramPairs = Object.entries(challengeParams)
+      .filter(([, v]) => v !== undefined)
+      .map(([k, v]) => `${k}=${String(v)}`)
+      .join(", ");
+
     setExperimentData({
       title: `${title} (Class ${activeClass})`,
       theory: adapted.explanation,
-      extraContext: `Subject: ${subject}, Class: ${activeClass}, Topic: ${topic}. Focus: ${adapted.focusSummary}`,
+      extraContext: `Subject: ${subject}, Class: ${activeClass}, Topic: ${topic}, Tab: ${activeTab}, Quiz: ${
+        quizSubmitted ? `${quizScore}/${adapted.quiz.length}` : "not submitted"
+      }, JournalWritten: ${Boolean(journalObservations.trim())}. Focus: ${adapted.focusSummary}${
+        paramPairs ? `. LiveParams: ${paramPairs}` : ""
+      }`,
     });
-  }, [activeClass, adapted, setExperimentData, subject, title, topic]);
+  }, [
+    activeClass,
+    activeTab,
+    adapted,
+    challengeParams,
+    journalObservations,
+    quizScore,
+    quizSubmitted,
+    setExperimentData,
+    subject,
+    title,
+    topic,
+  ]);
 
   const handleClassSwitch = (cls: SchoolClassLevel) => {
     setActiveClass(cls);
