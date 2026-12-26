@@ -12,6 +12,8 @@ import {
   ChevronUp,
 } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
+import { useCurrency } from "@/app/components/CurrencyProvider";
+import CurrencySelector from "@/app/components/CurrencySelector";
 import SubscriptionCheckoutGrid from "@/app/components/SubscriptionCheckoutGrid";
 import PaymentHistoryPanel from "@/app/components/PaymentHistoryPanel";
 import { getLabById } from "@/app/lib/labs";
@@ -24,6 +26,7 @@ import {
 
 export default function PricingClient() {
   const { user } = useAuth();
+  const { summary, currencyCode } = useCurrency();
   const [showStarters, setShowStarters] = useState(false);
 
   const isSubscribed = hasActiveSubscription(user);
@@ -88,6 +91,14 @@ export default function PricingClient() {
         </section>
       )}
 
+      {/* Currency Switcher Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border/80 bg-card/90 backdrop-blur-sm px-4 py-3 shadow-xs">
+        <p className="text-xs text-muted-foreground font-medium">
+          Showing localized <strong className="text-foreground">{currencyCode}</strong> pricing for your region &amp; Razorpay Checkout:
+        </p>
+        <CurrencySelector />
+      </div>
+
       {/* Main 4-Column Pricing & Razorpay Checkout Showcase */}
       <section aria-label="Scholar Pass Membership Plans">
         <SubscriptionCheckoutGrid showFreeCard />
@@ -102,7 +113,7 @@ export default function PricingClient() {
           <div className="flex items-center gap-2 text-xs sm:text-sm font-black text-foreground">
             <Sparkles className="w-4 h-4 text-emerald-500 shrink-0" />
             <span>
-              10 Always-Free Starter Labs (Unlimited at ₹0 — Never Uses Daily Cards)
+              10 Always-Free Starter Labs (Unlimited at {summary.zero} — Never Uses Daily Cards)
             </span>
           </div>
           <button

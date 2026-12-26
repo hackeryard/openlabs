@@ -25,7 +25,7 @@ import {
 } from "lucide-react";
 
 export default function OhmsLawLab() {
-  const { setExperimentData } = useChat();
+  const { setExperimentData, updateTelemetry } = useChat();
   const { completeExperiment } = useLab("physics/ohmslaw", "physics", "simulation");
 
   const emptyState: CircuitState = { nodes: {}, components: {} };
@@ -260,6 +260,58 @@ export default function OhmsLawLab() {
       setHasCompleted(true);
     }
   }, [globalStats.totalPower, completeExperiment, hasCompleted]);
+
+  // Debounced live circuit telemetry sync for state-aware Socratic AI coaching
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      const comps = Object.values(circuit.components || {});
+      const openSwitches = comps.filter((c) => c.type === "switch" && c.isOpen).length;
+      const blownFuses = comps.filter((c) => c.type === "fuse" && c.isOpen).length;
+      const resistorValues = comps
+        .filter((c) => c.type === "resistor" || c.type === "bulb" || c.type === "potentiometer")
+        .map((c) => `${c.type}:${c.value}ohm`)
+        .slice(0, 6);
+
+      const probeDeltaV =
+        probeRedNodeId &&
+        probeBlackNodeId &&
+        solverResult.nodeVoltages?.[probeRedNodeId] !== undefined &&
+        solverResult.nodeVoltages?.[probeBlackNodeId] !== undefined
+          ? (
+              solverResult.nodeVoltages[probeRedNodeId] -
+              solverResult.nodeVoltages[probeBlackNodeId]
+            ).toFixed(2)
+          : null;
+
+      updateTelemetry({
+        componentCount: comps.length,
+        nodeCount: Object.keys(circuit.nodes || {}).length,
+        totalBatteryEmfV: Number(globalStats.totalEmf.toFixed(2)),
+        totalSourceCurrentA: Number(globalStats.totalCurrent.toFixed(3)),
+        equivalentResistanceOhm: Number(globalStats.totalResistance.toFixed(2)),
+        totalPowerW: Number(globalStats.totalPower.toFixed(2)),
+        openSwitches,
+        blownFuses,
+        resistorLoadSummary: resistorValues,
+        multimeterOpen: isMultimeterOpen,
+        multimeterDeltaV: probeDeltaV,
+        viSweepPoints: sweepResults.length,
+      });
+    }, 450);
+    return () => window.clearTimeout(timer);
+  }, [
+    circuit,
+    globalStats.totalCurrent,
+    globalStats.totalEmf,
+    globalStats.totalPower,
+    globalStats.totalResistance,
+    isMultimeterOpen,
+    probeBlackNodeId,
+    probeRedNodeId,
+    solverResult.nodeVoltages,
+    sweepResults.length,
+    updateTelemetry,
+  ]);
 
   const handleAddComponent = (compData: Omit<CircuitComponent, 'id'>) => {
     const id = `comp_${Date.now()}_${Math.random().toString(36).substr(2, 5)}`;

@@ -3,7 +3,12 @@ import ErrorLog from "@/app/models/ErrorLog";
 import PaymentTransaction from "@/app/models/PaymentTransaction";
 import User from "@/app/models/User";
 import { getRazorpayClient } from "@/app/lib/razorpay";
-import { getPlanById, SubscriptionPlan } from "@/app/lib/subscriptionPlans";
+import {
+  getPlanById,
+  getValidPlanSubunitAmounts,
+  SubscriptionPlan,
+} from "@/app/lib/subscriptionPlans";
+import { formatSubunits } from "@/app/lib/currency";
 
 export type PaymentVerificationSource =
   | "checkout_verify"
@@ -126,7 +131,7 @@ export async function recordOrderCreated(params: {
             $each: [
               {
                 type: "order_created",
-                message: `Order created for ${plan.name} (₹${Math.round(amountPaise / 100)})`,
+                message: `Order created for ${plan.name} (${formatSubunits(amountPaise, currency)})`,
                 source: "server",
                 metadata: { planId: plan.id, amountPaise, currency, introOfferApplied },
                 timestamp: new Date(),
@@ -360,11 +365,8 @@ export async function activateSubscriptionForOrder(params: {
     };
   }
 
-  const validAmounts = new Set<number>([resolvedPlan.amountPaise]);
-  if (typeof resolvedPlan.offerAmountPaise === "number") {
-    validAmounts.add(resolvedPlan.offerAmountPaise);
-  }
-  if (!validAmounts.has(amountPaise)) {
+  const validAmounts = getValidPlanSubunitAmounts(resolvedPlan, currency);
+  if (!validAmounts.includes(amountPaise)) {
     return {
       success: false,
       error: "Payment order amount does not match plan pricing",

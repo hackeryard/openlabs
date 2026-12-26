@@ -3,7 +3,7 @@ import { verifySession } from "@/app/lib/auth/verifySession";
 import { connectDB } from "@/app/lib/mongodb";
 import User from "@/app/models/User";
 import PaymentTransaction from "@/app/models/PaymentTransaction";
-import { getPlanById } from "@/app/lib/subscriptionPlans";
+import { getPlanById, getValidPlanSubunitAmounts } from "@/app/lib/subscriptionPlans";
 import { RazorpayConfigError, verifyRazorpaySignature } from "@/app/lib/razorpay";
 import {
   activateSubscriptionForOrder,
@@ -151,11 +151,11 @@ export async function POST(req: Request) {
       );
     }
 
-    const validAmounts = new Set<number>([resolvedPlan.amountPaise]);
-    if (typeof resolvedPlan.offerAmountPaise === "number") {
-      validAmounts.add(resolvedPlan.offerAmountPaise);
-    }
-    if (!validAmounts.has(Number(orderRecord.amountPaise))) {
+    const validAmounts = getValidPlanSubunitAmounts(
+      resolvedPlan,
+      orderRecord.currency || "INR"
+    );
+    if (!validAmounts.includes(Number(orderRecord.amountPaise))) {
       return NextResponse.json(
         { error: "Payment order amount does not match plan pricing" },
         { status: 400 }

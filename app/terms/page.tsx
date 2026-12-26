@@ -12,6 +12,7 @@ import {
   GraduationCap,
   Atom,
 } from "lucide-react";
+import { LocalizedText } from "@/app/components/LocalizedCopy";
 
 export const revalidate = 86400; // 24 hours ISR Edge CDN cache
 
@@ -164,7 +165,7 @@ export default function TermsOfServicePage() {
             <h2>5. Scholar Pass Subscriptions, Digital Delivery &amp; Refunds</h2>
           </div>
           <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-            OpenLabs offers optional paid <strong>Scholar Pass</strong> plans (Monthly ₹19 introductory / ₹49 standard, Semester ₹199, Annual ₹349) processed securely via Razorpay Standard Checkout alongside our Free Tier (10 always-free Starter Labs + 2 Daily Trial Cards/day). Scholar Pass access activates digitally within seconds upon server-side payment verification (no physical goods shipped). One-time passes do not auto-renew. Full cancellation rules and 7-day refund eligibility are detailed in our{" "}
+            OpenLabs offers optional paid <strong>Scholar Pass</strong> plans (<LocalizedText text="Monthly ₹19 introductory / ₹49 standard, Semester ₹199, Annual ₹349" />) processed securely via Razorpay Standard Checkout alongside our Free Tier (10 always-free Starter Labs + 2 Daily Trial Cards/day). Scholar Pass access activates digitally within seconds upon server-side payment verification (no physical goods shipped). One-time passes do not auto-renew. Full cancellation rules and 7-day refund eligibility are detailed in our{" "}
             <Link href="/refund-policy" className="text-primary hover:underline font-semibold">
               Refund, Cancellation &amp; Digital Delivery Policy
             </Link>{" "}

@@ -21,6 +21,7 @@ import {
   X,
 } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
+import { useCurrency } from "./CurrencyProvider";
 import { LABS, Lab } from "@/app/lib/labs";
 import {
   DAILY_TRIAL_CARD_LIMIT,
@@ -112,6 +113,7 @@ function SUBJECT_BY_ID_INIT(): Record<Lab["subject"], SubjectMeta> {
 
 export default function ExploreLabsDirectory() {
   const { user } = useAuth();
+  const { summary } = useCurrency();
   const [selectedSubject, setSelectedSubject] = useState<SubjectFilter>("all");
   const [accessFilter, setAccessFilter] = useState<AccessFilter>("all");
   const [searchQuery, setSearchQuery] = useState("");
@@ -206,7 +208,7 @@ export default function ExploreLabsDirectory() {
               <div className="text-xs font-black text-foreground flex items-center gap-1.5">
                 <span>{FREE_STARTER_LAB_IDS.length} Always-Free Starter Labs</span>
                 <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-[10px]">
-                  ₹0 Forever
+                  {summary.zero} Forever
                 </span>
               </div>
               <p className="text-[11px] text-muted-foreground leading-snug">
@@ -247,7 +249,7 @@ export default function ExploreLabsDirectory() {
                   {isSubscribed ? "Scholar Pass Active" : "Scholar Pass Unlimited"}
                 </span>
                 <span className="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-400 text-[10px] font-bold">
-                  {isSubscribed ? "Active" : "From ₹19"}
+                  {isSubscribed ? "Active" : `From ${summary.intro}`}
                 </span>
               </div>
               <p className="text-[11px] text-muted-foreground leading-snug">

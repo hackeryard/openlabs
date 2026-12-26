@@ -3,7 +3,7 @@
 import { useState, useRef, useEffect } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { useChat } from "./ChatContext";
+import { useChat, serializeContextField } from "./ChatContext";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Bot,
@@ -277,8 +277,16 @@ export default function OpenLabsAI() {
 
     try {
       const pageSnapshot = buildPageSnapshot() || lastSnapshotRef.current || "";
-      const hasFreshExperimentContext =
-        experimentData?.path && experimentData.path === pathname;
+      const hasFreshExperimentContext = Boolean(
+        experimentData?.path && experimentData.path === pathname
+      );
+      const telemetryParts = hasFreshExperimentContext
+        ? [
+            serializeContextField(experimentData?.extraContext, 900),
+            serializeContextField(experimentData?.liveTelemetry, 900),
+          ].filter(Boolean)
+        : [];
+      const liveTelemetry = telemetryParts.join("\n").slice(0, 1500);
 
       const res = await fetch("/api/chat", {
         method: "POST",
@@ -293,6 +301,7 @@ export default function OpenLabsAI() {
             pathname,
             title: (hasFreshExperimentContext ? experimentData?.title : "") || "",
             theory: (hasFreshExperimentContext ? experimentData?.theory : "") || "",
+            liveTelemetry,
             knowledge: getPageKnowledgeText(pathname) || "",
             pageSnapshot: pageSnapshot || "",
           },
@@ -417,9 +426,16 @@ export default function OpenLabsAI() {
                   <h2 className="font-black text-xs sm:text-sm text-foreground tracking-tight truncate">
                     OpenLabs AI Tutor
                   </h2>
-                  <div className="flex items-center gap-1 text-[10px] text-muted-foreground mt-0.5 truncate">
+                  <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground mt-0.5 truncate">
                     <ContextIcon size={10} className={contextInfo.color.split(" ")[0]} />
                     <span className="truncate">{contextInfo.label}</span>
+                    {experimentData?.path === pathname &&
+                      (experimentData?.liveTelemetry || experimentData?.extraContext) && (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 px-1.5 py-0.5 text-[9px] font-bold text-emerald-600 dark:text-emerald-400 shrink-0">
+                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                          Live Bench
+                        </span>
+                      )}
                   </div>
                 </div>
               </div>
@@ -467,6 +483,23 @@ export default function OpenLabsAI() {
 
                   {/* Context-aware Quick Starter Prompts */}
                   <div className="pt-2 flex flex-col gap-2 max-w-sm mx-auto">
+                    {experimentData?.path === pathname &&
+                      (experimentData?.liveTelemetry || experimentData?.extraContext) && (
+                        <button
+                          onClick={() =>
+                            sendMessageWithText(
+                              "Inspect my current live lab readings and setup — tell me what is happening and what to test next."
+                            )
+                          }
+                          className="text-left px-3.5 py-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 hover:bg-emerald-500/15 text-xs font-semibold text-foreground transition-all flex items-center justify-between group shadow-xs"
+                        >
+                          <span className="flex items-center gap-2">
+                            <Sparkles size={13} className="text-emerald-500" />
+                            <span>Check my live bench readings</span>
+                          </span>
+                          <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-bold">&rarr;</span>
+                        </button>
+                      )}
                     <button
                       onClick={() => sendMessageWithText("Explain the core theory and formulas of this simulation in simple terms.")}
                       className="text-left px-3.5 py-2.5 rounded-xl bg-card border border-border/80 hover:border-primary/40 hover:bg-accent/60 text-xs font-semibold text-foreground transition-all flex items-center justify-between group shadow-xs"

@@ -2,6 +2,7 @@
 
 import React, { useState, useMemo, useEffect } from "react";
 import SchoolLabShell, { SchoolClassLevel } from "@/app/components/school/SchoolLabShell";
+import { useChat } from "@/app/components/ChatContext";
 import {
   Scale,
   ArrowDown,
@@ -108,6 +109,7 @@ interface LabTrialRow {
 }
 
 export default function MeasurementFluidsLab() {
+  const { updateTelemetry } = useChat();
   const [modeOverride, setModeOverride] = useState<Mode | null>(null);
   const [trials, setTrials] = useState<LabTrialRow[]>([]);
 
@@ -197,6 +199,71 @@ export default function MeasurementFluidsLab() {
   const vsdDiv = Math.round((activeJawMm - msrMm) * 10) % 10;
   const v2Ms = v1Ms * Math.pow(pipeD1Cm / pipeD2Cm, 2);
   const bernoulliDeltaPKpa = (0.5 * 1000 * (v2Ms * v2Ms - v1Ms * v1Ms)) / 1000;
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      updateTelemetry({
+        activeStationOverride: modeOverride || "auto-by-class",
+        station1_specimen: specimen.name,
+        station1_onBalance: onBalance,
+        station1_onRuler: onRuler,
+        station1_cylinderMl: finalCylinderMl,
+        station1_densityGuess: densityGuess || null,
+        station2_appliedForceN: appliedForceN,
+        station2_areaRatio: `${area1Cm2}:${area2Cm2} cm²`,
+        station2_outputForceN: Number(outputForceN.toFixed(1)),
+        station2_canLiftTarget: canLiftTarget,
+        station2_depthM: depthM,
+        station2_tankFluid: tankFluid.shortName,
+        station2_hydroPressureKpa: Number(hydroPressureKpa.toFixed(2)),
+        station3_solid: solid.name,
+        station3_fluid: fluid.shortName,
+        station3_dipFraction: dipFraction,
+        station3_springN: Number(springReadingN.toFixed(2)),
+        station3_buoyantN: Number(buoyantForceN.toFixed(2)),
+        station3_floats: floats,
+        station4_vernierObject: activeVernierObj.name,
+        station4_clamped: clamped,
+        station4_jawMm: Number(activeJawMm.toFixed(1)),
+        station4_studentInputMm: vernierInputMm || null,
+        station4_venturiV1Ms: v1Ms,
+        station4_venturiV2Ms: Number(v2Ms.toFixed(2)),
+        station4_deltaPKpa: Number(bernoulliDeltaPKpa.toFixed(2)),
+        loggedTrialsCount: trials.length,
+      });
+    }, 450);
+    return () => window.clearTimeout(timer);
+  }, [
+    activeJawMm,
+    activeVernierObj.name,
+    appliedForceN,
+    area1Cm2,
+    area2Cm2,
+    bernoulliDeltaPKpa,
+    buoyantForceN,
+    canLiftTarget,
+    clamped,
+    densityGuess,
+    depthM,
+    dipFraction,
+    finalCylinderMl,
+    floats,
+    fluid.shortName,
+    hydroPressureKpa,
+    modeOverride,
+    onBalance,
+    onRuler,
+    outputForceN,
+    solid.name,
+    specimen.name,
+    springReadingN,
+    tankFluid.shortName,
+    trials.length,
+    updateTelemetry,
+    v1Ms,
+    v2Ms,
+    vernierInputMm,
+  ]);
 
   const logTrial = (
     station: string,

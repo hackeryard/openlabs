@@ -4,6 +4,7 @@ import { connectDB } from "@/app/lib/mongodb";
 import User from "@/app/models/User";
 import PaymentTransaction from "@/app/models/PaymentTransaction";
 import { getEffectivePlanPricing, getPlanById } from "@/app/lib/subscriptionPlans";
+import { normalizeCurrencyCode } from "@/app/lib/currency";
 import { getRazorpayClient, RazorpayConfigError } from "@/app/lib/razorpay";
 import {
   reconcileOrderWithRazorpay,
@@ -33,7 +34,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Invalid JSON request body" }, { status: 400 });
     }
 
-    const { planId, receipt } = body || {};
+    const { planId, receipt, currency } = body || {};
 
     if (!planId || typeof planId !== "string") {
       return NextResponse.json(
@@ -50,16 +51,23 @@ export async function POST(req: Request) {
       );
     }
 
-    const effectivePricing = getEffectivePlanPricing(plan, session.user);
+    const requestedCurrency = normalizeCurrencyCode(
+      typeof currency === "string" ? currency : null
+    );
+    const effectivePricing = getEffectivePlanPricing(
+      plan,
+      session.user,
+      requestedCurrency
+    );
     const finalAmountPaise = effectivePricing.amountPaise;
-    const finalCurrency = plan.currency;
+    const finalCurrency = effectivePricing.currency;
     const resolvedPlanId = plan.id;
     logPlanId = resolvedPlanId;
     logAmountPaise = finalAmountPaise;
 
     if (finalAmountPaise < 100) {
       return NextResponse.json(
-        { error: "Minimum order amount is 100 paise" },
+        { error: "Minimum order amount is 100 subunits" },
         { status: 400 }
       );
     }

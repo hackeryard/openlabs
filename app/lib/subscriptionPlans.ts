@@ -1,3 +1,13 @@
+import {
+  CurrencyCode,
+  DEFAULT_CURRENCY,
+  formatSubunits,
+  getCurrencyConfig,
+  getPlanSubunitsForCurrency,
+  getValidSubunitsForPlan,
+  normalizeCurrencyCode,
+} from "./currency";
+
 export type PlanId = "monthly" | "semester" | "annual";
 
 export interface SubscriptionPlan {
@@ -241,36 +251,59 @@ export function getEffectivePlanPricing(
   user?: {
     subscription?: UserSubscriptionInfo;
     paymentOrders?: Array<{ status?: string }>;
-  } | null
+  } | null,
+  currencyCode: string = DEFAULT_CURRENCY
 ): {
+  currency: CurrencyCode;
   priceInr: number;
   amountPaise: number;
   regularPriceInr: number;
+  regularAmountPaise: number;
+  formattedPrice: string;
+  formattedRegularPrice: string;
+  effectiveMonthlyFormatted: string;
   billingLabel: string;
   isOfferApplied: boolean;
 } {
+  const cfg = getCurrencyConfig(currencyCode);
+  const localized = getPlanSubunitsForCurrency(plan.id, cfg.code);
+  const divisor = cfg.decimals === 0 ? 1 : 100;
+
   const offerUsed = hasUsedIntroOffer(user);
   const hasOffer =
-    typeof plan.offerPriceInr === "number" &&
-    typeof plan.offerAmountPaise === "number" &&
-    plan.offerAmountPaise < plan.amountPaise;
+    typeof localized.offerSubunits === "number" &&
+    localized.offerSubunits < localized.regularSubunits;
 
-  if (!offerUsed && hasOffer) {
-    return {
-      priceInr: plan.offerPriceInr!,
-      amountPaise: plan.offerAmountPaise!,
-      regularPriceInr: plan.priceInr,
-      billingLabel: plan.offerBillingLabel || plan.billingLabel,
-      isOfferApplied: true,
-    };
-  }
+  const activeSubunits = !offerUsed && hasOffer ? localized.offerSubunits! : localized.regularSubunits;
+  const regularSubunits = localized.regularSubunits;
+  const months = Math.max(1, Math.round(plan.durationDays / 30));
+
   return {
-    priceInr: plan.priceInr,
-    amountPaise: plan.amountPaise,
-    regularPriceInr: plan.priceInr,
-    billingLabel: plan.billingLabel,
-    isOfferApplied: false,
+    currency: cfg.code,
+    priceInr: activeSubunits / divisor,
+    amountPaise: activeSubunits,
+    regularPriceInr: regularSubunits / divisor,
+    regularAmountPaise: regularSubunits,
+    formattedPrice: formatSubunits(activeSubunits, cfg.code),
+    formattedRegularPrice: formatSubunits(regularSubunits, cfg.code),
+    effectiveMonthlyFormatted: formatSubunits(Math.round(activeSubunits / months), cfg.code),
+    billingLabel: !offerUsed && hasOffer ? plan.offerBillingLabel || plan.billingLabel : plan.billingLabel,
+    isOfferApplied: !offerUsed && hasOffer,
   };
+}
+
+export function getValidPlanSubunitAmounts(
+  plan: SubscriptionPlan,
+  currencyCode?: string | null
+): number[] {
+  const normalized = normalizeCurrencyCode(currencyCode);
+  const subunits = getValidSubunitsForPlan(plan.id, normalized);
+  if (subunits.length > 0) return subunits;
+  const fallback = [plan.amountPaise];
+  if (typeof plan.offerAmountPaise === "number") {
+    fallback.push(plan.offerAmountPaise);
+  }
+  return fallback;
 }
 
 export function hasActiveSubscription(user: { subscription?: UserSubscriptionInfo } | null | undefined): boolean {

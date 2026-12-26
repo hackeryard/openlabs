@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import Breadcrumbs from "@/app/components/seo/Breadcrumbs";
 import FaqSection from "@/app/components/FaqSection";
+import { LocalizedText, LocalizedZeroPrice } from "@/app/components/LocalizedCopy";
 import StructuredData from "@/app/components/seo/StructuredData";
 import { createFAQSchema } from "@/app/lib/seo/schema";
 import { SUBSCRIPTION_PLANS } from "@/app/lib/subscriptionPlans";
@@ -324,7 +325,7 @@ export default function PricingPage() {
             </h1>
 
             <p className="text-sm sm:text-base text-muted-foreground leading-relaxed max-w-2xl mx-auto font-medium">
-              Every student gets <strong className="text-foreground">10 always-free Starter Labs + 2 Daily Lab Cards every day</strong> at ₹0. Upgrade to Scholar Pass anytime for unlimited access to all 116+ simulations, 0 ads, 50 AI Tutor questions/day, and clean Practical PDFs.
+              Every student gets <strong className="text-foreground">10 always-free Starter Labs + 2 Daily Lab Cards every day</strong> at <LocalizedZeroPrice />. Upgrade to Scholar Pass anytime for unlimited access to all 116+ simulations, 0 ads, 50 AI Tutor questions/day, and clean Practical PDFs.
             </p>
           </header>
 
@@ -357,8 +358,12 @@ export default function PricingPage() {
                 <thead>
                   <tr className="border-b border-border bg-muted/60 text-foreground font-black uppercase tracking-wider text-[10px] sm:text-[11px]">
                     <th className="py-4 px-4">Feature</th>
-                    <th className="py-4 px-4 text-emerald-600 dark:text-emerald-400">Free Student (₹0)</th>
-                    <th className="py-4 px-4">Monthly (₹19 intro)</th>
+                    <th className="py-4 px-4 text-emerald-600 dark:text-emerald-400">
+                      <LocalizedText text="Free Student (₹0)" />
+                    </th>
+                    <th className="py-4 px-4">
+                      <LocalizedText text="Monthly (₹19 intro)" />
+                    </th>
                     <th className="py-4 px-4 text-primary bg-primary/5">Semester (Popular)</th>
                     <th className="py-4 px-4">Annual (Best Value)</th>
                   </tr>
@@ -367,14 +372,20 @@ export default function PricingPage() {
                   {comparisonRows.map((row) => (
                     <tr key={row.feature} className="hover:bg-muted/25 transition-colors">
                       <td className="py-3.5 px-4 font-bold text-foreground whitespace-nowrap">
-                        {row.feature}
+                        <LocalizedText text={row.feature} />
                       </td>
-                      <td className="py-3.5 px-4">{row.trial}</td>
-                      <td className="py-3.5 px-4">{row.monthly}</td>
+                      <td className="py-3.5 px-4">
+                        <LocalizedText text={row.trial} />
+                      </td>
+                      <td className="py-3.5 px-4">
+                        <LocalizedText text={row.monthly} />
+                      </td>
                       <td className="py-3.5 px-4 font-semibold text-foreground bg-primary/[0.03]">
-                        {row.semester}
+                        <LocalizedText text={row.semester} />
                       </td>
-                      <td className="py-3.5 px-4">{row.annual}</td>
+                      <td className="py-3.5 px-4">
+                        <LocalizedText text={row.annual} />
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -417,7 +428,7 @@ export default function PricingPage() {
                       {item.title}
                     </h3>
                     <p className="text-xs text-muted-foreground leading-relaxed font-medium">
-                      {item.desc}
+                      <LocalizedText text={item.desc} />
                     </p>
                   </div>
                   <div className="flex items-center gap-1.5 text-[11px] font-bold text-emerald-600 dark:text-emerald-400 pt-2 border-t border-border/50">

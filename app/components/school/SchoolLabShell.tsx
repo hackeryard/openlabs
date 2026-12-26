@@ -18,17 +18,20 @@ import {
   Clock,
   RotateCcw,
   FileText,
-  Printer,
   Copy,
   Check,
   MessageSquareQuote,
   Compass,
   BookmarkCheck,
+  Download,
+  Send,
+  Loader2,
 } from "lucide-react";
 import { useChat } from "@/app/components/ChatContext";
 import { useLab } from "@/app/hooks/useXP";
 import { useAuth } from "@/components/AuthProvider";
 import { hasActiveSubscription } from "@/app/lib/subscriptionPlans";
+import { downloadPracticalPdf } from "@/app/lib/practicalPdf";
 import DailyChallengeCard from "@/app/components/DailyChallengeCard";
 
 export type SchoolClassLevel = 6 | 7 | 8 | 9 | 10 | 11 | 12;
@@ -140,12 +143,18 @@ export default function SchoolLabShell({
   const [journalConclusion, setJournalConclusion] = useState("");
   const [studentRollName, setStudentRollName] = useState("");
   const [journalCopied, setJournalCopied] = useState(false);
+  const [submittingAssignment, setSubmittingAssignment] = useState(false);
+  const [assignmentSubmitMsg, setAssignmentSubmitMsg] = useState<{
+    type: "ok" | "err";
+    text: string;
+  } | null>(null);
 
   const assignmentNote = searchParams?.get("assignment")?.trim() || "";
+  const assignmentCode = searchParams?.get("assignmentCode")?.trim().toUpperCase() || "";
   const foundationClass: SchoolClassLevel | null =
     activeClass >= 11 ? 9 : activeClass >= 8 ? 6 : null;
 
-  const { setExperimentData } = useChat();
+  const { experimentData, setExperimentData } = useChat();
   const { completeExperiment, xpResult } = useLab(
     labId,
     subject,
@@ -239,12 +248,33 @@ export default function SchoolLabShell({
   };
 
   useEffect(() => {
+    const paramPairs = Object.entries(challengeParams)
+      .filter(([, v]) => v !== undefined)
+      .map(([k, v]) => `${k}=${String(v)}`)
+      .join(", ");
+
     setExperimentData({
       title: `${title} (Class ${activeClass})`,
       theory: adapted.explanation,
-      extraContext: `Subject: ${subject}, Class: ${activeClass}, Topic: ${topic}. Focus: ${adapted.focusSummary}`,
+      extraContext: `Subject: ${subject}, Class: ${activeClass}, Topic: ${topic}, Tab: ${activeTab}, Quiz: ${
+        quizSubmitted ? `${quizScore}/${adapted.quiz.length}` : "not submitted"
+      }, JournalWritten: ${Boolean(journalObservations.trim())}. Focus: ${adapted.focusSummary}${
+        paramPairs ? `. LiveParams: ${paramPairs}` : ""
+      }`,
     });
-  }, [activeClass, adapted, setExperimentData, subject, title, topic]);
+  }, [
+    activeClass,
+    activeTab,
+    adapted,
+    challengeParams,
+    journalObservations,
+    quizScore,
+    quizSubmitted,
+    setExperimentData,
+    subject,
+    title,
+    topic,
+  ]);
 
   const handleClassSwitch = (cls: SchoolClassLevel) => {
     setActiveClass(cls);
@@ -261,8 +291,90 @@ export default function SchoolLabShell({
 
   const style = SUBJECT_STYLES[subject];
 
+  const handleDownloadPracticalPdf = () => {
+    const mergedTelemetry: Record<string, unknown> = {
+      ...Object.fromEntries(
+        Object.entries(challengeParams).filter(([, v]) => v !== undefined)
+      ),
+    };
+    if (experimentData?.liveTelemetry) {
+      mergedTelemetry["Live Simulation Telemetry"] = experimentData.liveTelemetry;
+    }
+
+    downloadPracticalPdf({
+      labId,
+      title,
+      subject: style.label,
+      classLevel: activeClass,
+      studentName: user?.name || user?.username || studentRollName || "OpenLabs Learner",
+      rollNumber: studentRollName,
+      assignmentTitle: assignmentNote,
+      assignmentCode,
+      aim: adapted.focusSummary,
+      theory: adapted.explanation,
+      apparatus: materials,
+      formulas: adapted.formulas,
+      telemetry: mergedTelemetry,
+      observations: journalObservations,
+      conclusion: journalConclusion,
+      quizScoreText: quizSubmitted
+        ? `${quizScore}/${adapted.quiz.length}`
+        : `0/${adapted.quiz.length} (not submitted)`,
+      vivaQuestions,
+      includeExaminerKeys: isScholarPro,
+      isCleanPro: isScholarPro,
+    });
+  };
+
+  const handleSubmitAssignment = async () => {
+    if (!assignmentCode) return;
+    setSubmittingAssignment(true);
+    setAssignmentSubmitMsg(null);
+    try {
+      const telemetrySummary = [
+        ...Object.entries(challengeParams)
+          .filter(([, v]) => v !== undefined)
+          .map(([k, v]) => `${k}=${String(v)}`),
+        experimentData?.liveTelemetry ? `telemetry=${experimentData.liveTelemetry}` : "",
+      ]
+        .filter(Boolean)
+        .join(" | ");
+
+      const res = await fetch("/api/classes/assignments/submit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          assignmentCode,
+          rollNumber: studentRollName || user?.username || "",
+          observations: journalObservations,
+          conclusion: journalConclusion,
+          quizScore: quizSubmitted ? quizScore : null,
+          quizTotal: adapted.quiz.length || null,
+          telemetrySummary,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || "Failed to submit practical report");
+      }
+      setAssignmentSubmitMsg({
+        type: "ok",
+        text: data.updated
+          ? `Updated submission for ${data.assignmentTitle} (${assignmentCode})!`
+          : `Submitted practical report & score to ${data.assignmentTitle} (${assignmentCode})!`,
+      });
+    } catch (err: any) {
+      setAssignmentSubmitMsg({
+        type: "err",
+        text: err?.message || "Failed to submit practical assignment.",
+      });
+    } finally {
+      setSubmittingAssignment(false);
+    }
+  };
+
   return (
-    <div className="min-h-[calc(100vh-4rem)] bg-background text-foreground pb-14">
+    <div data-ol-school-shell="1" className="min-h-[calc(100vh-4rem)] bg-background text-foreground pb-14">
       {/* Top Studio Header Bar */}
       <div className="border-b border-border bg-card/90 backdrop-blur-md">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
@@ -713,10 +825,10 @@ export default function SchoolLabShell({
               <div>
                 <h2 className="text-base sm:text-lg font-black text-foreground flex items-center gap-2">
                   <FileText className="w-4 h-4 text-primary" />
-                  <span>Practical Lab Journal &amp; Printable Record (Class {activeClass})</span>
+                  <span>Practical Lab Journal &amp; PDF Record (Class {activeClass})</span>
                 </h2>
                 <p className="text-xs text-muted-foreground">
-                  Record your experimental observations and print/save a formatted CBSE/ICSE practical record PDF.
+                  Record your experimental observations and download a structured practical report PDF.
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
@@ -730,12 +842,27 @@ export default function SchoolLabShell({
                 </button>
                 <button
                   type="button"
-                  onClick={() => window.print()}
+                  onClick={handleDownloadPracticalPdf}
                   className="inline-flex items-center gap-1.5 rounded-xl bg-primary text-primary-foreground px-4 py-2 text-xs font-bold hover:bg-primary/90 transition cursor-pointer"
                 >
-                  <Printer className="w-3.5 h-3.5" />
-                  <span>{isScholarPro ? "Print Clean PDF (Scholar Pro)" : "Print / Save PDF"}</span>
+                  <Download className="w-3.5 h-3.5" />
+                  <span>{isScholarPro ? "Download Clean PDF" : "Download Practical PDF"}</span>
                 </button>
+                {assignmentCode && (
+                  <button
+                    type="button"
+                    disabled={submittingAssignment}
+                    onClick={handleSubmitAssignment}
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2 text-xs font-bold transition cursor-pointer disabled:opacity-60"
+                  >
+                    {submittingAssignment ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    ) : (
+                      <Send className="w-3.5 h-3.5" />
+                    )}
+                    <span>Submit to Class ({assignmentCode})</span>
+                  </button>
+                )}
                 {!isScholarPro && (
                   <Link
                     href="/pricing"
@@ -746,6 +873,22 @@ export default function SchoolLabShell({
                 )}
               </div>
             </div>
+            {assignmentSubmitMsg && (
+              <div
+                className={`rounded-xl border px-3.5 py-2.5 text-xs font-semibold flex items-center gap-2 ${
+                  assignmentSubmitMsg.type === "ok"
+                    ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                    : "border-rose-500/30 bg-rose-500/10 text-rose-600 dark:text-rose-400"
+                }`}
+              >
+                {assignmentSubmitMsg.type === "ok" ? (
+                  <CheckCircle2 className="w-4 h-4 shrink-0" />
+                ) : (
+                  <ShieldAlert className="w-4 h-4 shrink-0" />
+                )}
+                <span>{assignmentSubmitMsg.text}</span>
+              </div>
+            )}
             {!isScholarPro && (
               <div className="hidden print:block text-[10px] text-muted-foreground border-b border-border pb-2">
                 Generated on OpenLabs Free Virtual Lab (www.openlabs.org.in) &mdash; Upgrade to Scholar Pass for unbranded practical records.

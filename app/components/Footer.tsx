@@ -20,6 +20,8 @@ import {
 
 import AdminFooter from "./AdminFooter";
 import AdBanner from "./AdsterraBanner";
+import CurrencySelector from "./CurrencySelector";
+import { useCurrency } from "./CurrencyProvider";
 import { useAuth } from "@/components/AuthProvider";
 import { isAdminContext } from "@/app/lib/ads";
 import { hasActiveSubscription } from "@/app/lib/subscriptionPlans";
@@ -78,6 +80,7 @@ export default function Footer() {
 
   const currentYear = new Date().getFullYear();
   const isPlanUser = hasActiveSubscription(user);
+  const { summary } = useCurrency();
 
   return (
     <footer className="border-t border-border bg-card/95 backdrop-blur-md text-foreground transition-colors">
@@ -124,9 +127,10 @@ export default function Footer() {
               >
                 <ShieldCheck size={12} />
                 <span>
-                  {isPlanUser ? "Scholar Pass • Ad-Free" : "2 Daily Cards • From ₹19"}
+                  {isPlanUser ? "Scholar Pass • Ad-Free" : `2 Daily Cards • From ${summary.intro}`}
                 </span>
               </Link>
+              <CurrencySelector compact />
             </div>
 
             {/* Direct Support & Payment Notice */}
