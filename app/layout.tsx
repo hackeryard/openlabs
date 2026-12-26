@@ -101,6 +101,7 @@ export const metadata: Metadata = {
 }
 
 import { AuthProvider } from '@/components/AuthProvider'
+import { CurrencyProvider } from './components/CurrencyProvider'
 import { AdminSecretProvider } from './components/AdminSecretContext'
 
 export default function RootLayout({ children, }: { children: React.ReactNode }) {
@@ -116,26 +117,28 @@ export default function RootLayout({ children, }: { children: React.ReactNode })
       <body className="bg-background text-foreground">
         <TranslationGuard />
         <AuthProvider>
-          <AdminSecretProvider>
-            <ThemeProvider>
-              <AmbientBackground />
-              <AdController>
-                <Navbar />
-                <div className="mx-auto">
-                  <div data-ol-page-root>
-                    <ChatProvider>
-                      {children}
-                      <OpenLabsAILoader />
-                      <FloatingLabFeedback />
-                      {/* Analytics conditionally initialized only on live production domain (never localhost or yarn start) */}
-                      <AppAnalytics />
-                    </ChatProvider>
+          <CurrencyProvider>
+            <AdminSecretProvider>
+              <ThemeProvider>
+                <AmbientBackground />
+                <AdController>
+                  <Navbar />
+                  <div className="mx-auto">
+                    <div data-ol-page-root>
+                      <ChatProvider>
+                        {children}
+                        <OpenLabsAILoader />
+                        <FloatingLabFeedback />
+                        {/* Analytics conditionally initialized only on live production domain (never localhost or yarn start) */}
+                        <AppAnalytics />
+                      </ChatProvider>
+                    </div>
                   </div>
-                </div>
-                <Footer />
-              </AdController>
-            </ThemeProvider>
-          </AdminSecretProvider>
+                  <Footer />
+                </AdController>
+              </ThemeProvider>
+            </AdminSecretProvider>
+          </CurrencyProvider>
         </AuthProvider>
 
         {/* Structured Data */}

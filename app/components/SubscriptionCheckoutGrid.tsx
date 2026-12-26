@@ -17,6 +17,7 @@ import {
   ArrowRight,
 } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
+import { useCurrency } from "./CurrencyProvider";
 import {
   DAILY_TRIAL_CARD_LIMIT,
   FREE_STARTER_LAB_IDS,
@@ -88,6 +89,7 @@ export default function SubscriptionCheckoutGrid({
   showFreeCard = false,
 }: SubscriptionCheckoutGridProps) {
   const { user, checkAuth } = useAuth();
+  const { currencyCode, summary } = useCurrency();
   const router = useRouter();
   const pathname = usePathname();
 
@@ -318,6 +320,7 @@ export default function SubscriptionCheckoutGrid({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           planId: plan.id,
+          currency: currencyCode,
           receipt: `ol_${plan.id}_${Date.now().toString(36)}`,
         }),
       });
@@ -565,16 +568,17 @@ export default function SubscriptionCheckoutGrid({
           <span className="flex items-center gap-2 font-bold">
             <Sparkles className="w-4 h-4 text-amber-500 shrink-0" />
             <span>
-              Student Welcome Offer: Unlock your 1st month of Scholar Pass for just <strong>₹19</strong> (then ₹49/mo — one-time pass, no auto-debit).
+              Student Welcome Offer: Unlock your 1st month of Scholar Pass for just{" "}
+              <strong>{summary.intro}</strong> (then {summary.monthly}/mo — one-time pass, no auto-debit).
             </span>
           </span>
           <span className="rounded-full bg-amber-500/20 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-amber-600 dark:text-amber-400">
-            Save 61% First Month
+            Save {summary.introSavePercent}% First Month
           </span>
         </div>
       ) : (
         <div className="rounded-2xl border border-border bg-muted/40 px-4 py-2.5 text-xs text-muted-foreground">
-          Your ₹19 first-month introductory offer has already been redeemed. Standard one-time pass pricing is shown below.
+          Your {summary.intro} first-month introductory offer has already been redeemed. Standard one-time pass pricing is shown below.
         </div>
       )}
 
@@ -607,7 +611,9 @@ export default function SubscriptionCheckoutGrid({
               </p>
 
               <div className="mt-5 flex items-baseline gap-1.5">
-                <span className="text-4xl font-black tracking-tight text-foreground">₹0</span>
+                <span className="text-4xl font-black tracking-tight text-foreground">
+                  {summary.zero}
+                </span>
                 <span className="text-xs font-semibold text-muted-foreground">/forever</span>
               </div>
               <p className="mt-1 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
@@ -646,7 +652,13 @@ export default function SubscriptionCheckoutGrid({
           const isAnnual = plan.id === "annual";
           const isCurrentActive = isSubscribed && activePlanId === plan.id;
           const isBusy = loadingPlanId === plan.id;
-          const pricing = getEffectivePlanPricing(plan, user);
+          const pricing = getEffectivePlanPricing(plan, user, currencyCode);
+          const localizedBadge =
+            plan.id === "monthly" ? `${summary.intro} Intro Offer` : plan.badge;
+          const localizedTagline =
+            plan.id === "monthly"
+              ? `Unlimited daily labs, 0 ads & 50 AI/day — ${summary.intro} for your 1st month`
+              : plan.tagline;
 
           return (
             <div
@@ -659,7 +671,7 @@ export default function SubscriptionCheckoutGrid({
                   : "border-border bg-card hover:border-primary/40 shadow-xs"
               }`}
             >
-              {plan.badge && (plan.id !== "monthly" || pricing.isOfferApplied) && (
+              {localizedBadge && (plan.id !== "monthly" || pricing.isOfferApplied) && (
                 <div
                   className={`absolute -top-3 left-6 inline-flex items-center gap-1 rounded-full px-3 py-0.5 text-[10px] font-black uppercase tracking-wider shadow-xs ${
                     isPopular
@@ -670,7 +682,7 @@ export default function SubscriptionCheckoutGrid({
                   }`}
                 >
                   <Sparkles className="w-3 h-3" />
-                  <span>{plan.badge}</span>
+                  <span>{localizedBadge}</span>
                 </div>
               )}
 
@@ -685,16 +697,16 @@ export default function SubscriptionCheckoutGrid({
                   )}
                 </div>
 
-                <p className="mt-1 text-xs text-muted-foreground leading-relaxed">{plan.tagline}</p>
+                <p className="mt-1 text-xs text-muted-foreground leading-relaxed">{localizedTagline}</p>
 
                 <div className="mt-5 flex flex-wrap items-baseline gap-2">
                   {pricing.isOfferApplied && (
                     <span className="text-lg font-bold text-muted-foreground line-through">
-                      ₹{pricing.regularPriceInr}
+                      {pricing.formattedRegularPrice}
                     </span>
                   )}
                   <span className="text-4xl font-black tracking-tight text-foreground">
-                    ₹{pricing.priceInr}
+                    {pricing.formattedPrice}
                   </span>
                   <span className="text-xs font-semibold text-muted-foreground">
                     {pricing.billingLabel}
@@ -702,25 +714,32 @@ export default function SubscriptionCheckoutGrid({
                 </div>
                 {pricing.isOfferApplied ? (
                   <p className="mt-1 text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
-                    One-time 1st month intro &bull; Standard ₹{pricing.regularPriceInr}/mo after
+                    One-time 1st month intro &bull; Standard {pricing.formattedRegularPrice}/mo after
                   </p>
                 ) : (
                   <p className="mt-1 text-[11px] font-semibold text-muted-foreground">
                     {plan.id === "semester"
-                      ? "~₹33/mo • Save 32% vs monthly"
+                      ? `~${summary.semesterPerMonth}/mo • Save ${summary.semesterSavePercent}% vs monthly`
                       : plan.id === "annual"
-                      ? "~₹29/mo • Save 41% vs monthly"
+                      ? `~${summary.annualPerMonth}/mo • Save ${summary.annualSavePercent}% vs monthly`
                       : "One-time 30-day pass • No auto-debit"}
                   </p>
                 )}
 
                 <ul className="mt-5 space-y-2.5 text-xs text-foreground/90">
-                  {plan.features.map((feat) => (
-                    <li key={feat} className="flex items-start gap-2">
-                      <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
-                      <span>{feat}</span>
-                    </li>
-                  ))}
+                  {plan.features.map((feat) => {
+                    const localizedFeat = feat
+                      .replace(/32%/g, `${summary.semesterSavePercent}%`)
+                      .replace(/41%/g, `${summary.annualSavePercent}%`)
+                      .replace(/₹49/g, summary.monthly)
+                      .replace(/₹19/g, summary.intro);
+                    return (
+                      <li key={feat} className="flex items-start gap-2">
+                        <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
+                        <span>{localizedFeat}</span>
+                      </li>
+                    );
+                  })}
                 </ul>
               </div>
 
@@ -741,12 +760,14 @@ export default function SubscriptionCheckoutGrid({
                   </>
                 ) : !user ? (
                   <span>
-                    {pricing.isOfferApplied ? `Sign In for ₹${pricing.priceInr} Offer` : `Sign In to Subscribe (₹${pricing.priceInr})`}
+                    {pricing.isOfferApplied
+                      ? `Sign In for ${pricing.formattedPrice} Offer`
+                      : `Sign In to Subscribe (${pricing.formattedPrice})`}
                   </span>
                 ) : isCurrentActive ? (
-                  <span>Extend Plan (₹{pricing.priceInr})</span>
+                  <span>Extend Plan ({pricing.formattedPrice})</span>
                 ) : (
-                  <span>Pay ₹{pricing.priceInr} with Razorpay</span>
+                  <span>Pay {pricing.formattedPrice} with Razorpay</span>
                 )}
               </button>
             </div>
@@ -760,7 +781,11 @@ export default function SubscriptionCheckoutGrid({
           <span>Secured by Razorpay Standard Checkout</span>
         </span>
         <span>&bull;</span>
-        <span>UPI, Cards, Netbanking</span>
+        <span>
+          {currencyCode === "INR"
+            ? "UPI, Cards, Netbanking"
+            : `International Cards & Wallets (${currencyCode})`}
+        </span>
         <span>&bull;</span>
         <span>No Recurring Auto-Debit</span>
         <span>&bull;</span>

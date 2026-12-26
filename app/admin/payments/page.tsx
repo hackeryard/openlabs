@@ -5,6 +5,7 @@ import Link from "next/link";
 import AdminLockScreen from "@/app/components/AdminLockScreen";
 import { useAdminSecret } from "@/app/components/AdminSecretContext";
 import { getAdminHref } from "@/app/lib/adminUrl";
+import { formatSubunits } from "@/app/lib/currency";
 import {
   CreditCard,
   RefreshCw,
@@ -327,7 +328,7 @@ export default function AdminPaymentsLedgerPage() {
             </div>
           ) : (
             transactions.map((tx) => {
-              const amountInr = Math.round((tx.amountPaise || 0) / 100);
+              const formattedTxAmount = formatSubunits(tx.amountPaise || 0, tx.currency || "INR");
               const isPaid = tx.status === "paid";
               const isFailed = tx.status === "failed";
               const isCancelled = tx.status === "cancelled";
@@ -345,7 +346,7 @@ export default function AdminPaymentsLedgerPage() {
                     <div className="space-y-1 min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="text-sm font-black text-foreground">
-                          ₹{amountInr.toLocaleString("en-IN")} &bull; {tx.planName || tx.planId}
+                          {formattedTxAmount} ({tx.currency || "INR"}) &bull; {tx.planName || tx.planId}
                         </span>
                         <span
                           className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider border ${
