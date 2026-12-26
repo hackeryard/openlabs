@@ -18,7 +18,6 @@ import {
   Clock,
   RotateCcw,
   FileText,
-  Printer,
   Copy,
   Check,
   MessageSquareQuote,
@@ -826,10 +825,10 @@ export default function SchoolLabShell({
               <div>
                 <h2 className="text-base sm:text-lg font-black text-foreground flex items-center gap-2">
                   <FileText className="w-4 h-4 text-primary" />
-                  <span>Practical Lab Journal &amp; Printable Record (Class {activeClass})</span>
+                  <span>Practical Lab Journal &amp; PDF Record (Class {activeClass})</span>
                 </h2>
                 <p className="text-xs text-muted-foreground">
-                  Record your experimental observations and print/save a formatted CBSE/ICSE practical record PDF.
+                  Record your experimental observations and download a structured practical report PDF.
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
@@ -849,14 +848,6 @@ export default function SchoolLabShell({
                   <Download className="w-3.5 h-3.5" />
                   <span>{isScholarPro ? "Download Clean PDF" : "Download Practical PDF"}</span>
                 </button>
-                <button
-                  type="button"
-                  onClick={() => window.print()}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-muted/60 hover:bg-accent px-3.5 py-2 text-xs font-bold text-foreground transition cursor-pointer"
-                >
-                  <Printer className="w-3.5 h-3.5" />
-                  <span>Print</span>
-                </button>
                 {assignmentCode && (
                   <button
                     type="button"
@@ -872,23 +863,7 @@ export default function SchoolLabShell({
                     <span>Submit to Class ({assignmentCode})</span>
                   </button>
                 )}
-                {assignmentSubmitMsg && (
-              <div
-                className={`rounded-xl border px-3.5 py-2.5 text-xs font-semibold flex items-center gap-2 ${
-                  assignmentSubmitMsg.type === "ok"
-                    ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
-                    : "border-rose-500/30 bg-rose-500/10 text-rose-600 dark:text-rose-400"
-                }`}
-              >
-                {assignmentSubmitMsg.type === "ok" ? (
-                  <CheckCircle2 className="w-4 h-4 shrink-0" />
-                ) : (
-                  <ShieldAlert className="w-4 h-4 shrink-0" />
-                )}
-                <span>{assignmentSubmitMsg.text}</span>
-              </div>
-            )}
-            {!isScholarPro && (
+                {!isScholarPro && (
                   <Link
                     href="/pricing"
                     className="inline-flex items-center gap-1 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-[11px] font-bold text-amber-600 dark:text-amber-400 hover:bg-amber-500/20 transition"

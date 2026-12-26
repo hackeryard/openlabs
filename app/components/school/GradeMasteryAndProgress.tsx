@@ -2,8 +2,10 @@
 
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
-import { Award, CheckCircle2, Copy, Check, GraduationCap, Printer } from "lucide-react";
+import { Award, CheckCircle2, Copy, Check, GraduationCap, Download } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
+import { downloadPracticalPdf } from "@/app/lib/practicalPdf";
+import { hasActiveSubscription } from "@/app/lib/subscriptionPlans";
 import {
   SCHOOL_CLASS_NUMBERS,
   SCHOOL_CURRICULUM,
@@ -86,8 +88,48 @@ export default function GradeMasteryAndProgress({
     }
   };
 
-  const handlePrintProgress = () => {
-    window.print();
+  const handleDownloadProgressPdf = () => {
+    const rawUser = user as { dailyStreak?: number; streak?: number } | null;
+    const activeStreak = streak ?? rawUser?.dailyStreak ?? rawUser?.streak ?? 0;
+    const studentName = user?.name || user?.username || "Student";
+    const isScholarPro =
+      hasActiveSubscription(user) ||
+      user?.role === "admin" ||
+      user?.role === "moderator";
+
+    downloadPracticalPdf({
+      labId: "classes-progress-summary",
+      title: "Classes 6-12 Grade Mastery & Lab Progress Report",
+      subject: "All STEM & CS Subjects",
+      studentName,
+      aim: "Track completed virtual practicals, XP level, learning streak, and curriculum mastery across Classes 6-12.",
+      metadataGrid: [
+        { label: "Student", value: studentName },
+        { label: "Total XP / Level", value: `${user?.xp ?? 0} XP (Level ${user?.level ?? 1})` },
+        { label: "Active Streak", value: `${activeStreak} days` },
+        { label: "Completed Labs", value: `${completedSet.size} total` },
+      ],
+      tables: [
+        {
+          title: "Grade-by-Grade Curriculum Completion Matrix",
+          headers: ["Class", "Completed", "Unique Labs", "Completion", "Milestone Status"],
+          colWidths: [90, 80, 85, 85, 159],
+          rows: classStats.map((s) => [
+            s.label,
+            String(s.completedCount),
+            String(s.totalUnique),
+            `${s.pct}%`,
+            s.unlocked ? s.badgeName : "In Progress",
+          ]),
+        },
+      ],
+      conclusion:
+        earnedBadges.length > 0
+          ? `Unlocked grade milestones: ${earnedBadges.map((b) => b.badgeName).join(", ")}.`
+          : "Complete 3 unique labs in any grade level to unlock its STEM Milestone Badge.",
+      isCleanPro: isScholarPro,
+      canvasJpegDataUrl: null,
+    });
   };
 
   return (
@@ -123,11 +165,11 @@ export default function GradeMasteryAndProgress({
           {!compact && (
             <button
               type="button"
-              onClick={handlePrintProgress}
+              onClick={handleDownloadProgressPdf}
               className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-muted/50 hover:bg-accent px-3 py-1.5 text-xs font-bold text-foreground transition cursor-pointer"
             >
-              <Printer className="w-3.5 h-3.5" />
-              <span>Print</span>
+              <Download className="w-3.5 h-3.5" />
+              <span>Export PDF</span>
             </button>
           )}
         </div>

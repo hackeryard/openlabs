@@ -1,9 +1,35 @@
 /**
  * Zero-dependency client/server Practical Report PDF 1.4 generator.
- * Produces valid multi-page binary PDFs with clean A4 typography,
- * wrapped paragraphs, live simulation telemetry rows, and optional
- * embedded JPEG canvas screenshots.
+ * Supports custom multi-column data tables, crisp vector coordinate plots,
+ * formula/calculation boxes, metadata grids, precautions, and canvas JPEGs.
  */
+
+export interface PracticalTableSpec {
+  title?: string;
+  headers: string[];
+  rows: string[][];
+  colWidths?: number[];
+}
+
+export interface PracticalPlotSpec {
+  title: string;
+  xLabel: string;
+  yLabel: string;
+  xMin: number;
+  xMax: number;
+  yMin: number;
+  yMax: number;
+  points: Array<{ x: number; y: number }>;
+  markerX?: number;
+  markerLabel?: string;
+}
+
+export interface PracticalCalculationBoxSpec {
+  title: string;
+  equation: string;
+  steps: string[];
+  finalResult: string;
+}
 
 export interface PracticalPdfInput {
   labId: string;
@@ -18,7 +44,12 @@ export interface PracticalPdfInput {
   theory?: string;
   apparatus?: string[];
   formulas?: string[];
+  metadataGrid?: Array<{ label: string; value: string }>;
   telemetry?: Record<string, unknown> | Array<{ label: string; value: string }>;
+  calculationBox?: PracticalCalculationBoxSpec;
+  tables?: PracticalTableSpec[];
+  plots?: PracticalPlotSpec[];
+  precautions?: string[];
   observations?: string;
   conclusion?: string;
   quizScoreText?: string;
@@ -55,9 +86,13 @@ const ASCII_REPLACEMENTS: Array<[RegExp, string]> = [
   [/\u2192/g, "->"],
   [/\u2190/g, "<-"],
   [/\u221A/g, "sqrt"],
+  [/\u2080/g, "0"],
   [/\u2081/g, "1"],
   [/\u2082/g, "2"],
-  [/\u2080/g, "0"],
+  [/\u2083/g, "3"],
+  [/\u2084/g, "4"],
+  [/\u207A/g, "+"],
+  [/\u207B/g, "-"],
   [/\u20B9/g, "INR "],
 ];
 
@@ -66,7 +101,6 @@ export function toPdfAscii(input: string): string {
   for (const [re, rep] of ASCII_REPLACEMENTS) {
     out = out.replace(re, rep);
   }
-  // Keep printable standard ASCII + newlines for WinAnsi Type-1 Helvetica reliability
   return out.replace(/[^\x20-\x7E\n]/g, " ");
 }
 
@@ -107,6 +141,12 @@ function wrapText(text: string, maxChars: number): string[] {
   return lines;
 }
 
+function clipCell(text: string, maxChars: number): string {
+  const clean = toPdfAscii(text).replace(/\s+/g, " ").trim();
+  if (clean.length <= maxChars) return clean;
+  return `${clean.slice(0, Math.max(1, maxChars - 3))}...`;
+}
+
 function base64ToUint8Array(b64: string): Uint8Array {
   if (typeof atob === "function") {
     const bin = atob(b64);
@@ -128,7 +168,6 @@ function parseJpegDimensions(bytes: Uint8Array): { width: number; height: number
       continue;
     }
     const marker = bytes[i + 1];
-    // SOF0 / SOF2 markers contain image width & height
     if (marker === 0xc0 || marker === 0xc2) {
       const height = (bytes[i + 5] << 8) | bytes[i + 6];
       const width = (bytes[i + 7] << 8) | bytes[i + 8];
@@ -161,6 +200,7 @@ export function buildPracticalPdfBytes(input: PracticalPdfInput): Uint8Array {
   const PAGE_W = 595;
   const PAGE_H = 842;
   const MARGIN_X = 48;
+  const CONTENT_W = PAGE_W - MARGIN_X * 2; // 499 pt
   const MAX_TEXT_CHARS = 88;
   const BOTTOM_Y = 56;
 
@@ -178,6 +218,10 @@ export function buildPracticalPdfBytes(input: PracticalPdfInput): Uint8Array {
     }
   };
 
+  const pushCmd = (cmd: string) => {
+    pages[pages.length - 1].push(cmd);
+  };
+
   const drawText = (
     text: string,
     x: number,
@@ -189,17 +233,15 @@ export function buildPracticalPdfBytes(input: PracticalPdfInput): Uint8Array {
     const r = opts.r ?? 0.12;
     const g = opts.g ?? 0.14;
     const b = opts.b ?? 0.18;
-    pages[pages.length - 1].push(
+    pushCmd(
       `BT /${font} ${size} Tf ${r.toFixed(2)} ${g.toFixed(2)} ${b.toFixed(2)} rg 1 0 0 1 ${x} ${yPos} Tm (${escapePdfText(
         text
       )}) Tj ET`
     );
   };
 
-  const drawLine = (x1: number, y1: number, x2: number, y2: number, gray = 0.82) => {
-    pages[pages.length - 1].push(
-      `q ${gray} G 0.7 w ${x1} ${y1} m ${x2} ${y2} l S Q`
-    );
+  const drawLine = (x1: number, y1: number, x2: number, y2: number, gray = 0.82, width = 0.7) => {
+    pushCmd(`q ${gray} G ${width} w ${x1} ${y1} m ${x2} ${y2} l S Q`);
   };
 
   const drawSectionHeading = (label: string) => {
@@ -208,9 +250,9 @@ export function buildPracticalPdfBytes(input: PracticalPdfInput): Uint8Array {
     drawText(label.toUpperCase(), MARGIN_X, y, {
       bold: true,
       size: 10.5,
-      r: 0.25,
-      g: 0.29,
-      b: 0.76,
+      r: 0.23,
+      g: 0.28,
+      b: 0.75,
     });
     y -= 5;
     drawLine(MARGIN_X, y, PAGE_W - MARGIN_X, y, 0.84);
@@ -236,19 +278,152 @@ export function buildPracticalPdfBytes(input: PracticalPdfInput): Uint8Array {
     }
   };
 
+  const drawTable = (tbl: PracticalTableSpec) => {
+    const cols = tbl.headers.length;
+    if (cols === 0) return;
+    const widths =
+      tbl.colWidths && tbl.colWidths.length === cols
+        ? tbl.colWidths
+        : Array.from({ length: cols }, () => CONTENT_W / cols);
+    const rowH = 18;
+    const headerH = 21;
+
+    const drawHeaderRow = () => {
+      pushCmd(`q 0.23 0.28 0.75 rg ${MARGIN_X} ${y - headerH} ${CONTENT_W} ${headerH} re f Q`);
+      let cx = MARGIN_X;
+      for (let c = 0; c < cols; c++) {
+        const approxChars = Math.max(6, Math.floor((widths[c] - 10) / 5.3));
+        drawText(clipCell(tbl.headers[c], approxChars), cx + 6, y - 14, {
+          bold: true,
+          size: 8.5,
+          r: 1,
+          g: 1,
+          b: 1,
+        });
+        cx += widths[c];
+      }
+      y -= headerH;
+    };
+
+    ensureSpace(headerH + rowH + (tbl.title ? 20 : 4));
+    if (tbl.title) {
+      drawText(tbl.title, MARGIN_X, y, { bold: true, size: 9.5, r: 0.14, g: 0.16, b: 0.22 });
+      y -= 13;
+    }
+
+    drawHeaderRow();
+
+    for (let r = 0; r < tbl.rows.length; r++) {
+      if (y - rowH < BOTTOM_Y) {
+        pushPage();
+        drawHeaderRow();
+      }
+      if (r % 2 === 1) {
+        pushCmd(`q 0.96 0.97 0.99 rg ${MARGIN_X} ${y - rowH} ${CONTENT_W} ${rowH} re f Q`);
+      }
+      pushCmd(`q 0.86 G 0.5 w ${MARGIN_X} ${y - rowH} ${CONTENT_W} ${rowH} re S Q`);
+
+      let cx = MARGIN_X;
+      for (let c = 0; c < cols; c++) {
+        if (c > 0) drawLine(cx, y, cx, y - rowH, 0.88, 0.5);
+        const val = tbl.rows[r]?.[c] ?? "";
+        const approxChars = Math.max(6, Math.floor((widths[c] - 10) / 5.1));
+        drawText(clipCell(val, approxChars), cx + 6, y - 12.5, {
+          mono: c > 0 && /^[-+]?\d+(\.\d+)?/.test(val.trim()),
+          size: 8.5,
+        });
+        cx += widths[c];
+      }
+      y -= rowH;
+    }
+    y -= 10;
+  };
+
+  const drawVectorPlot = (plot: PracticalPlotSpec) => {
+    const plotW = 415;
+    const plotH = 148;
+    const boxTotalH = plotH + 56;
+    ensureSpace(boxTotalH);
+
+    drawText(plot.title, MARGIN_X, y, { bold: true, size: 9.5, r: 0.14, g: 0.16, b: 0.22 });
+    y -= 14;
+
+    const plotLeft = MARGIN_X + 48;
+    const plotTop = y;
+    const plotBottom = plotTop - plotH;
+    const plotRight = plotLeft + plotW;
+
+    // Background & Border
+    pushCmd(`q 0.98 0.99 1.00 rg ${plotLeft} ${plotBottom} ${plotW} ${plotH} re f Q`);
+    pushCmd(`q 0.72 G 0.8 w ${plotLeft} ${plotBottom} ${plotW} ${plotH} re S Q`);
+
+    const xSpan = Math.max(1e-6, plot.xMax - plot.xMin);
+    const ySpan = Math.max(1e-6, plot.yMax - plot.yMin);
+
+    // 4 horizontal & vertical gridlines
+    for (let i = 1; i < 4; i++) {
+      const gx = plotLeft + (plotW * i) / 4;
+      const gy = plotBottom + (plotH * i) / 4;
+      drawLine(gx, plotBottom, gx, plotTop, 0.91, 0.5);
+      drawLine(plotLeft, gy, plotRight, gy, 0.91, 0.5);
+    }
+
+    // Y axis ticks
+    drawText(plot.yMax.toFixed(1), MARGIN_X + 8, plotTop - 6, { mono: true, size: 7.5, r: 0.35, g: 0.38, b: 0.45 });
+    drawText(((plot.yMax + plot.yMin) / 2).toFixed(1), MARGIN_X + 8, (plotTop + plotBottom) / 2 - 3, { mono: true, size: 7.5, r: 0.35, g: 0.38, b: 0.45 });
+    drawText(plot.yMin.toFixed(1), MARGIN_X + 8, plotBottom + 2, { mono: true, size: 7.5, r: 0.35, g: 0.38, b: 0.45 });
+
+    // X axis ticks & axis labels
+    drawText(plot.xMin.toFixed(0), plotLeft, plotBottom - 11, { mono: true, size: 7.5, r: 0.35, g: 0.38, b: 0.45 });
+    drawText(((plot.xMin + plot.xMax) / 2).toFixed(0), plotLeft + plotW / 2 - 6, plotBottom - 11, { mono: true, size: 7.5, r: 0.35, g: 0.38, b: 0.45 });
+    drawText(plot.xMax.toFixed(0), plotRight - 14, plotBottom - 11, { mono: true, size: 7.5, r: 0.35, g: 0.38, b: 0.45 });
+    drawText(`${plot.yLabel}  vs  ${plot.xLabel}`, plotLeft + 115, plotBottom - 22, { bold: true, size: 8.2, r: 0.25, g: 0.28, b: 0.35 });
+
+    // Plot curve polyline in vector strokes
+    if (plot.points.length >= 2) {
+      const coords = plot.points.map((pt) => {
+        const px = plotLeft + Math.max(0, Math.min(1, (pt.x - plot.xMin) / xSpan)) * plotW;
+        const py = plotBottom + Math.max(0, Math.min(1, (pt.y - plot.yMin) / ySpan)) * plotH;
+        return { px, py };
+      });
+      const pathCmds = coords
+        .map((c, idx) => `${c.px.toFixed(2)} ${c.py.toFixed(2)} ${idx === 0 ? "m" : "l"}`)
+        .join(" ");
+      pushCmd(`q 0.16 0.39 0.88 RG 1.6 w ${pathCmds} S Q`);
+    }
+
+    // Highlight equivalence / key marker vertical line
+    if (typeof plot.markerX === "number" && plot.markerX >= plot.xMin && plot.markerX <= plot.xMax) {
+      const mx = plotLeft + ((plot.markerX - plot.xMin) / xSpan) * plotW;
+      pushCmd(`q 0.85 0.22 0.25 RG 1.0 w [4 3] 0 d ${mx.toFixed(2)} ${plotBottom} m ${mx.toFixed(2)} ${plotTop} l S Q`);
+      if (plot.markerLabel) {
+        const labelX = Math.min(mx + 4, plotRight - 95);
+        drawText(plot.markerLabel, labelX, plotTop - 13, {
+          bold: true,
+          size: 7.5,
+          r: 0.78,
+          g: 0.15,
+          b: 0.18,
+        });
+      }
+    }
+
+    y = plotBottom - 34;
+  };
+
   // Top Header Banner Box
-  pages[0].push(`q 0.96 0.97 0.99 rg ${MARGIN_X} ${y - 44} ${PAGE_W - MARGIN_X * 2} 54 re f Q`);
-  pages[0].push(`q 0.30 0.35 0.85 RG 1.2 w ${MARGIN_X} ${y - 44} ${PAGE_W - MARGIN_X * 2} 54 re S Q`);
+  pushCmd(`q 0.96 0.97 0.99 rg ${MARGIN_X} ${y - 46} ${CONTENT_W} 56 re f Q`);
+  pushCmd(`q 0.23 0.28 0.75 RG 1.2 w ${MARGIN_X} ${y - 46} ${CONTENT_W} 56 re S Q`);
 
   drawText(
     input.isCleanPro ? "VIRTUAL LABORATORY PRACTICAL RECORD" : "OPENLABS VIRTUAL PRACTICAL RECORD",
     MARGIN_X + 12,
     y - 4,
-    { bold: true, size: 9, r: 0.25, g: 0.29, b: 0.76 }
+    { bold: true, size: 8.5, r: 0.23, g: 0.28, b: 0.75 }
   );
   drawText(input.title || input.labId, MARGIN_X + 12, y - 22, {
     bold: true,
-    size: 14,
+    size: 13.5,
     r: 0.08,
     g: 0.1,
     b: 0.14,
@@ -256,12 +431,12 @@ export function buildPracticalPdfBytes(input: PracticalPdfInput): Uint8Array {
   drawText(
     `Subject: ${(input.subject || "STEM").toUpperCase()}${
       input.classLevel ? `  |  Class ${input.classLevel}` : ""
-    }  |  Generated: ${new Date().toISOString().slice(0, 10)}`,
+    }  |  Date: ${new Date().toISOString().slice(0, 10)}`,
     MARGIN_X + 12,
-    y - 36,
+    y - 37,
     { size: 8.5, r: 0.35, g: 0.38, b: 0.45 }
   );
-  y -= 62;
+  y -= 64;
 
   // Student & Assignment Metadata
   const metaRows: string[] = [];
@@ -284,53 +459,131 @@ export function buildPracticalPdfBytes(input: PracticalPdfInput): Uint8Array {
   }
   if (metaRows.length > 0) {
     for (const r of metaRows) {
-      drawWrappedParagraph(r, { size: 9.5, bold: true });
+      drawWrappedParagraph(r, { size: 9.3, bold: true });
     }
-    y -= 4;
+    y -= 3;
   }
 
+  // Optional 2-column Metadata Grid Box
+  if (input.metadataGrid && input.metadataGrid.length > 0) {
+    const pairRows = Math.ceil(input.metadataGrid.length / 2);
+    const gridH = pairRows * 20 + 10;
+    ensureSpace(gridH + 8);
+    pushCmd(`q 0.97 0.98 0.99 rg ${MARGIN_X} ${y - gridH} ${CONTENT_W} ${gridH} re f Q`);
+    pushCmd(`q 0.84 G 0.7 w ${MARGIN_X} ${y - gridH} ${CONTENT_W} ${gridH} re S Q`);
+    let gy = y - 15;
+    for (let i = 0; i < input.metadataGrid.length; i += 2) {
+      const left = input.metadataGrid[i];
+      const right = input.metadataGrid[i + 1];
+      drawText(`${clipCell(left.label, 20)}: `, MARGIN_X + 10, gy, { bold: true, size: 8.5, r: 0.3, g: 0.33, b: 0.4 });
+      drawText(clipCell(left.value, 28), MARGIN_X + 108, gy, { mono: true, size: 8.5 });
+      if (right) {
+        drawText(`${clipCell(right.label, 20)}: `, MARGIN_X + 258, gy, { bold: true, size: 8.5, r: 0.3, g: 0.33, b: 0.4 });
+        drawText(clipCell(right.value, 28), MARGIN_X + 356, gy, { mono: true, size: 8.5 });
+      }
+      gy -= 20;
+    }
+    y -= gridH + 10;
+  }
+
+  let sectionNum = 1;
+  const nextSection = (label: string) => {
+    drawSectionHeading(`${sectionNum++}. ${label}`);
+  };
+
   // Aim & Theory
-  drawSectionHeading("1. Aim & Scientific Principle");
-  drawWrappedParagraph(`Aim: ${input.aim || "Interactive simulation verification."}`, { size: 10 });
+  nextSection("Aim & Scientific Principle");
+  drawWrappedParagraph(`Aim: ${input.aim || "Interactive simulation verification."}`, { size: 9.8 });
   if (input.theory) {
-    y -= 3;
-    drawWrappedParagraph(input.theory, { size: 9.5 });
+    y -= 2;
+    drawWrappedParagraph(input.theory, { size: 9.3 });
   }
   if (input.formulas && input.formulas.length > 0) {
     y -= 2;
     drawWrappedParagraph(`Key Equations: ${input.formulas.join("   |   ")}`, {
       mono: true,
-      size: 9,
+      size: 8.8,
       indent: 6,
     });
   }
   if (input.apparatus && input.apparatus.length > 0) {
     y -= 2;
-    drawWrappedParagraph(`Virtual Apparatus: ${input.apparatus.join(", ")}`, { size: 9.5 });
+    drawWrappedParagraph(`Virtual Apparatus: ${input.apparatus.join(", ")}`, { size: 9.3 });
   }
 
-  // Live Telemetry Table
-  const telemetryEntries: Array<[string, string]> = [];
-  if (Array.isArray(input.telemetry)) {
-    for (const row of input.telemetry) {
-      if (row?.label) telemetryEntries.push([row.label, String(row.value ?? "-")]);
+  // Optional Calculation / Stoichiometry Box
+  if (input.calculationBox) {
+    nextSection(input.calculationBox.title);
+    const boxLines = 2 + input.calculationBox.steps.length + 1;
+    const boxH = boxLines * 15 + 16;
+    ensureSpace(boxH + 6);
+    pushCmd(`q 0.96 0.97 1.00 rg ${MARGIN_X} ${y - boxH} ${CONTENT_W} ${boxH} re f Q`);
+    pushCmd(`q 0.32 0.42 0.86 RG 0.9 w ${MARGIN_X} ${y - boxH} ${CONTENT_W} ${boxH} re S Q`);
+    let cy = y - 16;
+    drawText(`Governing Formula: ${input.calculationBox.equation}`, MARGIN_X + 12, cy, {
+      bold: true,
+      mono: true,
+      size: 9.5,
+      r: 0.16,
+      g: 0.24,
+      b: 0.68,
+    });
+    cy -= 17;
+    for (const step of input.calculationBox.steps) {
+      drawText(clipCell(step, 84), MARGIN_X + 12, cy, { mono: true, size: 8.8 });
+      cy -= 15;
     }
-  } else if (input.telemetry && typeof input.telemetry === "object") {
-    for (const [k, v] of Object.entries(input.telemetry)) {
-      if (v !== undefined && v !== null && String(v).trim() !== "") {
-        telemetryEntries.push([k, typeof v === "object" ? JSON.stringify(v) : String(v)]);
+    cy -= 3;
+    drawText(`Final Result: ${clipCell(input.calculationBox.finalResult, 76)}`, MARGIN_X + 12, cy, {
+      bold: true,
+      mono: true,
+      size: 9.5,
+      r: 0.06,
+      g: 0.45,
+      b: 0.26,
+    });
+    y -= boxH + 10;
+  }
+
+  // Optional Vector Plots
+  if (input.plots && input.plots.length > 0) {
+    nextSection("Graphical Analysis");
+    for (const plot of input.plots) {
+      drawVectorPlot(plot);
+    }
+  }
+
+  // Optional Structured Observation Tables
+  if (input.tables && input.tables.length > 0) {
+    nextSection("Experimental Observation Log");
+    for (const tbl of input.tables) {
+      drawTable(tbl);
+    }
+  }
+
+  // Fallback generic telemetry list (only if neither tables nor metadataGrid already captured readings)
+  if ((!input.tables || input.tables.length === 0) && input.telemetry) {
+    const telemetryEntries: Array<[string, string]> = [];
+    if (Array.isArray(input.telemetry)) {
+      for (const row of input.telemetry) {
+        if (row?.label) telemetryEntries.push([row.label, String(row.value ?? "-")]);
+      }
+    } else if (typeof input.telemetry === "object") {
+      for (const [k, v] of Object.entries(input.telemetry)) {
+        if (v !== undefined && v !== null && String(v).trim() !== "") {
+          telemetryEntries.push([k, typeof v === "object" ? JSON.stringify(v) : String(v)]);
+        }
+      }
+    }
+    if (telemetryEntries.length > 0) {
+      nextSection("Captured Live Readings");
+      for (const [key, val] of telemetryEntries.slice(0, 20)) {
+        drawWrappedParagraph(`* ${key}: ${val}`, { mono: true, size: 8.8, lineGap: 13 });
       }
     }
   }
 
-  if (telemetryEntries.length > 0) {
-    drawSectionHeading("2. Captured Live Simulation Readings");
-    for (const [key, val] of telemetryEntries.slice(0, 24)) {
-      drawWrappedParagraph(`* ${key}: ${val}`, { mono: true, size: 8.8, lineGap: 13 });
-    }
-  }
-
-  // Optional Embedded Simulation Canvas Screenshot
+  // Optional Canvas Snapshot
   let jpegBytes: Uint8Array | null = null;
   let jpegDims: { width: number; height: number } | null = null;
   if (
@@ -351,48 +604,46 @@ export function buildPracticalPdfBytes(input: PracticalPdfInput): Uint8Array {
   }
 
   if (jpegBytes && jpegDims) {
-    const maxImgW = PAGE_W - MARGIN_X * 2;
     const aspect = jpegDims.height / jpegDims.width;
-    const renderW = Math.min(maxImgW, 420);
-    const renderH = Math.min(200, Math.round(renderW * aspect));
+    const renderW = Math.min(CONTENT_W, 420);
+    const renderH = Math.min(195, Math.round(renderW * aspect));
     ensureSpace(renderH + 42);
-    drawSectionHeading("Simulation Bench Snapshot");
+    nextSection("Simulation Bench Snapshot");
     const imgY = y - renderH;
-    pages[pages.length - 1].push(
-      `q ${renderW} 0 0 ${renderH} ${MARGIN_X} ${imgY} cm /Im1 Do Q`
-    );
-    pages[pages.length - 1].push(
-      `q 0.80 G 0.6 w ${MARGIN_X} ${imgY} ${renderW} ${renderH} re S Q`
-    );
+    pushCmd(`q ${renderW} 0 0 ${renderH} ${MARGIN_X} ${imgY} cm /Im1 Do Q`);
+    pushCmd(`q 0.80 G 0.6 w ${MARGIN_X} ${imgY} ${renderW} ${renderH} re S Q`);
     y = imgY - 14;
   }
 
-  // Student Observations & Inference
-  drawSectionHeading("3. Recorded Observations & Calculations");
-  drawWrappedParagraph(
-    input.observations?.trim() ||
-      "(No manual table notes typed — experimental values recorded interactively in simulator above.)",
-    { size: 9.8 }
-  );
+  if (input.observations && input.observations.trim()) {
+    nextSection("Student Observation Notes");
+    drawWrappedParagraph(input.observations, { size: 9.5 });
+  }
 
-  drawSectionHeading("4. Inference & Conclusion");
+  nextSection("Inference & Conclusion");
   drawWrappedParagraph(
     input.conclusion?.trim() ||
       input.theory ||
-      `Verified theoretical relationships for ${input.title} within expected numerical accuracy.`,
-    { size: 9.8 }
+      `Verified theoretical relationships for ${input.title} within expected experimental tolerances.`,
+    { size: 9.5 }
   );
 
-  // Viva Q&A
+  if (input.precautions && input.precautions.length > 0) {
+    nextSection("Precautions & Error Control");
+    for (const p of input.precautions) {
+      drawWrappedParagraph(`* ${p}`, { size: 9.2, indent: 6, lineGap: 13 });
+    }
+  }
+
   if (input.vivaQuestions && input.vivaQuestions.length > 0) {
-    drawSectionHeading("5. Oral Viva Voce Reference");
+    nextSection("Oral Viva Voce Reference");
     input.vivaQuestions.forEach((v, idx) => {
-      drawWrappedParagraph(`Q${idx + 1}. ${v.q}`, { bold: true, size: 9.5, lineGap: 13 });
+      drawWrappedParagraph(`Q${idx + 1}. ${v.q}`, { bold: true, size: 9.3, lineGap: 13 });
       if (input.includeExaminerKeys) {
-        drawWrappedParagraph(`Ans: ${v.a}`, { size: 9.2, indent: 12, lineGap: 13 });
+        drawWrappedParagraph(`Ans: ${v.a}`, { size: 9.0, indent: 12, lineGap: 13 });
       } else {
         drawWrappedParagraph("Ans: [Examiner Key unlocked with OpenLabs Scholar Pass]", {
-          size: 8.8,
+          size: 8.6,
           indent: 12,
           lineGap: 13,
         });
@@ -407,11 +658,11 @@ export function buildPracticalPdfBytes(input: PracticalPdfInput): Uint8Array {
   drawLine(MARGIN_X, y, PAGE_W - MARGIN_X, y, 0.85);
   y -= 16;
   drawText("Student Signature: _______________________", MARGIN_X, y, { size: 9 });
-  drawText("Instructor / Faculty Verification: _______________________", MARGIN_X + 240, y, {
+  drawText("Instructor Verification: _______________________", MARGIN_X + 250, y, {
     size: 9,
   });
 
-  // Add subtle footer per page
+  // Footer per page
   const pageCount = pages.length;
   for (let p = 0; p < pageCount; p++) {
     const footerMsg = input.isCleanPro
@@ -426,12 +677,11 @@ export function buildPracticalPdfBytes(input: PracticalPdfInput): Uint8Array {
     );
   }
 
-  // Assemble PDF Object Graph cleanly
   const encoder = new TextEncoder();
   const objects: Array<Uint8Array | string> = [];
   const addObj = (body: Uint8Array | string): number => {
     objects.push(body);
-    return objects.length; // 1-indexed PDF object ID
+    return objects.length;
   };
 
   const fontF1Id = addObj("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>");
@@ -450,7 +700,7 @@ export function buildPracticalPdfBytes(input: PracticalPdfInput): Uint8Array {
   const xObjectEntry = imageObjId ? ` /XObject << /Im1 ${imageObjId} 0 R >>` : "";
   const resourcesStr = `<< /Font << /F1 ${fontF1Id} 0 R /F2 ${fontF2Id} 0 R /F3 ${fontF3Id} 0 R >>${xObjectEntry} >>`;
 
-  const pagesPlaceholderIdx = objects.length; // reserve ID for /Pages
+  const pagesPlaceholderIdx = objects.length;
   objects.push("");
   const pagesObjId = pagesPlaceholderIdx + 1;
 
@@ -473,7 +723,6 @@ export function buildPracticalPdfBytes(input: PracticalPdfInput): Uint8Array {
 
   const catalogId = addObj(`<< /Type /Catalog /Pages ${pagesObjId} 0 R >>`);
 
-  // Write binary PDF with exact byte offsets in xref
   const chunks: Uint8Array[] = [encoder.encode("%PDF-1.4\n%\xFF\xFF\xFF\xFF\n")];
   let bytePos = chunks[0].length;
   const offsets: number[] = [];
@@ -502,9 +751,6 @@ export function buildPracticalPdfBytes(input: PracticalPdfInput): Uint8Array {
   return concatUint8Arrays(chunks);
 }
 
-/**
- * Safely captures the primary visible simulation `<canvas>` on screen as a JPEG data URL.
- */
 export function captureActiveLabCanvasJpeg(): string | null {
   if (typeof document === "undefined") return null;
   try {
@@ -522,7 +768,6 @@ export function captureActiveLabCanvasJpeg(): string | null {
     }
     if (!bestCanvas) return null;
 
-    // Composite onto white background first so dark/transparent canvases look clean on paper
     const offscreen = document.createElement("canvas");
     offscreen.width = Math.min(bestCanvas.width || 800, 960);
     const scale = offscreen.width / Math.max(1, bestCanvas.width || 800);
@@ -539,13 +784,7 @@ export function captureActiveLabCanvasJpeg(): string | null {
 }
 
 export function downloadPracticalPdf(input: PracticalPdfInput) {
-  const bytes = buildPracticalPdfBytes({
-    ...input,
-    canvasJpegDataUrl:
-      input.canvasJpegDataUrl !== undefined
-        ? input.canvasJpegDataUrl
-        : captureActiveLabCanvasJpeg(),
-  });
+  const bytes = buildPracticalPdfBytes(input);
   const arrayBuffer = new ArrayBuffer(bytes.byteLength);
   new Uint8Array(arrayBuffer).set(bytes);
   const blob = new Blob([arrayBuffer], { type: "application/pdf" });

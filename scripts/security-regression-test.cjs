@@ -35,6 +35,12 @@ function requireTs(relativePath) {
 
   const origRequire = mod.require.bind(mod);
   mod.require = (id) => {
+    if (id.startsWith("@/") && !path.extname(id)) {
+      const candidate = path.resolve(__dirname, "..", `${id.slice(2)}.ts`);
+      if (fs.existsSync(candidate)) {
+        return requireTs(path.relative(__dirname, candidate));
+      }
+    }
     if (id.startsWith(".") && !path.extname(id)) {
       const candidate = path.resolve(path.dirname(absPath), `${id}.ts`);
       if (fs.existsSync(candidate)) {
@@ -710,7 +716,36 @@ async function runTests() {
     assert.strictEqual(assignmentsApi.includes("teacherUserId: session.userId"), true);
     assert.strictEqual(submitApi.includes("verifySession"), true);
     assert.strictEqual(submitApi.includes('"submissions.studentUserId": session.userId'), true);
-    assert.strictEqual(fs.existsSync("app/components/LabPracticalDrawer.tsx"), true);
+
+    // Verify bespoke Titration PDF report includes curve plot, stoichiometry box, and burette table
+    const { buildTitrationPdfSpec } = requireTs(
+      "../app/components/chemistry/titration/titrationPdfReport.ts"
+    );
+    const titrationSpec = buildTitrationPdfSpec({
+      params: {
+        type: "strong-acid-strong-base",
+        titrantConcentration: 0.1,
+        analyteVolume: 25,
+        analyteConcentration: 0.1,
+      },
+      indicator: "phenolphthalein",
+      volumeAdded: 25.0,
+      eqVolume: 25.0,
+      equivalenceReached: true,
+      data: [
+        { volume: 0, value: 1.0, color: "transparent" },
+        { volume: 12.5, value: 1.48, color: "transparent" },
+        { volume: 25.0, value: 7.0, color: "transparent" },
+        { volume: 30.0, value: 12.0, color: "pink" },
+      ],
+      practiceMode: false,
+      isCleanPro: true,
+    });
+    const titrationPdfStr = Buffer.from(buildPracticalPdfBytes(titrationSpec)).toString("latin1");
+    assert.strictEqual(titrationPdfStr.startsWith("%PDF-1.4"), true);
+    assert.strictEqual(titrationPdfStr.includes("STOICHIOMETRY"), true);
+    assert.strictEqual(titrationPdfStr.includes("Burette Readings"), true);
+    assert.strictEqual(titrationPdfStr.includes("Titration Curve"), true);
   });
 
   console.log("\nSuite 9: Hybrid Free Starter Labs & 2 Daily Trial Cards (Zero Rollover)");

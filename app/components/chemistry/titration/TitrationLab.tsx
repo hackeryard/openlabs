@@ -1,18 +1,33 @@
 "use client";
 
 import React, { useState, useEffect, useMemo, useRef } from "react";
+import { useSearchParams } from "next/navigation";
 
 import ControlPanel from "./ControlPanel";
 import AnalyticsPanel from "./AnalyticsPanel";
 import DataTable from "./DataTable";
 import type { TitrationParams, IndicatorType } from "./engine";
 import { calculatePH, calculatePotential, getIndicatorColor } from "./engine";
+import { downloadTitrationPracticalPdf } from "./titrationPdfReport";
 import { useLab } from "@/app/hooks/useXP";
 import { useDailyChallenge } from "@/app/hooks/useDailyChallenge";
 import { useChat } from "@/app/components/ChatContext";
-import { Beaker } from "lucide-react";
+import { useAuth } from "@/components/AuthProvider";
+import { hasActiveSubscription } from "@/app/lib/subscriptionPlans";
+import { Beaker, Download, Send, CheckCircle2, Loader2 } from "lucide-react";
 
 export default function TitrationLab() {
+  const searchParams = useSearchParams();
+  const assignmentCode = searchParams?.get("assignmentCode")?.trim().toUpperCase() || "";
+  const assignmentNote = searchParams?.get("assignment")?.trim() || "";
+  const classParam = searchParams?.get("class")?.trim() || "";
+
+  const { user } = useAuth();
+  const isScholarPro =
+    hasActiveSubscription(user) ||
+    user?.role === "admin" ||
+    user?.role === "moderator";
+
   const { setExperimentData, updateTelemetry } = useChat();
   const { completeExperiment, xpResult } = useLab("chemistry/titration", "chemistry", "simulation");
   const { challenge, validateChallenge, result: challengeResult } = useDailyChallenge("chemistry/titration");
@@ -30,6 +45,8 @@ export default function TitrationLab() {
   const [volumeAdded, setVolumeAdded] = useState(0); // mL
   const [data, setData] = useState<{ volume: number; value: number; color: string }[]>([]);
   const [showEqPopup, setShowEqPopup] = useState(false);
+  const [submittingClass, setSubmittingClass] = useState(false);
+  const [classSubmitOk, setClassSubmitOk] = useState<string | null>(null);
   
   const eqVolumeRef = useRef(0);
   const prevValueRef = useRef(0);
@@ -191,14 +208,85 @@ export default function TitrationLab() {
     volumeAdded,
   ]);
 
+  const handleDownloadTitrationReport = () => {
+    downloadTitrationPracticalPdf({
+      params,
+      indicator,
+      volumeAdded,
+      eqVolume,
+      equivalenceReached: hasDetectedEqRef.current,
+      data,
+      practiceMode,
+      studentName: user?.name || user?.username || "OpenLabs Student",
+      assignmentTitle: assignmentNote,
+      assignmentCode,
+      classLevel: classParam || "11 / 12",
+      isCleanPro: isScholarPro,
+    });
+  };
+
+  const handleSubmitTitrationAssignment = async () => {
+    if (!assignmentCode) return;
+    setSubmittingClass(true);
+    try {
+      const ratio = params.type === "redox" ? 5 : 1;
+      const calcM = (params.titrantConcentration * volumeAdded * ratio) / params.analyteVolume;
+      const res = await fetch("/api/classes/assignments/submit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          assignmentCode,
+          observations: `Titration: ${params.type}, Indicator: ${indicator}, Volume Added V1 = ${volumeAdded.toFixed(2)} mL, Data points: ${data.length}, Endpoint reached: ${hasDetectedEqRef.current}`,
+          conclusion: `Calculated analyte molarity C2 = ${calcM.toFixed(4)} M.`,
+          telemetrySummary: `type=${params.type} | V1=${volumeAdded.toFixed(2)}mL | C1=${params.titrantConcentration}M | V2=${params.analyteVolume}mL | estC2=${calcM.toFixed(4)}M`,
+        }),
+      });
+      const respData = await res.json().catch(() => ({}));
+      if (res.ok && respData.success) {
+        setClassSubmitOk(`Submitted (${assignmentCode})`);
+      }
+    } finally {
+      setSubmittingClass(false);
+    }
+  };
+
   return (
     <div className="flex flex-col min-h-full lg:h-full w-full overflow-y-auto lg:overflow-hidden bg-background">
-      <div className="bg-card border-b border-border px-4 py-2 flex justify-between items-center z-10 flex-shrink-0 shadow-sm">
+      <div className="bg-card border-b border-border px-4 py-2 flex flex-wrap justify-between items-center gap-2 z-10 flex-shrink-0 shadow-sm">
         <h1 className="text-lg font-bold flex items-center gap-2">
           <Beaker className="text-blue-500" size={20} />
           Virtual Titration Lab
           <span className="text-sm font-normal text-muted-foreground hidden sm:inline">— Precision volumetric analysis</span>
         </h1>
+
+        <div className="flex flex-wrap items-center gap-2">
+          {assignmentCode && (
+            <button
+              type="button"
+              disabled={submittingClass}
+              onClick={handleSubmitTitrationAssignment}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 text-xs font-bold transition cursor-pointer disabled:opacity-60"
+            >
+              {submittingClass ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              ) : classSubmitOk ? (
+                <CheckCircle2 className="w-3.5 h-3.5" />
+              ) : (
+                <Send className="w-3.5 h-3.5" />
+              )}
+              <span>{classSubmitOk || `Submit (${assignmentCode})`}</span>
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={handleDownloadTitrationReport}
+            className="inline-flex items-center gap-1.5 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 px-3 py-1.5 text-xs font-bold transition cursor-pointer shadow-xs"
+            title="Generate customized volumetric titration PDF report (curve, burette table & stoichiometry)"
+          >
+            <Download className="w-3.5 h-3.5" />
+            <span>{isScholarPro ? "Lab Report PDF (Clean)" : "Lab Report PDF"}</span>
+          </button>
+        </div>
       </div>
 
       <div className="flex flex-col lg:flex-row flex-1 lg:min-h-0 p-2 lg:p-3 gap-3 bg-muted/20">
