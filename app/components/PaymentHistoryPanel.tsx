@@ -12,6 +12,7 @@ import {
   HelpCircle,
 } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
+import { formatSubunits } from "@/app/lib/currency";
 
 interface OrderHistoryItem {
   orderId: string;
@@ -174,9 +175,9 @@ export default function PaymentHistoryPanel() {
 
       <div className="space-y-2.5">
         {orders.map((ord) => {
-          const amountInr = Math.round((ord.amountPaise || 0) / 100);
+          const formattedAmount = formatSubunits(ord.amountPaise || 0, ord.currency || "INR");
           const dateLabel = ord.paidAt || ord.createdAt
-            ? new Date(ord.paidAt || ord.createdAt || "").toLocaleString("en-IN", {
+            ? new Date(ord.paidAt || ord.createdAt || "").toLocaleString(undefined, {
                 day: "numeric",
                 month: "short",
                 year: "numeric",
@@ -199,7 +200,7 @@ export default function PaymentHistoryPanel() {
               <div className="space-y-1 min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="text-xs sm:text-sm font-black text-foreground">
-                    ₹{amountInr.toLocaleString("en-IN")} &bull; {ord.planName}
+                    {formattedAmount} ({ord.currency || "INR"}) &bull; {ord.planName}
                   </span>
                   <span
                     className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider border ${

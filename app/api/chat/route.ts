@@ -57,7 +57,7 @@ export async function POST(req: Request) {
           error: "Daily Limit Reached",
           reply: isProOrStaff
             ? `⚠️ You have reached your daily Scholar Pass limit of ${dailyLimit} AI queries. Your quota resets tomorrow!`
-            : `⚠️ You have used all ${dailyLimit} free AI Tutor questions for today. Upgrade to Scholar Pass (₹19 1st month) at /pricing for 50 questions/day & Ad-Free study!`,
+            : `⚠️ You have used all ${dailyLimit} free AI Tutor questions for today. Upgrade to OpenLabs Scholar Pass at /pricing for 50 questions/day & Ad-Free study!`,
           remainingQueries: 0,
           dailyLimit,
           isPro: isProOrStaff,

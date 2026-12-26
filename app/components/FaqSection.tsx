@@ -1,5 +1,6 @@
 import React from "react";
 import { HelpCircle, ChevronDown } from "lucide-react";
+import { LocalizedText } from "@/app/components/LocalizedCopy";
 
 export interface FaqEntry {
   q?: string;
@@ -76,14 +77,16 @@ export function FaqSection({
               >
                 <summary className="flex items-center justify-between px-5 py-4 cursor-pointer list-none select-none outline-none">
                   <span className="font-bold text-foreground text-xs sm:text-sm group-hover:text-primary transition-colors pr-4">
-                    {questionText}
+                    <LocalizedText text={questionText} />
                   </span>
                   <span className="flex-shrink-0 w-7 h-7 rounded-full bg-muted border border-border flex items-center justify-center group-open:bg-primary/10 group-open:border-primary/20 transition-colors">
                     <ChevronDown className="w-3.5 h-3.5 text-muted-foreground group-open:text-primary group-open:rotate-180 transition-transform duration-200" />
                   </span>
                 </summary>
                 <div className="px-5 pb-4 text-xs sm:text-sm text-muted-foreground leading-relaxed border-t border-border/60 pt-3">
-                  <p>{answerText}</p>
+                  <p>
+                    <LocalizedText text={answerText} />
+                  </p>
                 </div>
               </details>
             );

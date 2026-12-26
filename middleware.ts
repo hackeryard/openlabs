@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
+import { CURRENCY_COOKIE_NAME, detectCurrencyFromCountry } from './app/lib/currency';
 
 const publicPaths = [
   '/',
@@ -383,6 +384,21 @@ export async function middleware(request: NextRequest) {
   const response = NextResponse.next();
   if (pathname.startsWith('/labs')) {
     response.headers.set('X-Robots-Tag', 'noindex, nofollow, noarchive');
+  }
+  if (!pathname.startsWith('/api/') && !request.cookies.get(CURRENCY_COOKIE_NAME)?.value) {
+    const geoCountry =
+      request.headers.get('cf-ipcountry') ||
+      request.headers.get('x-vercel-ip-country') ||
+      request.headers.get('cloudfront-viewer-country') ||
+      request.headers.get('x-country-code') ||
+      request.headers.get('fly-client-country');
+    if (geoCountry && /^[a-zA-Z]{2}$/.test(geoCountry.trim())) {
+      response.cookies.set(CURRENCY_COOKIE_NAME, detectCurrencyFromCountry(geoCountry), {
+        path: '/',
+        maxAge: 60 * 60 * 24 * 30,
+        sameSite: 'lax',
+      });
+    }
   }
   if (isExpired) {
     response.cookies.delete('auth-token');

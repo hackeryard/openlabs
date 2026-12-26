@@ -8,6 +8,44 @@ const assert = require("assert");
 const crypto = require("crypto");
 const jwt = require("jsonwebtoken");
 const fs = require("fs");
+const path = require("path");
+const Module = require("module");
+const ts = require("typescript");
+
+function requireTs(relativePath) {
+  const absPath = path.resolve(__dirname, relativePath);
+  const tsCache = requireTs._cache || (requireTs._cache = new Map());
+  if (tsCache.has(absPath)) return tsCache.get(absPath).exports;
+
+  const source = fs.readFileSync(absPath, "utf8");
+  const { outputText } = ts.transpileModule(source, {
+    compilerOptions: {
+      module: ts.ModuleKind.CommonJS,
+      target: ts.ScriptTarget.ES2020,
+      esModuleInterop: true,
+    },
+    fileName: absPath,
+  });
+
+  const mod = new Module(absPath, module);
+  mod.filename = absPath;
+  mod.paths = Module._nodeModulePaths(path.dirname(absPath));
+  tsCache.set(absPath, mod);
+
+  const origRequire = mod.require.bind(mod);
+  mod.require = (id) => {
+    if (id.startsWith(".") && !path.extname(id)) {
+      const candidate = path.resolve(path.dirname(absPath), `${id}.ts`);
+      if (fs.existsSync(candidate)) {
+        return requireTs(path.relative(__dirname, candidate));
+      }
+    }
+    return origRequire(id);
+  };
+
+  mod._compile(outputText, absPath);
+  return mod.exports;
+}
 
 const TEST_SECRET = "openlabs-test-secret-min-32-characters-long-2026";
 process.env.JWT_SECRET = TEST_SECRET;
@@ -466,7 +504,7 @@ async function runTests() {
   it("Requires valid planId on /api/create-order and rejects unmapped arbitrary amounts", () => {
     const createOrderContent = fs.readFileSync("app/api/create-order/route.ts", "utf8");
     assert.strictEqual(createOrderContent.includes("A valid subscription planId is required"), true);
-    assert.strictEqual(createOrderContent.includes("getEffectivePlanPricing(plan, session.user)"), true);
+    assert.strictEqual(createOrderContent.includes("getEffectivePlanPricing("), true);
     assert.strictEqual(createOrderContent.includes("Number(amount)"), false);
   });
 
@@ -578,6 +616,59 @@ async function runTests() {
     assert.strictEqual(checkoutGrid.includes("openlabs_pending_payment"), true);
   });
 
+  it("Enforces server-side multi-currency pricing localization, geo detection, and subunit tampering rejection", () => {
+    const {
+      detectCurrencyFromCountry,
+      detectCurrencyFromClientEnv,
+      formatSubunits,
+      getValidSubunitsForPlan,
+      localizeInrPriceCopy,
+      normalizeCurrencyCode,
+    } = requireTs("../app/lib/currency.ts");
+    const {
+      getEffectivePlanPricing,
+      getPlanById,
+      getValidPlanSubunitAmounts,
+    } = requireTs("../app/lib/subscriptionPlans.ts");
+
+    assert.strictEqual(detectCurrencyFromCountry("IN"), "INR");
+    assert.strictEqual(detectCurrencyFromCountry("US"), "USD");
+    assert.strictEqual(detectCurrencyFromCountry("DE"), "EUR");
+    assert.strictEqual(detectCurrencyFromCountry("GB"), "GBP");
+    assert.strictEqual(detectCurrencyFromCountry("BR"), "USD");
+    assert.strictEqual(detectCurrencyFromClientEnv("America/New_York", "en-US"), "USD");
+    assert.strictEqual(detectCurrencyFromClientEnv("Asia/Kolkata", "en-IN"), "INR");
+    assert.strictEqual(normalizeCurrencyCode("xyz_unknown"), "INR");
+
+    assert.strictEqual(formatSubunits(1900, "INR"), "₹19");
+    assert.strictEqual(formatSubunits(299, "USD"), "$2.99");
+    assert.strictEqual(formatSubunits(100, "USD"), "$1");
+    assert.strictEqual(formatSubunits(1500, "JPY"), "¥1,500");
+
+    const monthly = getPlanById("monthly");
+    const usdIntro = getEffectivePlanPricing(monthly, { subscription: {} }, "USD");
+    assert.strictEqual(usdIntro.currency, "USD");
+    assert.strictEqual(usdIntro.amountPaise, 100);
+    assert.strictEqual(usdIntro.formattedPrice, "$1");
+
+    const usdValid = getValidPlanSubunitAmounts(monthly, "USD");
+    assert.strictEqual(usdValid.includes(100), true);
+    assert.strictEqual(usdValid.includes(299), true);
+    assert.strictEqual(usdValid.includes(1900), false);
+    assert.strictEqual(getValidSubunitsForPlan("annual", "EUR").includes(1399), true);
+    assert.strictEqual(
+      localizeInrPriceCopy("Monthly ₹19 / ₹49, Semester ₹199", "USD"),
+      "Monthly $1 / $2.99, Semester $9.99"
+    );
+
+    const createOrderContent = fs.readFileSync("app/api/create-order/route.ts", "utf8");
+    const verifyPaymentContent = fs.readFileSync("app/api/verify-payment/route.ts", "utf8");
+    const paymentServiceContent = fs.readFileSync("app/lib/paymentService.ts", "utf8");
+    assert.strictEqual(createOrderContent.includes("normalizeCurrencyCode"), true);
+    assert.strictEqual(verifyPaymentContent.includes("getValidPlanSubunitAmounts"), true);
+    assert.strictEqual(paymentServiceContent.includes("getValidPlanSubunitAmounts"), true);
+  });
+
   console.log("\nSuite 9: Hybrid Free Starter Labs & 2 Daily Trial Cards (Zero Rollover)");
 
   it("Enforces 2 cards/day with no rollover, free same-day revisit, next-day card requirement, and Free Starters", () => {
@@ -588,7 +679,7 @@ async function runTests() {
       getDailyTrialCardState,
       getTrialDayKey,
       isFreeStarterLab,
-    } = require("../app/lib/subscriptionPlans.ts");
+    } = requireTs("../app/lib/subscriptionPlans.ts");
 
     assert.strictEqual(DAILY_TRIAL_CARD_LIMIT, 2);
     assert.strictEqual(FREE_STARTER_LAB_IDS.length, 10);

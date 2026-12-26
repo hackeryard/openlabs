@@ -11,6 +11,7 @@ import {
   Clock,
   Mail,
 } from "lucide-react";
+import { LocalizedText } from "@/app/components/LocalizedCopy";
 
 export const revalidate = 86400; // 24 hours ISR Edge CDN cache
 
@@ -113,7 +114,7 @@ export default function RefundPolicyPage() {
             <h2>2. Cancellation Policy (No Surprise Auto-Debits)</h2>
           </div>
           <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-            OpenLabs Scholar Pass plans (<strong>Monthly ₹19 first month / ₹49 standard for 30 days</strong>, <strong>Semester ₹199 for 180 days</strong>, and <strong>Annual ₹349 for 365 days</strong>) operate as <strong>one-time prepaid passes</strong>. We do not store cards or auto-charge your UPI/card without your explicit checkout action.
+            OpenLabs Scholar Pass plans (<strong><LocalizedText text="Monthly ₹19 first month / ₹49 standard for 30 days" /></strong>, <strong><LocalizedText text="Semester ₹199 for 180 days" /></strong>, and <strong><LocalizedText text="Annual ₹349 for 365 days" /></strong>) operate as <strong>one-time prepaid passes</strong>. We do not store cards or auto-charge your UPI/card without your explicit checkout action.
           </p>
           <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
             Because there is no recurring mandate, you can stop at any time simply by choosing not to purchase a renewal when your current term ends — your account smoothly reverts to our Free Tier (10 always-free Starter Labs + 2 Daily Trial Cards every day).

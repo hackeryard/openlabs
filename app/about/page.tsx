@@ -28,6 +28,7 @@ import {
 } from "lucide-react";
 import Breadcrumbs from "@/app/components/seo/Breadcrumbs";
 import FaqSection from "@/app/components/FaqSection";
+import { LocalizedIntroPrice, LocalizedText } from "@/app/components/LocalizedCopy";
 
 export const revalidate = 86400; // 24 hours ISR Edge CDN cache
 
@@ -582,13 +583,17 @@ export default function AboutPage() {
                         <Icon size={16} />
                       </div>
                     </div>
-                    <h3 className="text-base sm:text-lg font-black text-foreground">{tier.title}</h3>
+                    <h3 className="text-base sm:text-lg font-black text-foreground">
+                      <LocalizedText text={tier.title} />
+                    </h3>
                     <p className="text-xs text-muted-foreground leading-relaxed">{tier.description}</p>
                     <ul className="space-y-2 pt-1">
                       {tier.highlights.map((h) => (
                         <li key={h} className="flex items-start gap-2 text-xs text-muted-foreground">
                           <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0 mt-0.5" />
-                          <span>{h}</span>
+                          <span>
+                            <LocalizedText text={h} />
+                          </span>
                         </li>
                       ))}
                     </ul>
@@ -755,7 +760,7 @@ export default function AboutPage() {
               Ready to Start Experimenting?
             </h2>
             <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-              Launch any of our 10 always-free Starter Labs right away, explore 117+ STEM simulations with 2 Daily Lab Cards every day, or upgrade to Scholar Pass starting at ₹19 for your first month.
+              Launch any of our 10 always-free Starter Labs right away, explore 117+ STEM simulations with 2 Daily Lab Cards every day, or upgrade to Scholar Pass starting at <LocalizedIntroPrice /> for your first month.
             </p>
             <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
               <Link

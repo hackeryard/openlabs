@@ -16,6 +16,7 @@ import {
   FlaskConical,
 } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
+import { useCurrency } from "./CurrencyProvider";
 import { getLabById } from "@/app/lib/labs";
 import {
   DAILY_TRIAL_CARD_LIMIT,
@@ -28,6 +29,7 @@ import {
 export default function LabAccessGate({ children }: { children: React.ReactNode }) {
   const pathname = usePathname() || "";
   const { authState, user, checkAuth } = useAuth();
+  const { summary } = useCurrency();
   const [dismissedPromo, setDismissedPromo] = useState(false);
   const [claiming, setClaiming] = useState(false);
   const [claimError, setClaimError] = useState<string | null>(null);
@@ -77,7 +79,7 @@ export default function LabAccessGate({ children }: { children: React.ReactNode 
               className="inline-flex items-center justify-center gap-2 rounded-xl border border-border bg-muted/50 px-5 py-2.5 text-xs sm:text-sm font-bold text-foreground hover:bg-accent transition"
             >
               <Crown className="w-4 h-4 text-amber-500" />
-              <span>Scholar Pass (₹19)</span>
+              <span>Scholar Pass ({summary.intro})</span>
             </Link>
           </div>
         </div>
@@ -168,7 +170,7 @@ export default function LabAccessGate({ children }: { children: React.ReactNode 
               className="inline-flex items-center justify-center gap-2 rounded-xl border border-amber-500/35 bg-amber-500/10 px-4 py-3 text-xs sm:text-sm font-bold text-amber-600 dark:text-amber-400 hover:bg-amber-500/20 transition"
             >
               <Crown className="w-4 h-4" />
-              <span>Unlimited (₹19)</span>
+              <span>Unlimited ({summary.intro})</span>
             </Link>
           </div>
 
@@ -212,7 +214,7 @@ export default function LabAccessGate({ children }: { children: React.ReactNode 
             </h1>
             <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
               You have used both of today&apos;s free lab trial cards. Upgrade to{" "}
-              <strong>OpenLabs Scholar Pass (₹19 1st month)</strong> for unlimited daily labs, zero ads, 50 AI Tutor queries/day, and clean Practical PDFs — or come back tomorrow for 2 fresh cards.
+              <strong>OpenLabs Scholar Pass ({summary.intro} 1st month)</strong> for unlimited daily labs, zero ads, 50 AI Tutor queries/day, and clean Practical PDFs — or come back tomorrow for 2 fresh cards.
             </p>
           </div>
 
@@ -245,7 +247,7 @@ export default function LabAccessGate({ children }: { children: React.ReactNode 
               className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 text-xs sm:text-sm font-black text-primary-foreground hover:bg-primary/90 transition"
             >
               <Crown className="w-4 h-4 text-amber-300" />
-              <span>Unlock Unlimited Labs — Scholar Pass ₹19</span>
+              <span>Unlock Unlimited Labs — Scholar Pass {summary.intro}</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
             <Link
@@ -299,7 +301,7 @@ export default function LabAccessGate({ children }: { children: React.ReactNode 
             href="/pricing"
             className="ml-1 rounded-full bg-primary px-2.5 py-0.5 text-[10px] font-black text-primary-foreground hover:bg-primary/90 transition"
           >
-            Unlimited (₹19)
+            Unlimited ({summary.intro})
           </Link>
           <button
             type="button"
