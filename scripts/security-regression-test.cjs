@@ -683,6 +683,36 @@ async function runTests() {
     assert.strictEqual(chatApiContent.includes("SOCRATIC COACHING"), true);
   });
 
+  it("Generates valid Practical Report PDFs and enforces teacher-owned IDOR protection on classroom assignments", () => {
+    const { buildPracticalPdfBytes, toPdfAscii } = requireTs("../app/lib/practicalPdf.ts");
+    const pdfBytes = buildPracticalPdfBytes({
+      labId: "physics/ohmslaw",
+      title: "Ohm's Law Lab — 10Ω Load",
+      subject: "physics",
+      classLevel: 10,
+      studentName: "Test Student",
+      aim: "Verify V = I * R",
+      telemetry: { voltageV: 12, resistanceOhm: 10, currentA: 1.2 },
+      observations: "At 12V across 10Ω, measured 1.2 A.",
+      conclusion: "V/I stayed constant ≈ 10 Ω.",
+      includeExaminerKeys: true,
+      isCleanPro: true,
+    });
+    const pdfStr = Buffer.from(pdfBytes).toString("latin1");
+    assert.strictEqual(pdfStr.startsWith("%PDF-1.4"), true);
+    assert.strictEqual(pdfStr.includes("%%EOF"), true);
+    assert.strictEqual(pdfStr.includes("OpenLabs"), false); // Clean Scholar Pass header omits free branding
+    assert.strictEqual(toPdfAscii("R = 10Ω, ΔV ≈ 1.2V"), "R = 10ohm, deltaV ~ 1.2V");
+
+    const assignmentsApi = fs.readFileSync("app/api/classes/assignments/route.ts", "utf8");
+    const submitApi = fs.readFileSync("app/api/classes/assignments/submit/route.ts", "utf8");
+    assert.strictEqual(assignmentsApi.includes("verifySession"), true);
+    assert.strictEqual(assignmentsApi.includes("teacherUserId: session.userId"), true);
+    assert.strictEqual(submitApi.includes("verifySession"), true);
+    assert.strictEqual(submitApi.includes('"submissions.studentUserId": session.userId'), true);
+    assert.strictEqual(fs.existsSync("app/components/LabPracticalDrawer.tsx"), true);
+  });
+
   console.log("\nSuite 9: Hybrid Free Starter Labs & 2 Daily Trial Cards (Zero Rollover)");
 
   it("Enforces 2 cards/day with no rollover, free same-day revisit, next-day card requirement, and Free Starters", () => {

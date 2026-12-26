@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
 import { useCurrency } from "./CurrencyProvider";
+import LabPracticalDrawer from "./LabPracticalDrawer";
 import { getLabById } from "@/app/lib/labs";
 import {
   DAILY_TRIAL_CARD_LIMIT,
@@ -314,6 +315,7 @@ export default function LabAccessGate({ children }: { children: React.ReactNode 
         </div>
       )}
       {children}
+      <LabPracticalDrawer />
     </>
   );
 }
