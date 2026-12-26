@@ -2,7 +2,9 @@
 
 > **Purpose:** Honest competitive benchmark, verified codebase gap audit, root-cause breakdown, required engineering fixes, expected benefits, and trade-offs/effects for upgrading **OpenLabs** (`openlabs.org.in`).
 >
-> **Scope Note:** Ad removal / ad network changes are intentionally excluded from this document and scheduled separately.
+> **Scope Notes:**
+> - Ad removal / ad network changes are intentionally excluded from this document and scheduled separately.
+> - Authenticated lab access (`/labs/*` requires login) is preserved intentionally; public SEO/theory guides remain open to all visitors.
 
 ---
 
@@ -24,12 +26,11 @@ OpenLabs sits in a clear open sweet spot: **bridging PhET and Labster** — brow
 
 ## 2. Verified Current Gaps in OpenLabs
 
-1. **Login wall before trial:** Only `3` lab URLs are public in `middleware.ts`, blocking anonymous users from running even the 10 Free Starter Labs.
-2. **Passive AI context:** `app/components/ChatContext.tsx` supports `extraContext`, but `app/components/OpenLabsAI.tsx` never forwards it to `POST /api/chat`.
-3. **Inconsistent lab wrapper coverage:** `119` lab route `page.tsx` files exist, yet `SchoolLabShell` has only `54` usage matches, `@react-three/fiber`/`three` only `11` matches, and report export relies on `window.print()`.
-4. **One-way teacher assignment flow:** `TeacherAssignmentBuilder` builds URLs/`<iframe>` tags only — no classroom roster, student completion gradebook, or LTI 1.3 passback.
-5. **No non-code experiment persistence:** `app/models/Project.ts` stores only HTML/CSS/JS code-lab snippets.
-6. **No PWA / offline support:** Neither `public/manifest.json` nor `public/sw.js` exists.
+1. **Passive AI context:** `app/components/ChatContext.tsx` supports `extraContext`, but `app/components/OpenLabsAI.tsx` never forwards it to `POST /api/chat`.
+2. **Inconsistent lab wrapper coverage:** `119` lab route `page.tsx` files exist, yet `SchoolLabShell` has only `54` usage matches, `@react-three/fiber`/`three` only `11` matches, and report export relies on `window.print()`.
+3. **One-way teacher assignment flow:** `TeacherAssignmentBuilder` builds URLs/`<iframe>` tags only — no classroom roster, student completion gradebook, or LTI 1.3 passback.
+4. **No non-code experiment persistence:** `app/models/Project.ts` stores only HTML/CSS/JS code-lab snippets.
+5. **No PWA / offline support:** Neither `public/manifest.json` nor `public/sw.js` exists.
 
 ---
 
@@ -37,30 +38,7 @@ OpenLabs sits in a clear open sweet spot: **bridging PhET and Labster** — brow
 
 ---
 
-### Change 1 — P0: Zero-Friction Guest Play on All 10 Always-Free Starter Labs
-
-- **Current Gap:** `middleware.ts` (`publicPaths`) only allows `/labs/biology/heart-cardiac-cycle`, `/labs/biology/mitosis-meiosis`, and `/labs/computer-science/dsa/pathfinding-astar` without auth, and `app/components/LabAccessGate.tsx` blocks `authState !== "AUTHENTICATED"`.
-- **Root Cause:** Lab routes were globally gated behind authentication first, and only 3 exceptions were whitelisted later. Even after introducing `FREE_STARTER_LAB_IDS` (`app/lib/subscriptionPlans.ts`), `middleware.ts` and `LabAccessGate.tsx` were never updated to allow anonymous play on those 10 labs.
-- **Issues Caused:**
-  - New visitors bounce at `/login` before experiencing any simulation ("aha" moment never happens).
-  - Teachers checking a lab link inside an incognito or shared session hit a signup wall immediately.
-  - Worse conversion rate into signups and Scholar Pass because users cannot inspect lab quality first.
-- **Fixes Required:**
-  1. Add all 10 `FREE_STARTER_LAB_IDS` routes (and sub-routes) to guest allowlists in `middleware.ts`.
-  2. Update `LabAccessGate.tsx` so when `authState === "UNAUTHENTICATED"` and `isFreeStarterLab(labId)` is `true`, the simulation mounts immediately without blocking.
-  3. Show a lightweight, non-blocking top/bottom prompt after meaningful interaction (`"Sign in free to save XP, track streaks, and claim 2 Daily Lab Cards"`).
-  4. Keep non-starter labs (`Daily Lab Cards`) and AI Tutor writes authenticated to prevent abuse.
-- **Benefits:**
-  - Instant 1-click live lab play matching PhET's zero-friction standard.
-  - Higher organic traffic retention from SEO landing pages (`/physics`, `/chemistry`, `/classes/*`).
-  - Stronger signup & paid conversion once users have already experienced lab fidelity.
-- **Effects & Risks to Manage:**
-  - **Effect:** Anonymous usage will not increment MongoDB XP/User stats unless saved locally and synced post-login (add local guest XP teaser or clean login prompt on challenge submit).
-  - **Risk:** Bots hitting public lab routes won't increase server compute because labs execute client-side in-browser; only keep `/api/chat` strict to authenticated users so LLM token spend cannot be abused.
-
----
-
-### Change 2 — P0: Live-State Socratic AI Tutor (`extraContext` Telemetry Pipeline)
+### Change 1 — P0: Live-State Socratic AI Tutor (`extraContext` Telemetry Pipeline)
 
 - **Current Gap:** `ChatContext.tsx` holds `experimentData.extraContext`, but `OpenLabsAI.tsx` (`POST /api/chat`) only sends `pathname`, `title`, `theory`, `knowledge`, and a DOM `pageSnapshot`. Many labs don't push live parameters/errors cleanly into `extraContext`.
 - **Root Cause:** `ChatContext` was extended with `extraContext`, but the network payload in `OpenLabsAI.tsx` omitted forwarding `experimentData.extraContext`, and individual simulators mostly pass static descriptions in `setExperimentData`.
@@ -81,7 +59,7 @@ OpenLabs sits in a clear open sweet spot: **bridging PhET and Labster** — brow
 
 ---
 
-### Change 3 — P1: Unify All 117+ Labs Under `SchoolLabShell` & Real Practical PDF Export
+### Change 2 — P1: Unify All 117+ Labs Under `SchoolLabShell` & Real Practical PDF Export
 
 - **Current Gap:** Out of `119` lab route files, `SchoolLabShell` has only `54` matches, leaving many labs without consistent procedure steps, viva prep, MCQ quizzes, or observation journals. Report printing in `GradeMasteryAndProgress.tsx` relies on raw `window.print()`.
 - **Root Cause:** Older labs were built standalone with custom layouts before `SchoolLabShell` (`app/components/school/SchoolLabShell.tsx`) was introduced for school-aligned modules.
@@ -102,7 +80,7 @@ OpenLabs sits in a clear open sweet spot: **bridging PhET and Labster** — brow
 
 ---
 
-### Change 4 — P1: Tactile Workbench Upgrades (Hands-On Apparatus vs Slider Widgets)
+### Change 3 — P1: Tactile Workbench Upgrades (Hands-On Apparatus vs Slider Widgets)
 
 - **Current Gap:** Several labs still behave like parameter-slider calculators (`input[type=range]` -> chart), and only `11` modules leverage 3D (`@react-three/fiber` / `three`).
 - **Root Cause:** Early MVP velocity favored rapid formula visualizers over interactive physical apparatus manipulation and procedural failure modeling.
@@ -120,7 +98,7 @@ OpenLabs sits in a clear open sweet spot: **bridging PhET and Labster** — brow
 
 ---
 
-### Change 5 — P1: Teacher Classroom Dashboard, Assignment Gradebook & LTI 1.3
+### Change 4 — P1: Teacher Classroom Dashboard, Assignment Gradebook & LTI 1.3
 
 - **Current Gap:** `app/classes/assign/TeacherAssignmentBuilder.tsx` creates class-tagged links and `/embed/*` `<iframe>` tags, but there is no classroom cohort system, student completion dashboard, or LTI 1.3 grade passback.
 - **Root Cause:** Partner/school embedding infrastructure was built top-down around URL parameters (`?class=N&assignment=...`) and org API keys before building an educator gradebook loop.
@@ -138,7 +116,7 @@ OpenLabs sits in a clear open sweet spot: **bridging PhET and Labster** — brow
 
 ---
 
-### Change 6 — P2: Persistent Cross-Subject Experiment Snapshots & Shareable Runs
+### Change 5 — P2: Persistent Cross-Subject Experiment Snapshots & Shareable Runs
 
 - **Current Gap:** `app/models/Project.ts` only stores HTML/CSS/JS code-lab projects (`html`, `css`, `js`). Physics, Chemistry, Biology, and Mathematics labs lose all state on refresh.
 - **Root Cause:** Persistence was initially designed specifically for the web/JS code playgrounds, not general parameter/measurement serialization across science labs.
@@ -156,7 +134,7 @@ OpenLabs sits in a clear open sweet spot: **bridging PhET and Labster** — brow
 
 ---
 
-### Change 7 — P2: Mobile-First Ergonomics, PWA Manifest & Offline Simulation Caching
+### Change 6 — P2: Mobile-First Ergonomics, PWA Manifest & Offline Simulation Caching
 
 - **Current Gap:** `public/manifest.json` and `public/sw.js` do not exist. Multi-panel desktop layouts feel cramped on budget Android smartphones.
 - **Root Cause:** Labs were built primarily on desktop widescreen viewports without Progressive Web App caching rules or unified mobile canvas ergonomics.
@@ -174,7 +152,7 @@ OpenLabs sits in a clear open sweet spot: **bridging PhET and Labster** — brow
 
 ---
 
-### Change 8 — P2: WebGPU Flagship 3D Labs & Real-Time Collaborative Co-Lab Mode
+### Change 7 — P2: WebGPU Flagship 3D Labs & Real-Time Collaborative Co-Lab Mode
 
 - **Current Gap:** Only `11` lab modules use 3D Three.js/R3F, and every session is strictly single-player.
 - **Root Cause:** Real-time multiplayer sockets and compute-heavy GPU particle/fluid shaders were deferred until the core 117-lab catalog was complete.
@@ -195,7 +173,7 @@ OpenLabs sits in a clear open sweet spot: **bridging PhET and Labster** — brow
 
 | Phase | Target Changes | Primary Outcome |
 | :--- | :--- | :--- |
-| **Phase 1 (Immediate — P0)** | Change 1 (Unlock 10 Starter Labs for Guests) + Change 2 (Forward `extraContext` + Socratic AI) | Stops login-wall bounce; makes OpenLabs AI visibly smarter inside labs. |
-| **Phase 2 (Short-Term — P1)** | Change 3 (`SchoolLabShell` + Real Practical PDFs) + Change 5 (Teacher Submissions Dashboard) | Makes Scholar Pass PDFs indispensable for students and unlocks school adoption. |
-| **Phase 3 (Mid-Term — P1/P2)** | Change 4 (Tactile Top-20 Benches) + Change 6 (Saved Runs) + Change 7 (Mobile + PWA) | Beats OLabs/PhET on interactivity + mobile UX; closes retention leaks. |
-| **Phase 4 (Scale — P2)** | Change 5b (LTI 1.3 AGS) + Change 8 (WebGPU + Co-Lab Rooms) | Institutional university/district contracts and next-gen flagship demos. |
+| **Phase 1 (Immediate — P0)** | Change 1 (Forward `extraContext` + Socratic AI) | Makes OpenLabs AI visibly smarter inside every lab session. |
+| **Phase 2 (Short-Term — P1)** | Change 2 (`SchoolLabShell` + Real Practical PDFs) + Change 4 (Teacher Submissions Dashboard) | Makes Scholar Pass PDFs indispensable for students and unlocks school adoption. |
+| **Phase 3 (Mid-Term — P1/P2)** | Change 3 (Tactile Top-20 Benches) + Change 5 (Saved Runs) + Change 6 (Mobile + PWA) | Beats OLabs/PhET on interactivity + mobile UX; closes retention leaks. |
+| **Phase 4 (Scale — P2)** | Change 4b (LTI 1.3 AGS) + Change 7 (WebGPU + Co-Lab Rooms) | Institutional university/district contracts and next-gen flagship demos. |
